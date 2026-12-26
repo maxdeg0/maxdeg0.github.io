@@ -2302,13 +2302,13 @@ When the user gives you an authorized program, feature, or tech stack, execute t
     ctx.fillStyle = '#e03e2d';
     ctx.fillText(selectedWeak.reports + ' reports ' + fmtMoney(selectedWeak.paid), cx2, topY + 33);
 
-    // 4. Flanking Top Report Labels on Desktop (clean 6-per-side layout, zero overlap)
-    if (W >= 700 && clusterDots.length >= 12) {
-      const sideRows = 6;
-      const startY = topY + 62;
-      const availH = Math.max(240, H - startY - 64);
-      const gapY = Math.min(62, availH / Math.max(1, sideRows - 1));
-      const padEdge = 16;
+    // 4. Flanking Top Report Labels on Desktop (ultra-clean 4-per-side layout, >=60px vertical clearance)
+    if (W >= 700 && clusterDots.length >= 8) {
+      const sideRows = 4;
+      const startY = topY + 78;
+      const availH = Math.max(260, H - startY - 84);
+      const gapY = Math.min(96, availH / Math.max(1, sideRows - 1));
+      const padEdge = 18;
       const fitText = (txt, maxW) => {
         if (ctx.measureText(txt).width <= maxW) return txt;
         let lo = 4, hi = txt.length;
@@ -2326,8 +2326,8 @@ When the user gives you an authorized program, feature, or tech stack, execute t
         const r = d.rep;
         const ly = startY + row * gapY;
         const lx = isLeft
-          ? Math.max(195, cx2 - Math.min(W * 0.20, H * 0.275) - 22)
-          : Math.min(W - 195, cx2 + Math.min(W * 0.20, H * 0.275) + 22);
+          ? Math.max(185, cx2 - Math.min(W * 0.215, H * 0.29) - 24)
+          : Math.min(W - 185, cx2 + Math.min(W * 0.215, H * 0.29) + 24);
         const maxLabelW = Math.max(120, isLeft ? (lx - padEdge) : (W - lx - padEdge));
         const isHi = activeRepIdx === i;
 
@@ -2336,21 +2336,21 @@ When the user gives you an authorized program, feature, or tech stack, execute t
         ctx.setLineDash([1.5, 3.5]);
         ctx.strokeStyle = isHi ? 'rgba(224,62,45,0.75)' : 'rgba(236,232,223,0.10)';
         ctx.beginPath();
-        ctx.moveTo(isLeft ? lx + 8 : lx - 8, ly + 2);
+        ctx.moveTo(isLeft ? lx + 8 : lx - 8, ly + 4);
         ctx.lineTo(d.x, d.y);
         ctx.stroke();
         ctx.restore();
 
         ctx.textAlign = isLeft ? 'right' : 'left';
+        ctx.font = (isHi ? '500 ' : '400 ') + '11px "Schibsted Grotesk", sans-serif';
+        ctx.fillStyle = isHi ? '#ffffff' : '#c2bcb0';
+        const shortT = fitText(r.title, maxLabelW);
+        ctx.fillText(shortT, lx, ly);
+
         ctx.font = '400 9.5px "IBM Plex Mono", monospace';
         ctx.fillStyle = isHi ? '#e03e2d' : '#78736a';
         const metaTxt = fitText('#' + r.id + ' · ' + r.prog + ' · ' + fmtMoney(r.bounty), maxLabelW);
-        ctx.fillText(metaTxt, lx, ly - 4);
-
-        ctx.font = (isHi ? '500 ' : '400 ') + '11px "Schibsted Grotesk", sans-serif';
-        ctx.fillStyle = isHi ? '#ffffff' : '#b2aca1';
-        const shortT = fitText(r.title, maxLabelW);
-        ctx.fillText(shortT, lx, ly + 12);
+        ctx.fillText(metaTxt, lx, ly + 17);
       }
     }
 
