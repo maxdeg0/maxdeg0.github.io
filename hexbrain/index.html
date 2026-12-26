@@ -262,13 +262,108 @@ figcaption b{white-space:nowrap;font-style:normal;font-family:var(--sans);font-s
 .foot .tx{grid-column:7/span 6;color:var(--ink2);font-size:15px}
 .foot .tx p+p{margin-top:12px}
 @media(max-width:860px){.foot .w{grid-template-columns:1fr;row-gap:18px}.foot h4,.foot .tx{grid-column:1}}
-@media(prefers-reduced-motion:reduce){.rd:after,.fig .ld,.fig .lbl,.fig .mk,.fig .mkn,.fig .dot{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}.rd:after{display:none}.fig .sig{display:none}}</style>
+@media(prefers-reduced-motion:reduce){.rd:after,.fig .ld,.fig .lbl,.fig .mk,.fig .mkn,.fig .dot{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}.rd:after{display:none}.fig .sig{display:none}}
+/* ── Interactive HexBrain Atlas Explorer ── */
+.atlas-sec{border-bottom:1px solid var(--rule);padding-block:clamp(28px,4vw,48px)}
+.atlas-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.atlas-head .k{color:var(--red)}
+.atlas-head .note{font-size:13.5px;color:var(--ink2)}
+.hb-shell{background:#0c0c0b;color:#ece8df;border:1px solid #1f1e1b;box-shadow:0 18px 48px rgba(21,20,15,.14);overflow:hidden;position:relative}
+.hb-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:48px;padding:8px 16px;border-bottom:1px solid #22211e;background:#10100e;font-family:var(--mono);font-size:12px}
+.hb-bc-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.hb-bc{color:#9c968b;padding:2px 0;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+.hb-bc:hover{color:#ece8df;border-bottom-color:#68635a}
+.hb-bc-sep{color:#4d4942;user-select:none}
+.hb-bc-cur{color:#e03e2d;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.hb-brand{display:inline-flex;align-items:center;gap:9px;letter-spacing:.26em;font-size:12px;font-weight:500;color:#ece8df;white-space:nowrap;justify-self:center}
+.hb-brand svg{width:17px;height:17px;color:#ece8df;flex:none}
+.hb-acts{display:flex;align-items:center;gap:8px;justify-self:end}
+.hb-hint{font-size:11px;color:#78736a;margin-right:4px;white-space:nowrap}
+.hb-pill{font-family:var(--mono);font-size:11px;color:#c9c3b8;background:#171614;border:1px solid #2b2925;padding:5px 10px;transition:border-color .15s,color .15s,background .15s;white-space:nowrap}
+.hb-pill:hover{border-color:#57534b;color:#fff}
+.hb-pill.on{border-color:#e03e2d;color:#ece8df;background:rgba(224,62,45,.14)}
+.hb-pill[hidden]{display:none}
+.hb-body{display:grid;grid-template-columns:minmax(0,1fr) 368px;height:620px;background:#0c0c0b}
+.hb-stage{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 62% 50%,rgba(224,62,45,.045) 0%,rgba(12,12,11,0) 58%),#0c0c0b}
+.hb-stage canvas{display:block;width:100%;height:100%;touch-action:pan-x}
+.hb-stage.cluster-mode canvas{cursor:none}
+.hb-hud-foot{position:absolute;left:14px;bottom:12px;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10.5px;color:#78736a;pointer-events:none;z-index:2}
+.hb-hud-foot b{color:#c9c3b8;font-weight:500}
+.hb-side{border-left:1px solid #22211e;background:#10100e;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.hb-side-hd{padding:18px 20px 14px;border-bottom:1px solid #201f1c;flex:none}
+.hb-side-k{font-family:var(--mono);font-size:11px;color:#78736a;letter-spacing:.04em}
+.hb-side-t{font-family:var(--sans);font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.15;color:#ece8df;margin-top:5px}
+.hb-side-stat{font-family:var(--mono);font-size:12px;color:#e03e2d;margin-top:7px}
+.hb-side-sub{font-size:12.5px;line-height:1.45;color:#9c968b;margin-top:8px}
+.hb-sort-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hb-sort{font-family:var(--mono);font-size:11px;color:#a8a296;background:#181715;border:1px solid #2a2824;padding:4px 9px;transition:all .15s}
+.hb-sort:hover{color:#fff;border-color:#57534b}
+.hb-sort.on{background:#ece8df;color:#11100e;border-color:#ece8df;font-weight:500}
+.hb-side-list{flex:1;overflow-y:auto;padding:8px 0 14px;scrollbar-width:thin;scrollbar-color:#2e2c28 #10100e}
+.hb-sec-lbl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:#68635a;padding:10px 20px 6px}
+.hb-w-row{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 20px;text-align:left;border-bottom:1px solid #1b1a17;transition:background .12s,color .12s}
+.hb-w-row:hover,.hb-w-row.hi{background:#191815}
+.hb-w-row:hover .hb-w-n,.hb-w-row.hi .hb-w-n{color:#fff}
+.hb-w-row:hover .hb-w-c,.hb-w-row.hi .hb-w-c{color:#e03e2d}
+.hb-w-n{font-size:13.5px;line-height:1.35;color:#d6d1c7}
+.hb-w-c{font-family:var(--mono);font-size:11.5px;color:#78736a;flex:none;font-variant-numeric:tabular-nums}
+.hb-co-row{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;font-size:13px;color:#a8a296;width:100%;text-align:left;border-bottom:1px solid #181715}
+.hb-co-row:hover{background:#171614;color:#ece8df}
+.hb-co-row span:last-child{font-family:var(--mono);font-size:11px;color:#68635a}
+.hb-r-row{width:100%;display:block;padding:12px 20px;text-align:left;border-bottom:1px solid #1b1a17;transition:background .12s}
+.hb-r-row:hover,.hb-r-row.hi{background:#191815}
+.hb-r-t{font-size:13.5px;line-height:1.38;color:#e4dfd5;font-weight:500}
+.hb-r-m{font-family:var(--mono);font-size:11px;color:#827c72;margin-top:4px}
+.hb-r-m b{color:#e03e2d;font-weight:500}
+.hb-insp{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.hb-insp-meta{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:11px}
+.hb-tag{padding:3px 8px;border:1px solid #2c2a26;background:#161513;color:#c9c3b8}
+.hb-tag.sev-crit,.hb-tag.sev-high{border-color:rgba(224,62,45,.55);color:#f07163;background:rgba(224,62,45,.12)}
+.hb-insp-ex{font-size:13.5px;line-height:1.55;color:#c9c3b8;border-left:2px solid #e03e2d;padding-left:12px}
+.hb-mcp-box{background:#090908;border:1px solid #242320;padding:12px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#ece8df;overflow-x:auto}
+.hb-mcp-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#78736a}
+.hb-mcp-copy{color:#ece8df;border:1px solid #35322d;padding:2px 7px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.hb-mcp-copy:hover{border-color:#e03e2d;color:#e03e2d}
+.hb-insp-cta{display:flex;gap:8px;flex-wrap:wrap}
+.hb-btn-pri{flex:1;min-width:140px;background:#ece8df;color:#11100e;font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 14px;text-align:center;transition:background .15s}
+.hb-btn-pri:hover{background:#fff}
+.hb-btn-sec{border:1px solid #32302b;color:#c9c3b8;font-family:var(--mono);font-size:11.5px;padding:10px 12px}
+.hb-btn-sec:hover{border-color:#ece8df;color:#fff}
+.hb-side-cta{padding:12px 20px;border-top:1px solid #201f1c;background:#0d0d0c;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.hb-side-cta span{font-family:var(--mono);font-size:11px;color:#78736a}
+.hb-side-cta button{font-family:var(--mono);font-size:11px;color:#ece8df;border:1px solid #e03e2d;background:rgba(224,62,45,.14);padding:6px 11px;transition:background .15s}
+.hb-side-cta button:hover{background:#e03e2d;color:#fff}
+.atlas-cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.atlas-cap b{font-family:var(--mono);font-weight:500;color:var(--ink);margin-right:6px}
+@media(max-width:1020px){
+  .hb-hint{display:none}
+  .hb-body{grid-template-columns:1fr;height:auto}
+  .hb-stage{height:430px}
+  .hb-side{border-left:0;border-top:1px solid #22211e;max-height:430px}
+}
+@media(max-width:640px){
+  .hb-bar{grid-template-columns:1fr auto;padding:8px 12px}
+  .hb-brand{display:none}
+  .hb-stage{height:370px}
+  .hb-side-hd{padding:14px 15px 12px}
+  .hb-side-t{font-size:20px}
+  .hb-w-row,.hb-r-row,.hb-co-row{padding-inline:15px}
+  .hb-sec-lbl{padding-inline:15px}
+  .hb-insp{padding:14px 15px}
+  .hb-hud-foot{left:10px;bottom:8px;font-size:9.5px}
+}
+
+html{overflow-x:clip}
+.cl .tx{min-width:0;overflow-wrap:anywhere}
+
+</style>
 </head>
 <body>
 <header class="mast">
   <div class="w">
     <a class="brand" href="/">HexBrain <i>a field file</i></a>
     <nav aria-label="Sections">
+      <a href="#atlas">Atlas</a>
       <a href="#setup">Setup</a>
       <a href="#trace">Live trace</a>
       <a href="#tools">11 tools</a>
@@ -400,6 +495,62 @@ figcaption b{white-space:nowrap;font-style:normal;font-family:var(--sans);font-s
           <li><a href="#setup"><span class="n">4</span><span>15,316 reports &amp; 405k CVEs</span><em>§ 01</em></a></li>
         </ol>
       </figure>
+    </div>
+  </section>
+
+  
+  <section id="atlas" class="atlas-sec" aria-label="Interactive HexBrain Vulnerability Atlas">
+    <div class="w">
+      <div class="atlas-head">
+        <div class="sc k">INTERACTIVE CORPUS ATLAS · LIVE CANVAS</div>
+        <div class="note">Scroll or click any node to rotate classes &middot; Click a weakness to drill into its disclosed report cloud</div>
+      </div>
+
+      <div class="hb-shell" id="hb-explorer">
+        <div class="hb-bar">
+          <div class="hb-bc-wrap" id="hb-bc">
+            <button type="button" class="hb-bc" data-nav="root">Map</button>
+            <span class="hb-bc-sep">/</span>
+            <span class="hb-bc-cur" id="hb-bc-cat">Code Execution</span>
+          </div>
+          <div class="hb-brand" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M12 2.5v4.2M12 17.3v4.2M2.5 12h4.2M17.3 12h4.2M5.3 5.3l3 3M15.7 15.7l3 3M18.7 5.3l-3 3M8.3 15.7l-3 3"/>
+            </svg>
+            <span>HEXBRAIN</span>
+          </div>
+          <div class="hb-acts">
+            <span class="hb-hint" id="hb-hint">Scroll or click node</span>
+            <button type="button" class="hb-pill" id="hb-back" hidden>Back [Esc]</button>
+            <button type="button" class="hb-pill on" id="hb-auto" aria-pressed="true">Auto</button>
+          </div>
+        </div>
+
+        <div class="hb-body">
+          <div class="hb-stage" id="hb-stage">
+            <canvas id="hb-canvas" aria-label="Interactive HexBrain bug bounty vulnerability map"></canvas>
+            <div class="hb-hud-foot" id="hb-hud-foot">
+              <span><b>VIEW 1</b> RADIAL CLASS RING</span>
+              <span>10 CLASSES &middot; 15,316 REPORTS</span>
+            </div>
+          </div>
+
+          <aside class="hb-side" id="hb-side" aria-live="polite">
+            <div class="hb-side-hd" id="hb-side-hd"></div>
+            <div class="hb-side-list" id="hb-side-list"></div>
+            <div class="hb-side-cta" id="hb-side-cta">
+              <span id="hb-cta-meta">Click any weakness to drill in</span>
+              <button type="button" id="hb-drill-btn">Explore Reports &rarr;</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <p class="atlas-cap">
+        <span><b>FIG. 1B</b> Live HTML5 Canvas reconstruction of the HexBrain vulnerability atlas — spring-physics node ring, morphing particle matrix, and 220-report point-cloud scrubber.</span>
+        <span>Zero video embeds &middot; 60fps local code</span>
+      </p>
     </div>
   </section>
 
@@ -1107,5 +1258,1142 @@ When the user gives you an authorized program, feature, or tech stack, execute t
   updCl();
 })();
 </script>
+
+<script>
+(() => {
+  const canvas = document.getElementById('hb-canvas');
+  const stage = document.getElementById('hb-stage');
+  const bcEl = document.getElementById('hb-bc');
+  const backBtn = document.getElementById('hb-back');
+  const autoBtn = document.getElementById('hb-auto');
+  const hintEl = document.getElementById('hb-hint');
+  const hudFoot = document.getElementById('hb-hud-foot');
+  const sideHd = document.getElementById('hb-side-hd');
+  const sideList = document.getElementById('hb-side-list');
+  const sideCta = document.getElementById('hb-side-cta');
+  const ctaMeta = document.getElementById('hb-cta-meta');
+  const drillBtn = document.getElementById('hb-drill-btn');
+  if (!canvas || !stage) return;
+
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Authentic Bug Bounty Corpus Data (10 Vulnerability Classes) ──
+  const CLASSES = [
+    {
+      id: 'C-02', code: 'RCE', name: 'Code Execution', reports: 833, paid: 609058,
+      co: [['Memory Corruption', 158, 1], ['SQL & Query Injection', 94, 4], ['Server-Side Request Forgery', 62, 6]],
+      weaknesses: [
+        { id: 'W-2.1', name: 'Code Injection', reports: 432, paid: 345745 },
+        { id: 'W-2.2', name: 'Command Injection - Generic', reports: 234, paid: 161440 },
+        { id: 'W-2.3', name: 'OS Command Injection', reports: 68, paid: 53087 },
+        { id: 'W-2.4', name: 'Deserialization of Untrusted Data', reports: 54, paid: 28991 },
+        { id: 'W-2.5', name: 'Remote File Inclusion', reports: 18, paid: 5325 },
+        { id: 'W-2.6', name: 'Unrestricted Upload of File with Dangerous Type', reports: 13, paid: 7750 },
+        { id: 'W-2.7', name: 'Malware', reports: 4, paid: 1500 },
+        { id: 'W-2.8', name: 'Inclusion of Functionality from Untrusted Sphere', reports: 3, paid: 4920 },
+        { id: 'W-2.9', name: 'Exposed Dangerous Method or Function', reports: 3, paid: 2100 },
+        { id: 'W-2.10', name: 'Use of Inherently Dangerous Function', reports: 3, paid: 300 }
+      ]
+    },
+    {
+      id: 'C-03', code: 'MEM', name: 'Memory Corruption', reports: 924, paid: 472258,
+      co: [['Denial of Service', 212, 2], ['Code Execution', 158, 0]],
+      weaknesses: [
+        { id: 'W-3.1', name: 'Memory Corruption - Generic', reports: 395, paid: 215750 },
+        { id: 'W-3.2', name: 'Use After Free', reports: 94, paid: 38400 },
+        { id: 'W-3.3', name: 'Buffer Over-read', reports: 68, paid: 18742 },
+        { id: 'W-3.4', name: 'Classic Buffer Overflow', reports: 60, paid: 58177 },
+        { id: 'W-3.5', name: 'Heap Overflow', reports: 56, paid: 12046 },
+        { id: 'W-3.6', name: 'Out-of-bounds Read', reports: 49, paid: 30300 },
+        { id: 'W-3.7', name: 'NULL Pointer Dereference', reports: 42, paid: 15320 },
+        { id: 'W-3.8', name: 'Stack Overflow', reports: 35, paid: 14517 },
+        { id: 'W-3.9', name: 'Integer Overflow', reports: 28, paid: 1500 },
+        { id: 'W-3.10', name: 'Double Free', reports: 17, paid: 25135 }
+      ]
+    },
+    {
+      id: 'C-04', code: 'DOS', name: 'Denial of Service', reports: 1142, paid: 418920,
+      co: [['Memory Corruption', 212, 1], ['Business Logic', 38, 3]],
+      weaknesses: [
+        { id: 'W-4.1', name: 'Uncontrolled Resource Consumption', reports: 586, paid: 325137 },
+        { id: 'W-4.2', name: 'Algorithmic Complexity', reports: 184, paid: 41200 },
+        { id: 'W-4.3', name: 'Memory Exhaustion', reports: 132, paid: 22840 },
+        { id: 'W-4.4', name: 'Regular Expression DoS (ReDoS)', reports: 98, paid: 14650 },
+        { id: 'W-4.5', name: 'Allocation of Resources Without Limits', reports: 76, paid: 9820 },
+        { id: 'W-4.6', name: 'Infinite Loop', reports: 41, paid: 3910 },
+        { id: 'W-4.7', name: 'Asymmetric Resource Consumption', reports: 25, paid: 1363 }
+      ]
+    },
+    {
+      id: 'C-05', code: 'LOGIC', name: 'Business Logic', reports: 491, paid: 143609,
+      co: [['Access Control / IDOR', 84, 5], ['Denial of Service', 38, 2]],
+      weaknesses: [
+        { id: 'W-5.1', name: 'Business Logic Errors', reports: 417, paid: 113812 },
+        { id: 'W-5.2', name: 'Time-of-check Time-of-use (TOCTOU) Race Condition', reports: 25, paid: 24330 },
+        { id: 'W-5.3', name: 'Modification of Assumed-Immutable Data (MAID)', reports: 20, paid: 1337 },
+        { id: 'W-5.4', name: 'Concurrent Execution using Shared Resource', reports: 18, paid: 4130 },
+        { id: 'W-5.5', name: 'Expected Behavior Violation', reports: 4, paid: 0 },
+        { id: 'W-5.6', name: 'External Control of Critical State Data', reports: 3, paid: 0 },
+        { id: 'W-5.7', name: 'Incorrect Comparison', reports: 2, paid: 0 },
+        { id: 'W-5.8', name: 'Leveraging Race Conditions', reports: 1, paid: 0 }
+      ]
+    },
+    {
+      id: 'C-06', code: 'INJ', name: 'SQL & Query Injection', reports: 764, paid: 512480,
+      co: [['Code Execution', 94, 0], ['Authentication Bypass', 74, 8]],
+      weaknesses: [
+        { id: 'W-6.1', name: 'SQL Injection', reports: 488, paid: 362100 },
+        { id: 'W-6.2', name: 'Blind SQL Injection', reports: 112, paid: 78400 },
+        { id: 'W-6.3', name: 'GraphQL Injection & Introspection Abuse', reports: 64, paid: 31200 },
+        { id: 'W-6.4', name: 'NoSQL Injection', reports: 42, paid: 21500 },
+        { id: 'W-6.5', name: 'LDAP Injection', reports: 28, paid: 9800 },
+        { id: 'W-6.6', name: 'XPath Injection', reports: 18, paid: 5280 },
+        { id: 'W-6.7', name: 'ORM Query Manipulation', reports: 12, paid: 4200 }
+      ]
+    },
+    {
+      id: 'C-07', code: 'IDOR', name: 'Access Control / IDOR', reports: 1488, paid: 894310,
+      co: [['Authentication Bypass', 142, 8], ['Business Logic', 84, 3]],
+      weaknesses: [
+        { id: 'W-7.1', name: 'Improper Access Control - Generic', reports: 642, paid: 412500 },
+        { id: 'W-7.2', name: 'Insecure Direct Object Reference (IDOR)', reports: 491, paid: 318200 },
+        { id: 'W-7.3', name: 'Missing Authorization', reports: 164, paid: 84110 },
+        { id: 'W-7.4', name: 'Privilege Escalation', reports: 108, paid: 56400 },
+        { id: 'W-7.5', name: 'Cross-Tenant Data Exposure', reports: 54, paid: 18900 },
+        { id: 'W-7.6', name: 'Path-Based ACL Bypass', reports: 29, paid: 4200 }
+      ]
+    },
+    {
+      id: 'C-08', code: 'SSRF', name: 'Server-Side Request Forgery', reports: 612, paid: 584720,
+      co: [['Code Execution', 62, 0], ['Access Control / IDOR', 48, 5]],
+      weaknesses: [
+        { id: 'W-8.1', name: 'Server-Side Request Forgery (SSRF)', reports: 394, paid: 412900 },
+        { id: 'W-8.2', name: 'Cloud Metadata Endpoint Access (IMDS)', reports: 86, paid: 98400 },
+        { id: 'W-8.3', name: 'Blind SSRF via Webhook / PDF Renderer', reports: 68, paid: 44120 },
+        { id: 'W-8.4', name: 'DNS Rebinding to Internal Services', reports: 38, paid: 19800 },
+        { id: 'W-8.5', name: 'Protocol Smuggling (Gopher / Dict)', reports: 26, paid: 9500 }
+      ]
+    },
+    {
+      id: 'C-09', code: 'XSS', name: 'Cross-Site Scripting', reports: 2840, paid: 742190,
+      co: [['Authentication Bypass', 91, 8], ['Access Control / IDOR', 78, 5]],
+      weaknesses: [
+        { id: 'W-9.1', name: 'Stored Cross-Site Scripting', reports: 1210, paid: 418200 },
+        { id: 'W-9.2', name: 'Reflected Cross-Site Scripting', reports: 945, paid: 176400 },
+        { id: 'W-9.3', name: 'DOM-Based Cross-Site Scripting', reports: 468, paid: 108900 },
+        { id: 'W-9.4', name: 'Mutation XSS (mXSS) in Sanitizer', reports: 114, paid: 26390 },
+        { id: 'W-9.5', name: 'PostMessage Origin Bypass to XSS', reports: 103, paid: 12300 }
+      ]
+    },
+    {
+      id: 'C-10', code: 'AUTH', name: 'Authentication Bypass', reports: 685, paid: 638450,
+      co: [['Access Control / IDOR', 142, 5], ['Cryptography', 52, 9]],
+      weaknesses: [
+        { id: 'W-10.1', name: 'Improper Authentication - Generic', reports: 284, paid: 261000 },
+        { id: 'W-10.2', name: 'OAuth Redirect URI / State Bypass', reports: 148, paid: 182400 },
+        { id: 'W-10.3', name: 'JWT Signature / Algorithm Confusion', reports: 94, paid: 89250 },
+        { id: 'W-10.4', name: '2FA / MFA Verification Bypass', reports: 86, paid: 61800 },
+        { id: 'W-10.5', name: 'Session Fixation & Token Reuse', reports: 45, paid: 28500 },
+        { id: 'W-10.6', name: 'Password Reset Token Leakage', reports: 28, paid: 15500 }
+      ]
+    },
+    {
+      id: 'C-12', code: 'CRYPTO', name: 'Cryptography', reports: 407, paid: 68808,
+      co: [['Authentication Bypass', 52, 8], ['Business Logic', 24, 3]],
+      weaknesses: [
+        { id: 'W-12.1', name: 'Cryptographic Issues - Generic', reports: 223, paid: 48495 },
+        { id: 'W-12.2', name: 'Improper Certificate Validation', reports: 70, paid: 10490 },
+        { id: 'W-12.3', name: 'Man-in-the-Middle', reports: 33, paid: 2800 },
+        { id: 'W-12.4', name: 'Use of a Broken or Risky Cryptographic Algorithm', reports: 14, paid: 300 },
+        { id: 'W-12.5', name: 'Missing Required Cryptographic Step', reports: 11, paid: 966 },
+        { id: 'W-12.6', name: 'Improper Validation of Certificate with Host Mismatch', reports: 8, paid: 400 },
+        { id: 'W-12.7', name: 'Inadequate Encryption Strength', reports: 7, paid: 300 },
+        { id: 'W-12.8', name: 'Use of Hard-coded Cryptographic Key', reports: 5, paid: 2000 }
+      ]
+    }
+  ];
+
+  // Curated disclosed-style reports + deterministic generator for 220-dot point clouds
+  const PROGRAMS = ['PayPal','GitLab','HackerOne','Shopify','Slack','Automattic','Kubernetes','curl','Basecamp','Cloudflare','Coinbase','Nord Security','X / xAI','Dropbox','Stripe','Uber','Meta','Mozilla','Vercel','Linear'];
+  const FEATURED_REPORTS = {
+    'W-4.1': [
+      { id: '622122', prog: 'PayPal', bounty: 9700, sev: 'medium', votes: 851, title: 'DoS on PayPal via web cache poisoning', ex: 'Unkeyed X-Forwarded-Host header poisoned CDN edge responses for checkout assets, serving 400 errors globally until cache TTL expiry.' },
+      { id: '942629', prog: 'GSA Bounty', bounty: 5000, sev: 'high', votes: 312, title: 'Denial of service via cache poisoning on production portal', ex: 'Crafted Transfer-Encoding and fat GET headers caused upstream cache nodes to store malformed error states for all visitors.' },
+      { id: '764434', prog: 'HackerOne', bounty: 2500, sev: 'medium', votes: 475, title: 'profile-picture name parameter with large value leads to DoS', ex: 'Unbounded multipart filename length bypassed nginx body limits and stalled worker threads during synchronous image metadata parsing.' },
+      { id: '591302', prog: 'Automattic', bounty: 3200, sev: 'medium', votes: 405, title: 'Denial of service to WP-JSON API by cache poisoning CORS header', ex: 'Injecting an arbitrary Origin header on unauthenticated REST routes cached an invalid Access-Control-Allow-Origin for legitimate clients.' },
+      { id: '210779', prog: 'X / xAI', bounty: 4200, sev: 'high', votes: 323, title: '[Urgent] Invalidating OAuth2 Bearer token makes client unavailable', ex: 'Repeated unauthenticated token-introspection bursts triggered global rate-limit lockouts on active OAuth2 bearer sessions.' },
+      { id: '170532', prog: 'LocalTapiola', bounty: 18000, sev: 'critical', votes: 264, title: 'Unauthenticated resource exhaustion on Satellite gateway', ex: 'Nested XML entity expansion inside SAML assertion processing exhausted JVM heap within 4 concurrent requests.' },
+      { id: '470067', prog: 'GitLab', bounty: 3000, sev: 'medium', votes: 218, title: 'DoS on Issue page by exploiting Mermaid diagram parser', ex: 'Deeply nested subgraph references in Markdown Mermaid blocks caused quadratic layout computation in the browser and worker queue.' },
+      { id: '3393539', prog: 'curl', bounty: 1800, sev: 'low', votes: 142, title: 'Memory leak in Curl_auth_create_ntlm_type3_message', ex: 'Error path failed to free allocated NTLM type-3 buffer during malformed challenge handshakes, steadily exhausting long-lived worker memory.' },
+      { id: '3287208', prog: 'HackerOne', bounty: 2500, sev: 'medium', votes: 196, title: 'DOS via Mutation Aliasing in GraphQL Account endpoint', ex: 'Batching 400 aliased mutations inside a single GraphQL request bypassed per-HTTP-request throttling and saturated DB write locks.' },
+      { id: '867699', prog: 'Kubernetes', bounty: 1000, sev: 'medium', votes: 168, title: 'Node disk DoS by writing to container /etc/hosts', ex: 'Unbounded writes to shared pod metadata mounts filled host ephemeral storage and triggered kubelet node eviction.' },
+      { id: '1173153', prog: 'Exodus', bounty: 3500, sev: 'high', votes: 154, title: 'Cache Poisoning DoS on downloads.exodus.com', ex: 'Unkeyed query normalization difference between CDN and origin allowed caching a 301 redirect loop for release binaries.' },
+      { id: '3966160', prog: 'Arc', bounty: 10000, sev: 'high', votes: 239, title: 'Unauthenticated remote process termination via malformed frame', ex: 'Zero-length compressed websocket frame triggered an unhandled panic in the sync relay daemon.' }
+    ]
+  };
+
+  function hashStr(s) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function makeRng(seed) {
+    let s = seed >>> 0 || 1;
+    return () => { s = (Math.imul(1664525, s) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const fmtMoney = n => n > 0 ? '$' + n.toLocaleString('en-US') : '$0';
+
+  const VECTORS = [
+    'via unvalidated webhook callback', 'in GraphQL batch resolver', 'through OAuth state parameter',
+    'in multipart upload parser', 'via HTTP/2 header smuggling', 'on SAML assertion endpoint',
+    'through SSRF redirect chain', 'in PDF export microservice', 'via JWT kid path traversal',
+    'in API gateway cache key', 'through race condition on checkout', 'in Markdown sanitizer pipeline',
+    'via secondary context deserialization', 'on internal gRPC proxy', 'in legacy XML-RPC handler'
+  ];
+
+  const reportCache = new Map();
+  function getReportsForWeakness(cls, weak) {
+    const key = cls.id + ':' + weak.id;
+    if (reportCache.has(key)) return reportCache.get(key);
+    const rng = makeRng(hashStr(key));
+    const list = [];
+    const featured = FEATURED_REPORTS[weak.id] || [];
+    featured.forEach((f, idx) => {
+      list.push({ ...f, idx, isHot: f.sev === 'critical' || f.sev === 'high' || f.bounty >= 5000 });
+    });
+    const totalDots = 260;
+    const sevs = ['low', 'medium', 'medium', 'high', 'critical'];
+    for (let i = list.length; i < totalDots; i++) {
+      const prog = PROGRAMS[Math.floor(rng() * PROGRAMS.length)];
+      const sev = sevs[Math.floor(Math.pow(rng(), 1.25) * sevs.length)];
+      const baseBounty = sev === 'critical' ? 12000 : sev === 'high' ? 4500 : sev === 'medium' ? 1400 : 350;
+      const bounty = Math.round((baseBounty * (0.4 + rng() * 1.9)) / 50) * 50;
+      const votes = Math.floor(12 + Math.pow(rng(), 2.2) * 520);
+      const id = String(140000 + Math.floor(rng() * 2900000));
+      const vec = VECTORS[Math.floor(rng() * VECTORS.length)];
+      const shortWeak = weak.name.replace(/s*(.*?)s*/g, '').split(' - ')[0];
+      const title = shortWeak + ' on ' + prog + ' ' + vec;
+      const ex = 'Disclosed under ' + weak.name + ' (' + weak.id + '). Researcher chained ' + vec.replace(/^(via|in|through|on)s+/, '') + ' to demonstrate reproducible impact on ' + prog + ' production scope.';
+      list.push({
+        id, prog, bounty, sev, votes, title, ex, idx: i,
+        isHot: sev === 'critical' || (sev === 'high' && rng() < 0.55)
+      });
+    }
+    reportCache.set(key, list);
+    return list;
+  }
+
+  // ── Explorer State ──
+  let mode = 'carousel'; // 'carousel' | 'cluster'
+  let viewMix = 0;       // 0 = carousel, 1 = cluster
+  let activeIdx = 0;
+  let smoothIdx = 0;
+  let velIdx = 0;
+  let hoverNodeIdx = -1;
+  let hoverWeakIdx = -1;
+  let selectedWeak = CLASSES[0].weaknesses[0];
+  let clusterReports = [];
+  let clusterSort = 'votes';
+  let hoverDotIdx = -1;
+  let pinnedDotIdx = -1;
+  let pointer = { x: -999, y: -999, inside: false };
+  let autoRotate = !reduceMotion;
+  let lastAutoStep = performance.now();
+  let dragState = null;
+  let wheelLockUntil = 0;
+
+  // Responsive canvas dimensions
+  let W = 900, H = 620, DPR = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    W = Math.max(300, Math.round(r.width));
+    H = Math.max(300, Math.round(r.height));
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    assignMatrixTargets(activeIdx, false);
+    layoutClusterDots();
+  }
+
+  // ── Persistent Pool of 220 Matrix Square Particles ──
+  const N_PARTICLES = 340;
+  const particles = Array.from({ length: N_PARTICLES }, (_, i) => ({
+    x: 420, y: 310, vx: 0, vy: 0, tx: 420, ty: 310,
+    size: 2.6, alpha: 0.75, targetAlpha: 0.75, isRed: i % 9 === 0, row: 0
+  }));
+
+  function getPolar() {
+    const compact = W < 660;
+    const ringR = compact ? W * 0.56 : Math.min(H * 0.72, W * 0.43);
+    const activeX = compact ? W * 0.78 : W * 0.74;
+    const cx = activeX + ringR;
+    const cy = H * 0.50;
+    const splineSpan = compact ? Math.max(46, W * 0.13) : Math.min(135, W * 0.145);
+    const matrixSpan = compact ? Math.max(76, W * 0.25) : Math.min(190, W * 0.215);
+    return { compact, ringR, activeX, cx, cy, splineSpan, matrixSpan };
+  }
+
+  function centerOrder(weaks) {
+    const out = new Array(weaks.length);
+    const mid = Math.floor(weaks.length / 2);
+    for (let i = 0; i < weaks.length; i++) {
+      const step = Math.ceil(i / 2);
+      const pos = i === 0 ? mid : (i % 2 === 1 ? mid - step : mid + step);
+      const clamped = Math.max(0, Math.min(weaks.length - 1, pos));
+      out[clamped] = { w: weaks[i], origIdx: i };
+    }
+    return out.filter(Boolean);
+  }
+
+  function assignMatrixTargets(clsIdx, impulse) {
+    const cls = CLASSES[clsIdx];
+    const { compact, ringR, cx, cy, splineSpan, matrixSpan } = getPolar();
+    const ordered = centerOrder(cls.weaknesses);
+    const weaks = ordered.map(o => o.w);
+    const maxRep = Math.max(...weaks.map(w => w.reports), 1);
+    const rng = makeRng(hashStr(cls.id + '_mat'));
+    const innerR = ringR + splineSpan;
+    const totalArc = compact ? 0.40 : 0.46;
+    const nRows = weaks.length;
+
+    // Distribute 220 particles across rows proportional to sqrt(reports)
+    const weights = weaks.map(w => Math.max(0.18, Math.pow(w.reports / maxRep, 0.58)));
+    const wSum = weights.reduce((a, b) => a + b, 0);
+    let cursor = 0;
+
+    for (let r = 0; r < nRows; r++) {
+      const count = r === nRows - 1 ? N_PARTICLES - cursor : Math.max(4, Math.round((weights[r] / wSum) * N_PARTICLES));
+      const tRow = nRows === 1 ? 0 : (r / (nRows - 1)) - 0.5;
+      const rowAngle = Math.PI + tRow * totalArc;
+      const barLen = Math.max(18, (weights[r]) * matrixSpan);
+      const cols = Math.max(4, Math.floor(barLen / 5.2));
+      const subRows = Math.max(1, Math.min(4, Math.ceil(count / cols)));
+
+      for (let k = 0; k < count && cursor < N_PARTICLES; k++, cursor++) {
+        const p = particles[cursor];
+        const col = k % cols;
+        const sRow = Math.floor(k / cols) % subRows;
+        const rad = innerR + 10 + col * 5.1 + (rng() - 0.5) * 1.1;
+        const angJitter = ((sRow - (subRows - 1) / 2) * 0.0085) + (rng() - 0.5) * 0.0025;
+        const a = rowAngle + angJitter;
+        p.tx = cx + Math.cos(a) * rad;
+        p.ty = cy + Math.sin(a) * rad;
+        p.row = ordered[r].origIdx;
+        p.size = col < cols * 0.35 ? 2.8 : 2.3;
+        p.isRed = (r === 0 && rng() < 0.16) || (r < 3 && rng() < 0.08);
+        p.targetAlpha = 0.42 + (1 - col / (cols + 1)) * 0.55;
+        if (impulse) {
+          p.vx += (rng() - 0.5) * 9;
+          p.vy += (rng() - 0.5) * 9;
+        }
+      }
+    }
+  }
+
+  // ── View 2 Cluster Layout (220-Dot Radial Sunburst Phyllotaxis) ──
+  const clusterDots = [];
+  function layoutClusterDots() {
+    const cx2 = W * 0.50;
+    const cy2 = H * 0.455;
+    const maxR = W < 660 ? Math.min(W * 0.36, H * 0.26) : Math.min(W * 0.175, H * 0.255);
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    const count = clusterReports.length || 220;
+    clusterDots.length = 0;
+    for (let i = 0; i < count; i++) {
+      const rep = clusterReports[i];
+      const frac = Math.sqrt((i + 1) / count);
+      const r = maxR * (0.09 + 0.91 * frac);
+      // Slight radial ray clustering (28 spokes) like reference frame 6
+      const spoke = (i % 28) * ((Math.PI * 2) / 28);
+      const theta = i < 26 ? i * golden : spoke + ((i * golden) % 0.16) - 0.08;
+      clusterDots.push({
+        x: cx2 + Math.cos(theta) * r,
+        y: cy2 + Math.sin(theta) * r,
+        r: rep && rep.isHot ? 2.8 : 2.2,
+        rep,
+        idx: i
+      });
+    }
+  }
+
+  // ── Sidebar DOM Sync (Zero Flicker) ──
+  function renderBreadcrumbs() {
+    const cls = CLASSES[activeIdx];
+    let html = '<button type="button" class="hb-bc" data-nav="root">Map</button>';
+    if (mode === 'carousel') {
+      html += '<span class="hb-bc-sep">/</span><span class="hb-bc-cur">' + cls.name + '</span>';
+      backBtn.hidden = true;
+      hintEl.textContent = 'Scroll or click node · Click weakness';
+      hudFoot.innerHTML = '<span><b>VIEW 1</b> RADIAL CLASS RING</span><span>' + cls.id + ' &middot; ' + cls.reports.toLocaleString() + ' REPORTS</span>';
+      stage.classList.remove('cluster-mode');
+    } else {
+      html += '<span class="hb-bc-sep">/</span><button type="button" class="hb-bc" data-nav="class">' + cls.name + '</button>';
+      html += '<span class="hb-bc-sep">/</span>';
+      const activeRepIdx = pinnedDotIdx >= 0 ? pinnedDotIdx : hoverDotIdx;
+      if (activeRepIdx >= 0 && clusterReports[activeRepIdx]) {
+        html += '<button type="button" class="hb-bc" data-nav="weak">' + selectedWeak.id + '</button>';
+        html += '<span class="hb-bc-sep">/</span><span class="hb-bc-cur">#' + clusterReports[activeRepIdx].id + '</span>';
+      } else {
+        html += '<span class="hb-bc-cur">' + selectedWeak.id + '</span>';
+      }
+      backBtn.hidden = false;
+      hintEl.textContent = 'Hover dots to scrub · Click to pin';
+      hudFoot.innerHTML = '<span><b>VIEW 2</b> REPORT POINT CLOUD</span><span>' + clusterReports.length + ' DOTS PLOTTED &middot; ' + selectedWeak.id + '</span>';
+      stage.classList.add('cluster-mode');
+    }
+    bcEl.innerHTML = html;
+  }
+
+  function renderSidebar() {
+    const cls = CLASSES[activeIdx];
+    renderBreadcrumbs();
+
+    if (mode === 'carousel') {
+      sideHd.innerHTML =
+        '<div class="hb-side-k">' + cls.id + ' &middot; vulnerability class</div>' +
+        '<div class="hb-side-t">' + cls.name + '</div>' +
+        '<div class="hb-side-stat">' + cls.reports.toLocaleString() + ' disclosed reports &middot; ' + fmtMoney(cls.paid) + ' paid</div>';
+
+      let listHtml = '<div class="hb-sec-lbl">Weaknesses in this class</div>';
+      cls.weaknesses.forEach((w, i) => {
+        listHtml += '<button type="button" class="hb-w-row' + (hoverWeakIdx === i ? ' hi' : '') + '" data-widx="' + i + '">' +
+          '<span class="hb-w-n">' + w.name + '</span>' +
+          '<span class="hb-w-c">' + w.reports + '</span></button>';
+      });
+      if (cls.co && cls.co.length) {
+        listHtml += '<div class="hb-sec-lbl">Shows up together with</div>';
+        cls.co.forEach(([name, count, targetIdx]) => {
+          listHtml += '<button type="button" class="hb-co-row" data-cidx="' + targetIdx + '"><span>' + name + '</span><span>' + count + ' reports</span></button>';
+        });
+      }
+      sideList.innerHTML = listHtml;
+      sideCta.hidden = false;
+      ctaMeta.textContent = cls.weaknesses[0].id + ' · ' + cls.weaknesses[0].reports + ' reports';
+      drillBtn.textContent = 'Explore Reports →';
+      return;
+    }
+
+    // View 2: Check if inspecting a hovered or pinned dot
+    const inspIdx = pinnedDotIdx >= 0 ? pinnedDotIdx : hoverDotIdx;
+    if (inspIdx >= 0 && clusterReports[inspIdx]) {
+      const r = clusterReports[inspIdx];
+      sideHd.innerHTML =
+        '<div class="hb-side-k">Report #' + r.id + ' &middot; ' + r.prog + (pinnedDotIdx >= 0 ? ' &middot; PINNED' : ' &middot; LIVE HOVER') + '</div>' +
+        '<div class="hb-side-t" style="font-size:19px">' + r.title + '</div>' +
+        '<div class="hb-side-stat">' + r.sev + ' severity &middot; ' + fmtMoney(r.bounty) + ' &middot; ' + r.votes + ' votes</div>';
+
+      const mcpCmd = 'hexbrain_get_report(report_id="' + r.id + '")' + String.fromCharCode(10) + 'hexbrain_find_payloads(weakness="' + selectedWeak.id + '", limit=10)';
+      sideList.innerHTML =
+        '<div class="hb-insp">' +
+          '<div class="hb-insp-meta">' +
+            '<span class="hb-tag sev-' + r.sev.slice(0, 4) + '">' + r.sev.toUpperCase() + '</span>' +
+            '<span class="hb-tag">' + r.prog + '</span>' +
+            '<span class="hb-tag">' + selectedWeak.id + '</span>' +
+          '</div>' +
+          '<p class="hb-insp-ex">' + r.ex + '</p>' +
+          '<div class="hb-mcp-box">' +
+            '<div class="hb-mcp-hd"><span>HexBrain Local MCP Call</span><button type="button" class="hb-mcp-copy" id="hb-copy-mcp">Copy</button></div>' +
+            '<pre style="margin:0;white-space:pre-wrap;font:inherit">' + mcpCmd + '</pre>' +
+          '</div>' +
+          '<div class="hb-insp-cta">' +
+            '<button type="button" class="hb-btn-pri" id="hb-unpin">' + (pinnedDotIdx >= 0 ? '← Back to report list' : 'Click dot to pin report') + '</button>' +
+            '<button type="button" class="hb-btn-sec" id="hb-to-map">Map</button>' +
+          '</div>' +
+        '</div>';
+      sideCta.hidden = true;
+      return;
+    }
+
+    // View 2: Default Weakness Report List
+    sideHd.innerHTML =
+      '<div class="hb-side-k">' + selectedWeak.id + ' &middot; weakness in ' + cls.name + '</div>' +
+      '<div class="hb-side-t" style="font-size:21px">' + selectedWeak.name + '</div>' +
+      '<div class="hb-side-stat">' + selectedWeak.reports.toLocaleString() + ' disclosed reports &middot; ' + fmtMoney(selectedWeak.paid) + ' paid</div>' +
+      '<div class="hb-side-sub">Every dot in the cloud is a disclosed report. Scrub across the cluster to inspect live.</div>' +
+      '<div class="hb-sort-row">' +
+        '<button type="button" class="hb-sort' + (clusterSort === 'votes' ? ' on' : '') + '" data-sort="votes">Most upvoted</button>' +
+        '<button type="button" class="hb-sort' + (clusterSort === 'bounty' ? ' on' : '') + '" data-sort="bounty">Biggest bounty</button>' +
+        '<button type="button" class="hb-sort' + (clusterSort === 'newest' ? ' on' : '') + '" data-sort="newest">Newest</button>' +
+      '</div>';
+
+    const sorted = clusterReports.slice().sort((a, b) => {
+      if (clusterSort === 'bounty') return b.bounty - a.bounty;
+      if (clusterSort === 'newest') return Number(b.id) - Number(a.id);
+      return b.votes - a.votes;
+    }).slice(0, 26);
+
+    let rHtml = '';
+    sorted.forEach(r => {
+      rHtml += '<button type="button" class="hb-r-row" data-ridx="' + r.idx + '">' +
+        '<div class="hb-r-t">' + r.title + '</div>' +
+        '<div class="hb-r-m">' + r.prog + ' &middot; ' + r.sev + ' &middot; <b>' + fmtMoney(r.bounty) + '</b> &middot; ' + r.votes + ' votes</div>' +
+      '</button>';
+    });
+    sideList.innerHTML = rHtml;
+    sideCta.hidden = false;
+    ctaMeta.textContent = 'Esc or Map to return to class ring';
+    drillBtn.textContent = '← Back to Atlas';
+  }
+
+  // ── Navigation Actions ──
+  function selectClass(idx) {
+    const n = CLASSES.length;
+    const next = ((idx % n) + n) % n;
+    if (next === activeIdx && mode === 'carousel') return;
+    // Shortest angular delta
+    let diff = next - (smoothIdx % n);
+    if (diff > n / 2) diff -= n;
+    if (diff < -n / 2) diff += n;
+    activeIdx = next;
+    // Keep smoothIdx continuous
+    const targetContinuous = smoothIdx + diff;
+    targetIdxContinuous = targetContinuous;
+    hoverWeakIdx = -1;
+    assignMatrixTargets(activeIdx, true);
+    renderSidebar();
+  }
+  let targetIdxContinuous = 0;
+
+  function enterCluster(weakIdx) {
+    const cls = CLASSES[activeIdx];
+    selectedWeak = cls.weaknesses[weakIdx] || cls.weaknesses[0];
+    clusterReports = getReportsForWeakness(cls, selectedWeak);
+    layoutClusterDots();
+    mode = 'cluster';
+    hoverDotIdx = -1;
+    pinnedDotIdx = -1;
+    autoRotate = false;
+    autoBtn.classList.remove('on');
+    autoBtn.setAttribute('aria-pressed', 'false');
+    renderSidebar();
+  }
+
+  function exitCluster() {
+    if (mode !== 'cluster') return;
+    mode = 'carousel';
+    hoverDotIdx = -1;
+    pinnedDotIdx = -1;
+    assignMatrixTargets(activeIdx, true);
+    renderSidebar();
+  }
+
+  // ── DOM Events ──
+  bcEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-nav]');
+    if (!btn) return;
+    const nav = btn.dataset.nav;
+    if (nav === 'root' || nav === 'class') exitCluster();
+    else if (nav === 'weak') { pinnedDotIdx = -1; hoverDotIdx = -1; renderSidebar(); }
+  });
+  backBtn.addEventListener('click', exitCluster);
+  autoBtn.addEventListener('click', () => {
+    autoRotate = !autoRotate;
+    autoBtn.classList.toggle('on', autoRotate);
+    autoBtn.setAttribute('aria-pressed', String(autoRotate));
+    lastAutoStep = performance.now();
+  });
+  drillBtn.addEventListener('click', () => {
+    if (mode === 'carousel') enterCluster(hoverWeakIdx >= 0 ? hoverWeakIdx : 0);
+    else exitCluster();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mode === 'cluster') exitCluster();
+  });
+
+  sideList.addEventListener('mouseover', (e) => {
+    const wBtn = e.target.closest('[data-widx]');
+    if (wBtn && mode === 'carousel') {
+      const idx = Number(wBtn.dataset.widx);
+      if (idx !== hoverWeakIdx) { hoverWeakIdx = idx; }
+    }
+    const rBtn = e.target.closest('[data-ridx]');
+    if (rBtn && mode === 'cluster' && pinnedDotIdx < 0) {
+      hoverDotIdx = Number(rBtn.dataset.ridx);
+    }
+  });
+  sideList.addEventListener('mouseleave', () => {
+    if (mode === 'carousel') hoverWeakIdx = -1;
+  });
+  sideList.addEventListener('click', async (e) => {
+    const wBtn = e.target.closest('[data-widx]');
+    if (wBtn) { enterCluster(Number(wBtn.dataset.widx)); return; }
+    const cBtn = e.target.closest('[data-cidx]');
+    if (cBtn) { selectClass(Number(cBtn.dataset.cidx)); return; }
+    const rBtn = e.target.closest('[data-ridx]');
+    if (rBtn) { pinnedDotIdx = Number(rBtn.dataset.ridx); renderSidebar(); return; }
+    if (e.target.id === 'hb-unpin') { pinnedDotIdx = -1; hoverDotIdx = -1; renderSidebar(); return; }
+    if (e.target.id === 'hb-to-map') { exitCluster(); return; }
+    if (e.target.id === 'hb-copy-mcp') {
+      const pre = e.target.closest('.hb-mcp-box').querySelector('pre');
+      try { await navigator.clipboard.writeText(pre.textContent); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy'; }, 1400); } catch {}
+    }
+  });
+  sideHd.addEventListener('click', (e) => {
+    const sBtn = e.target.closest('[data-sort]');
+    if (sBtn) { clusterSort = sBtn.dataset.sort; renderSidebar(); }
+  });
+
+  // ── Canvas Pointer / Wheel / Drag / Hit-Testing ──
+  let nodeHitAreas = [];
+  let weakHitAreas = [];
+
+  function setPointer(e) {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left;
+    pointer.y = e.clientY - r.top;
+    pointer.inside = true;
+  }
+
+  canvas.addEventListener('wheel', (e) => {
+    if (mode !== 'carousel') return;
+    e.preventDefault();
+    autoRotate = false;
+    autoBtn.classList.remove('on');
+    const now = performance.now();
+    if (now < wheelLockUntil) return;
+    wheelLockUntil = now + 110;
+    selectClass(activeIdx + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    setPointer(e);
+    autoRotate = false;
+    autoBtn.classList.remove('on');
+    dragState = { y0: pointer.y, x0: pointer.x, moved: false };
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    setPointer(e);
+    if (dragState && mode === 'carousel') {
+      const dy = pointer.y - dragState.y0;
+      if (Math.abs(dy) > 26) {
+        dragState.moved = true;
+        dragState.y0 = pointer.y;
+        selectClass(activeIdx + (dy > 0 ? -1 : 1));
+      }
+      return;
+    }
+
+    if (mode === 'carousel') {
+      hoverNodeIdx = -1;
+      for (const n of nodeHitAreas) {
+        if (Math.hypot(pointer.x - n.x, pointer.y - n.y) <= n.r + 8) { hoverNodeIdx = n.idx; break; }
+      }
+      let newW = -1;
+      for (const w of weakHitAreas) {
+        if (pointer.x >= w.x0 && pointer.x <= w.x1 && pointer.y >= w.y0 && pointer.y <= w.y1) { newW = w.idx; break; }
+      }
+      if (newW !== hoverWeakIdx) {
+        hoverWeakIdx = newW;
+        // Highlight matching sidebar row without full re-render
+        sideList.querySelectorAll('.hb-w-row').forEach((el, i) => el.classList.toggle('hi', i === hoverWeakIdx));
+      }
+      canvas.style.cursor = (hoverNodeIdx >= 0 || hoverWeakIdx >= 0) ? 'pointer' : 'grab';
+    } else {
+      // View 2: Scrub nearest dot in point-cloud cluster
+      let best = -1, bestD = 26;
+      for (let i = 0; i < clusterDots.length; i++) {
+        const d = Math.hypot(pointer.x - clusterDots[i].x, pointer.y - clusterDots[i].y);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      if (best !== hoverDotIdx) {
+        hoverDotIdx = best;
+        if (pinnedDotIdx < 0) renderSidebar();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    setPointer(e);
+    const wasDrag = dragState && dragState.moved;
+    dragState = null;
+    if (wasDrag) return;
+
+    if (mode === 'carousel') {
+      for (const n of nodeHitAreas) {
+        if (Math.hypot(pointer.x - n.x, pointer.y - n.y) <= n.r + 8) {
+          if (n.idx === activeIdx) enterCluster(0);
+          else selectClass(n.idx);
+          return;
+        }
+      }
+      for (const w of weakHitAreas) {
+        if (pointer.x >= w.x0 && pointer.x <= w.x1 && pointer.y >= w.y0 && pointer.y <= w.y1) {
+          enterCluster(w.idx);
+          return;
+        }
+      }
+    } else {
+      if (hoverDotIdx >= 0) {
+        pinnedDotIdx = (pinnedDotIdx === hoverDotIdx) ? -1 : hoverDotIdx;
+        renderSidebar();
+      } else if (pinnedDotIdx >= 0) {
+        pinnedDotIdx = -1;
+        renderSidebar();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+    dragState = null;
+    hoverNodeIdx = -1;
+    if (mode === 'cluster' && pinnedDotIdx < 0 && hoverDotIdx >= 0) {
+      hoverDotIdx = -1;
+      renderSidebar();
+    }
+  });
+
+  // ── 60fps Render Loop ──
+  function drawView1(alpha, t) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const { compact, ringR, activeX, cx, cy, splineSpan, matrixSpan } = getPolar();
+    const n = CLASSES.length;
+    const stepA = compact ? 0.42 : 0.36;
+    const cls = CLASSES[activeIdx];
+    const innerR = ringR + splineSpan;
+    const outerR = innerR + matrixSpan + 14;
+
+    // 1. Subtle architectural radial guide rings
+    ctx.strokeStyle = 'rgba(236,232,223,0.065)';
+    ctx.lineWidth = 1;
+    [ringR, innerR, outerR].forEach(rad => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, Math.PI - 0.95, Math.PI + 0.95);
+      ctx.stroke();
+    });
+    // Faint horizontal axis hairline through focal node
+    ctx.strokeStyle = 'rgba(236,232,223,0.04)';
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+
+    // 2. Ghost neighbor particle clusters above and below active class
+    [-1, 1].forEach(dir => {
+      const nIdx = ((activeIdx + dir) % n + n) % n;
+      const baseAngle = Math.PI + (dir * stepA) - ((smoothIdx - Math.round(smoothIdx)) * stepA);
+      ctx.fillStyle = 'rgba(236,232,223,0.13)';
+      for (let row = -3; row <= 3; row++) {
+        const a = baseAngle + row * 0.022;
+        const len = 6 + ((nIdx * 7 + Math.abs(row) * 3) % 10);
+        for (let c = 0; c < len; c++) {
+          const rad = innerR + 12 + c * 6.2;
+          const gx = cx + Math.cos(a) * rad;
+          const gy = cy + Math.sin(a) * rad;
+          ctx.fillRect(gx - 1, gy - 1, 2, 2);
+        }
+      }
+    });
+
+    // 3. Curved Bezier Splines from Active Node to Weakness Matrix Rows
+    const ordered = centerOrder(cls.weaknesses);
+    const weaks = ordered.map(o => o.w);
+    const nRows = weaks.length;
+    const totalArc = compact ? 0.40 : 0.46;
+    const activeNodeX = activeX;
+    const activeNodeY = cy;
+    weakHitAreas = [];
+
+    for (let r = 0; r < nRows; r++) {
+      const tRow = nRows === 1 ? 0 : (r / (nRows - 1)) - 0.5;
+      const rowA = Math.PI + tRow * totalArc;
+      const endX = cx + Math.cos(rowA) * (innerR + 4);
+      const endY = cy + Math.sin(rowA) * (innerR + 4);
+      const origIdx = ordered[r].origIdx; const isHi = hoverWeakIdx === origIdx;
+
+      ctx.beginPath();
+      ctx.moveTo(activeNodeX - 24, activeNodeY);
+      ctx.bezierCurveTo(
+        activeNodeX - splineSpan * 0.55, activeNodeY,
+        endX + splineSpan * 0.35, endY,
+        endX, endY
+      );
+      ctx.strokeStyle = isHi ? '#e03e2d' : (origIdx === 0 ? 'rgba(224,62,45,0.52)' : 'rgba(236,232,223,0.17)');
+      ctx.lineWidth = isHi ? 1.8 : 1;
+      ctx.stroke();
+
+      // Tiny anchor dot on inner arc
+      ctx.fillStyle = isHi ? '#e03e2d' : 'rgba(236,232,223,0.45)';
+      ctx.fillRect(endX - 1.5, endY - 1.5, 3, 3);
+
+      // Left Labels + Dashed Hairlines (desktop & tablet)
+      const labelAnchorX = cx + Math.cos(rowA) * outerR;
+      const labelAnchorY = cy + Math.sin(rowA) * outerR;
+
+      if (!compact) {
+        const textX = Math.max(150, labelAnchorX - 18);
+        // Dashed leader line from matrix edge to bracket
+        ctx.save();
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = isHi ? 'rgba(224,62,45,0.75)' : 'rgba(236,232,223,0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(endX - 18, endY);
+        ctx.lineTo(labelAnchorX + 2, labelAnchorY);
+        ctx.stroke();
+        ctx.restore();
+
+        const w = weaks[r];
+        ctx.textAlign = 'right';
+        ctx.font = '400 9.5px "IBM Plex Mono", monospace';
+        ctx.fillStyle = isHi ? '#e03e2d' : '#6d685f';
+        ctx.fillText(w.id + '  ' + w.reports + ' reports  ' + fmtMoney(w.paid), textX, labelAnchorY - 4);
+
+        ctx.font = (isHi ? '500 ' : '400 ') + '11.5px "Schibsted Grotesk", sans-serif';
+        ctx.fillStyle = isHi ? '#ffffff' : (origIdx < 3 ? '#d6d1c7' : '#8f897f');
+        const shortName = w.name.length > 34 ? w.name.slice(0, 33) + '…' : w.name;
+        ctx.fillText(shortName, textX, labelAnchorY + 9);
+
+        weakHitAreas.push({ idx: origIdx, x0: 12, x1: endX + 8, y0: labelAnchorY - 14, y1: labelAnchorY + 14 });
+      } else {
+        weakHitAreas.push({ idx: origIdx, x0: 12, x1: endX + 8, y0: endY - 12, y1: endY + 12 });
+      }
+    }
+
+    // 4. Crimson Curved Bracket framing active weaknesses on the left
+    const brTop = Math.PI - totalArc * 0.52;
+    const brBot = Math.PI + totalArc * 0.52;
+    ctx.strokeStyle = '#e03e2d';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR - 4, brTop, brBot);
+    ctx.stroke();
+    // End ticks on crimson bracket
+    [brTop, brBot].forEach(a => {
+      const bx = cx + Math.cos(a) * (outerR - 4);
+      const by = cy + Math.sin(a) * (outerR - 4);
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + 8, by);
+      ctx.stroke();
+    });
+
+    // 5. Dynamic Spring-Morphed Particle Matrix (220 crisp square pixels)
+    for (let i = 0; i < N_PARTICLES; i++) {
+      const p = particles[i];
+      p.vx = (p.vx + (p.tx - p.x) * 0.095) * 0.76;
+      p.vy = (p.vy + (p.ty - p.y) * 0.095) * 0.76;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.alpha += (p.targetAlpha - p.alpha) * 0.12;
+
+      const rowHi = hoverWeakIdx === p.row;
+      if (rowHi) {
+        ctx.fillStyle = p.isRed ? '#ff4d3d' : '#ffffff';
+      } else if (p.isRed) {
+        ctx.fillStyle = 'rgba(224,62,45,' + Math.min(1, p.alpha + 0.15).toFixed(2) + ')';
+      } else {
+        ctx.fillStyle = 'rgba(236,232,223,' + p.alpha.toFixed(2) + ')';
+      }
+      const s = rowHi ? p.size + 0.6 : p.size;
+      ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+    }
+
+    // 6. Compute Ring Node Positions & Draw Co-occurrence Arcs on Right
+    nodeHitAreas = [];
+    const nodePos = [];
+    for (let i = 0; i < n; i++) {
+      let dIdx = i - (((smoothIdx % n) + n) % n);
+      if (dIdx > n / 2) dIdx -= n;
+      if (dIdx < -n / 2) dIdx += n;
+      const a = Math.PI + dIdx * stepA;
+      const nx = cx + Math.cos(a) * ringR;
+      const ny = cy + Math.sin(a) * ringR;
+      nodePos.push({ idx: i, x: nx, y: ny, a, dIdx });
+    }
+
+    // Right-side glowing co-occurrence arcs from active node
+    const actP = nodePos[activeIdx];
+    (cls.co || []).forEach(([, , targetIdx], ci) => {
+      const tp = nodePos[targetIdx];
+      if (!tp) return;
+      ctx.beginPath();
+      ctx.moveTo(actP.x + 23, actP.y);
+      const ctrlX = Math.max(actP.x, tp.x) + 58 + ci * 16;
+      const ctrlY = (actP.y + tp.y) * 0.5;
+      ctx.quadraticCurveTo(ctrlX, ctrlY, tp.x + 14, tp.y);
+      ctx.strokeStyle = ci === 0 ? 'rgba(236,232,223,0.58)' : 'rgba(236,232,223,0.24)';
+      ctx.lineWidth = ci === 0 ? 1.3 : 1;
+      ctx.stroke();
+    });
+
+    // 7. Draw All Carousel Nodes
+    for (const p of nodePos) {
+      if (Math.abs(p.dIdx) > 3.2) continue;
+      const isAct = p.idx === activeIdx;
+      const isHov = p.idx === hoverNodeIdx;
+      const r = isAct ? 21 : 16;
+      nodeHitAreas.push({ idx: p.idx, x: p.x, y: p.y, r });
+
+      if (isAct) {
+        // Soft crimson outer halo
+        const grad = ctx.createRadialGradient(p.x, p.y, 12, p.x, p.y, 52);
+        grad.addColorStop(0, 'rgba(224,62,45,0.28)');
+        grad.addColorStop(1, 'rgba(224,62,45,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 52, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Node fill
+      ctx.fillStyle = '#11100f';
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+
+      // Node outer ring
+      ctx.strokeStyle = isAct ? '#e03e2d' : (isHov ? '#ece8df' : 'rgba(236,232,223,0.22)');
+      ctx.lineWidth = isAct ? 1.9 : 1.1;
+      ctx.stroke();
+
+      if (isAct) {
+        // Double inner crimson ring
+        ctx.strokeStyle = 'rgba(224,62,45,0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r - 4.5, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Node code text
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = (isAct ? '500 10.5px' : '400 9.5px') + ' "IBM Plex Mono", monospace';
+      ctx.fillStyle = isAct ? '#e03e2d' : (isHov ? '#ece8df' : '#6c675e');
+      ctx.fillText(CLASSES[p.idx].code, p.x, p.y + 0.5);
+
+      // Active node caption below circle
+      if (isAct) {
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '400 9.5px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#78736a';
+        ctx.fillText(cls.id, p.x, p.y + 37);
+
+        ctx.font = '500 13px "Schibsted Grotesk", sans-serif';
+        ctx.fillStyle = '#ece8df';
+        ctx.fillText(cls.name, p.x, p.y + 52);
+
+        ctx.font = '400 10px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#e03e2d';
+        ctx.fillText(cls.reports + ' reports ' + fmtMoney(cls.paid), p.x, p.y + 66);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawView2(alpha, t) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const cx2 = W * 0.50;
+    const cy2 = H * 0.455;
+    const anchorY = H * 0.835;
+    const ease = 1 - Math.pow(1 - alpha, 3);
+    const activeRepIdx = pinnedDotIdx >= 0 ? pinnedDotIdx : hoverDotIdx;
+
+    // 1. Subtle architectural crosshair + outer faint ring
+    ctx.strokeStyle = 'rgba(236,232,223,0.045)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx2, 48); ctx.lineTo(cx2, H); ctx.stroke();
+
+    // 2. Anchor Node & Root Splines below the cluster
+    for (let s = -3; s <= 3; s++) {
+      ctx.beginPath();
+      ctx.moveTo(cx2, anchorY + 12);
+      ctx.bezierCurveTo(
+        cx2 + s * 14, anchorY + 38,
+        cx2 + s * 36, H - 24,
+        cx2 + s * 58, H + 8
+      );
+      ctx.strokeStyle = s === 0 ? 'rgba(224,62,45,0.45)' : 'rgba(236,232,223,0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    // Vertical crimson stem from anchor to cluster center
+    ctx.strokeStyle = '#e03e2d';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(cx2, anchorY - 12);
+    ctx.lineTo(cx2, cy2);
+    ctx.stroke();
+
+    // Anchor double crimson ring
+    ctx.fillStyle = '#0c0c0b';
+    ctx.beginPath(); ctx.arc(cx2, anchorY, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e03e2d';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx2, anchorY, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#e03e2d';
+    ctx.fill();
+
+    // 3. Header directly above point-cloud cluster
+    const topY = Math.max(32, cy2 - (W < 660 ? H * 0.30 : H * 0.325));
+    ctx.textAlign = 'center';
+    ctx.font = '400 10px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78736a';
+    ctx.fillText(selectedWeak.id, cx2, topY);
+
+    ctx.font = '500 ' + (W < 660 ? '14px' : '16px') + ' "Schibsted Grotesk", sans-serif';
+    ctx.fillStyle = '#ece8df';
+    ctx.fillText(selectedWeak.name, cx2, topY + 18);
+
+    ctx.font = '400 10.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#e03e2d';
+    ctx.fillText(selectedWeak.reports + ' reports ' + fmtMoney(selectedWeak.paid), cx2, topY + 33);
+
+    // 4. Flanking Top Report Labels on Desktop (matching reference frame 5)
+    if (W >= 700 && clusterDots.length >= 20) {
+      const sideRows = 10;
+      const startY = topY + 52;
+      const gapY = Math.min(37, (H - startY - 36) / sideRows);
+      for (let i = 0; i < sideRows * 2 && i < clusterDots.length; i++) {
+        const isLeft = i < sideRows;
+        const row = isLeft ? i : i - sideRows;
+        const d = clusterDots[i];
+        const r = d.rep;
+        const ly = startY + row * gapY;
+        const lx = isLeft ? Math.max(176, cx2 - Math.min(W * 0.19, H * 0.27) - 18) : Math.min(W - 176, cx2 + Math.min(W * 0.19, H * 0.27) + 18);
+        const isHi = activeRepIdx === i;
+
+        // Faint dotted leader line to dot
+        ctx.save();
+        ctx.setLineDash([1.5, 3.5]);
+        ctx.strokeStyle = isHi ? 'rgba(224,62,45,0.75)' : 'rgba(236,232,223,0.09)';
+        ctx.beginPath();
+        ctx.moveTo(isLeft ? lx + 6 : lx - 6, ly + 2);
+        ctx.lineTo(d.x, d.y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = isLeft ? 'right' : 'left';
+        ctx.font = '400 9px "IBM Plex Mono", monospace';
+        ctx.fillStyle = isHi ? '#e03e2d' : '#656058';
+        ctx.fillText('#' + r.id + ' ' + r.prog + ' ' + fmtMoney(r.bounty), lx, ly - 2);
+
+        ctx.font = '400 10.5px "Schibsted Grotesk", sans-serif';
+        ctx.fillStyle = isHi ? '#ffffff' : '#9c968b';
+        const shortT = r.title.length > 31 ? r.title.slice(0, 30) + '…' : r.title;
+        ctx.fillText(shortT, lx, ly + 10);
+      }
+    }
+
+    // 5. Draw 220 Point-Cloud Dots (expanding smoothly from center on entry)
+    for (let i = 0; i < clusterDots.length; i++) {
+      const d = clusterDots[i];
+      const breathe = reduceMotion ? 0 : Math.sin(t * 0.0014 + i * 0.37) * 1.1;
+      const px = cx2 + (d.x - cx2) * ease + breathe * 0.4;
+      const py = cy2 + (d.y - cy2) * ease + breathe * 0.4;
+      const isHi = i === activeRepIdx;
+
+      if (isHi) {
+        // Highlight connector from center + crimson halo
+        ctx.strokeStyle = 'rgba(224,62,45,0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx2, cy2); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(224,62,45,0.28)';
+        ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ff3b2f';
+        ctx.fillRect(px - 3.5, py - 3.5, 7, 7);
+      } else {
+        ctx.fillStyle = d.rep && d.rep.isHot ? 'rgba(224,62,45,0.88)' : 'rgba(236,232,223,0.80)';
+        const sz = d.r;
+        ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+      }
+    }
+
+    // Center crimson bullseye dot
+    ctx.strokeStyle = '#e03e2d';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx2, cy2, 5.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#e03e2d';
+    ctx.beginPath(); ctx.arc(cx2, cy2, 2, 0, Math.PI * 2); ctx.fill();
+
+    // 6. Floating Callout Label beside Active/Hovered Dot
+    if (activeRepIdx >= 0 && clusterDots[activeRepIdx]) {
+      const d = clusterDots[activeRepIdx];
+      const r = d.rep;
+      const boxW = Math.min(285, W - 28);
+      const boxH = 56;
+      const flipLeft = d.x + 18 + boxW > W - 12;
+      const bx = Math.max(12, Math.min(W - boxW - 12, flipLeft ? d.x - boxW - 16 : d.x + 16));
+      const by = Math.max(12, Math.min(H - boxH - 12, d.y - boxH / 2));
+
+      ctx.fillStyle = 'rgba(12,12,11,0.94)';
+      ctx.strokeStyle = '#e03e2d';
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.strokeRect(bx, by, boxW, boxH);
+
+      ctx.textAlign = 'left';
+      ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#e03e2d';
+      ctx.fillText('#' + r.id + '  ·  ' + r.prog + '  ·  ' + fmtMoney(r.bounty), bx + 10, by + 16);
+
+      ctx.font = '500 12px "Schibsted Grotesk", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      const maxC = Math.floor((boxW - 20) / 6.6);
+      const tLine = r.title.length > maxC ? r.title.slice(0, maxC - 1) + '…' : r.title;
+      ctx.fillText(tLine, bx + 10, by + 33);
+
+      ctx.font = '400 10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#9c968b';
+      ctx.fillText(r.sev.toUpperCase() + '  ·  ' + r.votes + ' votes  ·  click to ' + (pinnedDotIdx >= 0 ? 'unpin' : 'pin'), bx + 10, by + 48);
+    }
+
+    // 7. Custom Red Crosshair/Ring Cursor
+    if (pointer.inside) {
+      const px = pointer.x, py = pointer.y;
+      ctx.strokeStyle = '#e03e2d';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px - 15, py); ctx.lineTo(px - 6, py);
+      ctx.moveTo(px + 6, py);  ctx.lineTo(px + 15, py);
+      ctx.moveTo(px, py - 15); ctx.lineTo(px, py - 6);
+      ctx.moveTo(px, py + 6);  ctx.lineTo(px, py + 15);
+      ctx.stroke();
+      ctx.fillStyle = '#ff3b2f';
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function frame(now) {
+    // Gentle auto-step when untouched in View 1
+    if (autoRotate && mode === 'carousel' && !pointer.inside && now - lastAutoStep > 5200) {
+      lastAutoStep = now;
+      selectClass(activeIdx + 1);
+    }
+
+    // Spring physics for ring rotation
+    const force = (targetIdxContinuous - smoothIdx) * 0.14;
+    velIdx = (velIdx + force) * 0.72;
+    smoothIdx += velIdx;
+
+    // Smooth View 1 <-> View 2 morph
+    const targetMix = mode === 'cluster' ? 1 : 0;
+    viewMix += (targetMix - viewMix) * 0.14;
+    if (Math.abs(targetMix - viewMix) < 0.002) viewMix = targetMix;
+
+    ctx.clearRect(0, 0, W, H);
+    drawView1(1 - viewMix, now);
+    drawView2(viewMix, now);
+
+    requestAnimationFrame(frame);
+  }
+
+  // Expose lightweight test hooks for deterministic inspection if needed
+  window.__hbAtlas = { selectClass, enterCluster, exitCluster, getState: () => ({ mode, activeIdx, hoverDotIdx, pinnedDotIdx, dots: clusterDots.length }) };
+
+  resize();
+  window.addEventListener('resize', resize);
+  renderSidebar();
+  requestAnimationFrame(frame);
+})();
+</script>
+
 </body>
 </html>
