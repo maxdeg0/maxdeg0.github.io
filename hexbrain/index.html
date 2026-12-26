@@ -1,1587 +1,629 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HexBrain — Local Bug Bounty AI Agent Guide | @MAXdeg0</title>
-  <meta name="description" content="Connect 15,316 disclosed HackerOne reports, 405,000+ CVEs (CISA KEV + EPSS), and PayloadsAllTheThings directly to Claude Code, Cursor, or Claude Desktop over local MCP.">
-  <meta property="og:title" content="HexBrain — Build a Local Bug Bounty AI Agent">
-  <meta property="og:description" content="3-command local MCP setup, Claude Code / Cursor configs, drop-in AGENT.md, and 6 bug bounty workflows. By @MAXdeg0.">
-  <meta property="og:type" content="article">
-  <meta property="og:image" content="https://maxdeg0.xyz/assets/pfp.jpg">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" type="image/jpeg" href="/assets/pfp.jpg">
-  <link rel="apple-touch-icon" href="/assets/pfp.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #09090B;
-      --surface: #111113;
-      --surface-2: #16161A;
-      --surface-hover: #19191E;
-      --code-bg: #0C0C0E;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #FAFAFA;
-      --text-secondary: #A1A1AA;
-      --text-muted: #71717A;
-      --accent: #10B981;
-      --accent-soft: rgba(16, 185, 129, 0.12);
-      --accent-border: rgba(16, 185, 129, 0.34);
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(760px 360px at 50% -130px, rgba(16, 185, 129, 0.085), transparent 70%),
-        var(--bg);
-      color: var(--text);
-      font-size: 15px;
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; }
-    code, pre { font-family: var(--font-mono); }
-
-    /* Entrance & Scroll Reveals */
-    @keyframes fadeUpBlur {
-      0% {
-        opacity: 0;
-        transform: translateY(15px);
-        filter: blur(6px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-      }
-    }
-
-    .hero-enter {
-      opacity: 0;
-      animation: fadeUpBlur 0.72s var(--ease-out) forwards;
-      animation-delay: var(--delay, 0ms);
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      filter: blur(4px);
-      transition:
-        opacity 0.68s var(--ease-out),
-        transform 0.68s var(--ease-out),
-        filter 0.68s var(--ease-out);
-    }
-
-    .reveal.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-
-    /* Sticky Top Nav + Progress Hairline */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      height: 56px;
-      background: rgba(9, 9, 11, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .scroll-progress {
-      position: absolute;
-      left: 0;
-      bottom: -1px;
-      height: 1.5px;
-      width: 100%;
-      transform-origin: left center;
-      transform: scaleX(0);
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), var(--accent));
-      pointer-events: none;
-    }
-
-    .nav-inner {
-      max-width: 820px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .crumb {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13.5px;
-      min-width: 0;
-    }
-
-    .crumb-pfp {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-      display: block;
-      transition: transform 0.3s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .crumb:hover .crumb-pfp {
-      transform: scale(1.08);
-      border-color: var(--accent-border);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
-    }
-
-    .crumb-home {
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: color 0.15s ease;
-    }
-
-    .crumb-home:hover { color: var(--text); }
-    .crumb-sep { color: var(--text-muted); }
-    .crumb-cur { color: var(--text); font-weight: 500; }
-
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .nav-link {
-      position: relative;
-      transition: color 0.15s ease;
-    }
-
-    .nav-link::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -4px;
-      height: 1px;
-      background: var(--accent);
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 0.26s var(--ease-out);
-    }
-
-    .nav-link:hover { color: var(--text); }
-    .nav-link:hover::after { transform: scaleX(1); }
-
-    .nav-repo {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 500;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.24s var(--ease-out);
-    }
-
-    .nav-repo:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-2);
-      transform: translateY(-1px);
-    }
-
-    /* Main Container */
-    main {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 52px 20px 96px;
-    }
-
-    /* Shimmer Badge */
-    @keyframes shimmerSweep {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(240%); }
-    }
-
-    @keyframes pulseBeacon {
-      0% { transform: scale(1); opacity: 0.72; }
-      70% { transform: scale(2.5); opacity: 0; }
-      100% { transform: scale(2.5); opacity: 0; }
-    }
-
-    .live-dot {
-      position: relative;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .live-dot::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: pulseBeacon 2.3s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-    }
-
-    .hero-badge {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      margin-bottom: 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(16, 185, 129, 0.26);
-      background: rgba(16, 185, 129, 0.06);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.02em;
-      color: #D1FAE5;
-      overflow: hidden;
-    }
-
-    .hero-badge::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 42%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.24), transparent);
-      animation: shimmerSweep 4.8s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    /* Hero */
-    .hero {
-      padding-bottom: 44px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 5.2vw, 2.85rem);
-      font-weight: 600;
-      letter-spacing: -0.035em;
-      line-height: 1.09;
-      color: var(--text);
-      max-width: 660px;
-    }
-
-    .hero-sub {
-      margin-top: 16px;
-      max-width: 620px;
-      font-size: clamp(15px, 2vw, 16.5px);
-      line-height: 1.65;
-      color: var(--text-secondary);
-    }
-
-    .byline {
-      margin-top: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 14px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-    }
-
-    .byline-author {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-      font-weight: 500;
-      transition: opacity 0.15s ease;
-    }
-
-    .byline-pfp {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      display: block;
-      transition: transform 0.3s var(--ease-out), border-color 0.25s ease;
-    }
-
-    .byline-author:hover .byline-pfp {
-      transform: scale(1.1);
-      border-color: var(--accent-border);
-    }
-
-    .byline-sep { color: var(--text-muted); }
-
-    .byline-repo {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--text-muted);
-      transition: color 0.15s ease;
-    }
-
-    .byline-repo:hover { color: var(--text); }
-
-    .hero-actions {
-      margin-top: 26px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .btn-primary, .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      height: 40px;
-      padding: 0 16px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 500;
-      transition:
-        background 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        transform 0.26s var(--ease-out),
-        box-shadow 0.26s var(--ease-out);
-    }
-
-    .btn-primary {
-      background: #FAFAFA;
-      color: #09090B;
-      border: 1px solid #FAFAFA;
-    }
-
-    .btn-primary:hover {
-      background: #FFFFFF;
-      transform: translateY(-1.5px);
-      box-shadow: 0 10px 26px rgba(255, 255, 255, 0.12);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      transform: translateY(-1.5px);
-    }
-
-    /* Stats Strip */
-    .stats {
-      margin-top: 34px;
-      padding-top: 26px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px 20px;
-    }
-
-    .stat-item {
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.015);
-      transition: border-color 0.22s ease, background 0.22s ease, transform 0.26s var(--ease-out);
-    }
-
-    .stat-item:hover {
-      border-color: var(--border);
-      background: var(--surface);
-      transform: translateY(-1.5px);
-    }
-
-    .stat-val {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-val.accent { color: var(--accent); }
-
-    .stat-lbl {
-      margin-top: 4px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    /* Spotlight surface helper */
-    .spotlight-card {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .spotlight-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        300px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(16, 185, 129, 0.095),
-        transparent 62%
-      );
-      opacity: 0;
-      transition: opacity 0.28s ease;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .spotlight-card:hover::before {
-      opacity: 1;
-    }
-
-    .spotlight-card > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Section */
-    .section {
-      padding: 52px 0;
-      border-bottom: 1px solid var(--border);
-      scroll-margin-top: 70px;
-    }
-
-    .section:last-of-type {
-      border-bottom: none;
-      padding-bottom: 12px;
-    }
-
-    .sec-kicker {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .section h2 {
-      font-size: clamp(1.35rem, 3.2vw, 1.65rem);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      color: var(--text);
-    }
-
-    .sec-lead {
-      margin-top: 8px;
-      max-width: 640px;
-      font-size: 14.5px;
-      color: var(--text-secondary);
-    }
-
-    .sec-lead code, .req-note code, .config-note code {
-      font-size: 12.5px;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: #E4E4E7;
-    }
-
-    /* 01 Live Animated MCP Architecture Pipeline */
-    .pipeline-wrap {
-      margin-top: 24px;
-    }
-
-    .pipeline {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr);
-      align-items: stretch;
-      gap: 0;
-    }
-
-    .pipe-node {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      cursor: pointer;
-      transition:
-        border-color 0.32s var(--ease-out),
-        background 0.32s var(--ease-out),
-        transform 0.32s var(--ease-out),
-        box-shadow 0.32s var(--ease-out);
-    }
-
-    .pipe-node:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-
-    .pipe-node.is-active {
-      border-color: var(--accent-border);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface) 70%);
-      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12), 0 14px 30px rgba(0, 0, 0, 0.34);
-      transform: translateY(-2px);
-    }
-
-    .pipe-step {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: color 0.25s ease;
-    }
-
-    .pipe-node.is-active .pipe-step {
-      color: var(--accent);
-    }
-
-    .pipe-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      transition: background 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .pipe-node.is-active .pipe-dot {
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
-    }
-
-    .pipe-title {
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-
-    .pipe-path {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: #D4D4D8;
-      word-break: break-word;
-    }
-
-    .pipe-node.is-active .pipe-path {
-      color: #A7F3D0;
-    }
-
-    .pipe-desc {
-      margin-top: 4px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-secondary);
-    }
-
-    /* Animated SVG Packet Connectors */
-    .pipe-conn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      user-select: none;
-    }
-
-    .conn-svg-h {
-      width: 44px;
-      height: 24px;
-      display: block;
-      overflow: visible;
-    }
-
-    .conn-svg-v {
-      width: 24px;
-      height: 30px;
-      display: none;
-      overflow: visible;
-    }
-
-    @keyframes dashFlow {
-      from { stroke-dashoffset: 28; }
-      to { stroke-dashoffset: 0; }
-    }
-
-    @keyframes packetMoveH {
-      0% { transform: translateX(0px); opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { transform: translateX(36px); opacity: 0; }
-    }
-
-    @keyframes packetMoveV {
-      0% { transform: translateY(0px); opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { transform: translateY(22px); opacity: 0; }
-    }
-
-    .conn-track {
-      stroke: rgba(255, 255, 255, 0.14);
-      stroke-width: 1.5;
-      fill: none;
-    }
-
-    .conn-flow {
-      stroke: rgba(16, 185, 129, 0.72);
-      stroke-width: 1.5;
-      stroke-dasharray: 5 9;
-      fill: none;
-      animation: dashFlow 1.15s linear infinite;
-    }
-
-    .conn-packet-h {
-      fill: #34D399;
-      filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.95));
-      animation: packetMoveH 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    .conn-packet-h.delay-2 {
-      animation-delay: 0.78s;
-    }
-
-    .conn-packet-v {
-      fill: #34D399;
-      filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.95));
-      animation: packetMoveV 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    .conn-packet-v.delay-2 {
-      animation-delay: 0.78s;
-    }
-
-    .pipe-status {
-      margin-top: 12px;
-      padding: 9px 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: rgba(17, 17, 19, 0.75);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .pipe-status-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .pipe-status-text {
-      transition: opacity 0.22s ease;
-    }
-
-    .pipe-status-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    /* 02 Live Animated Terminal Demo */
-    .term-window {
-      margin-top: 22px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--code-bg);
-      overflow: hidden;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
-      transition: border-color 0.25s ease;
-    }
-
-    .term-window:hover {
-      border-color: var(--border-strong);
-    }
-
-    .term-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 14px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .term-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .term-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .term-dots span {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .term-title {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .term-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .term-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(16, 185, 129, 0.24);
-      background: rgba(16, 185, 129, 0.08);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #6EE7B7;
-    }
-
-    .term-body {
-      padding: 16px;
-      min-height: 224px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.72;
-      color: #E4E4E7;
-      overflow-x: auto;
-    }
-
-    .term-line {
-      white-space: pre-wrap;
-      word-break: break-word;
-      animation: lineIn 0.22s var(--ease-out) forwards;
-    }
-
-    @keyframes lineIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .t-prompt { color: var(--accent); font-weight: 500; }
-    .t-cmd { color: #FAFAFA; }
-    .t-out { color: #A1A1AA; }
-    .t-ok { color: #34D399; }
-    .t-call { color: #93C5FD; }
-    .t-hit { color: #FDE68A; }
-
-    @keyframes blinkCursor {
-      0%, 48% { opacity: 1; }
-      52%, 100% { opacity: 0; }
-    }
-
-    .term-cursor {
-      display: inline-block;
-      width: 7px;
-      height: 14px;
-      margin-left: 2px;
-      vertical-align: -2px;
-      background: var(--accent);
-      border-radius: 1px;
-      animation: blinkCursor 1s steps(1, end) infinite;
-    }
-
-    /* Code Blocks */
-    .code-block {
-      margin-top: 18px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--code-bg);
-      overflow: hidden;
-      transition: border-color 0.24s ease;
-    }
-
-    .code-block:hover {
-      border-color: var(--border-strong);
-    }
-
-    .code-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 14px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .code-label {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .code-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    /* Tactile Copy Button with Checkmark Morph & Ripple */
-    .btn-ghost {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 500;
-      overflow: hidden;
-      transition:
-        border-color 0.2s ease,
-        color 0.2s ease,
-        background 0.2s ease,
-        transform 0.2s var(--ease-out);
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .btn-ghost:active {
-      transform: scale(0.96);
-    }
-
-    @keyframes copyRipple {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-    }
-
-    @keyframes drawCheck {
-      from { stroke-dashoffset: 18; }
-      to { stroke-dashoffset: 0; }
-    }
-
-    .btn-ghost.copied {
-      color: #6EE7B7;
-      border-color: rgba(16, 185, 129, 0.48);
-      background: rgba(16, 185, 129, 0.12);
-      animation: copyRipple 0.55s var(--ease-out);
-    }
-
-    .btn-ghost .copy-check {
-      width: 13px;
-      height: 13px;
-      display: block;
-    }
-
-    .btn-ghost .copy-check path {
-      stroke-dasharray: 18;
-      stroke-dashoffset: 0;
-      animation: drawCheck 0.28s var(--ease-out) forwards;
-    }
-
-    .code-pre {
-      padding: 16px;
-      overflow-x: auto;
-      font-size: 13px;
-      line-height: 1.7;
-      color: #E4E4E7;
-      tab-size: 2;
-      transition: opacity 0.18s ease, transform 0.18s var(--ease-out);
-    }
-
-    .code-pre.is-swapping {
-      opacity: 0.35;
-      transform: translateY(3px);
-    }
-
-    .code-pre.wrap {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .code-pre.collapsed {
-      max-height: 290px;
-      overflow-y: auto;
-    }
-
-    .c-dim { color: var(--text-muted); }
-
-    .req-note {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* Collapsible Enrichment */
-    .disclosure {
-      margin-top: 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      transition: border-color 0.2s ease;
-    }
-
-    .disclosure:hover {
-      border-color: var(--border-strong);
-    }
-
-    .disclosure summary {
-      list-style: none;
-      padding: 13px 16px;
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: color 0.15s ease;
-    }
-
-    .disclosure summary::-webkit-details-marker { display: none; }
-    .disclosure summary:hover { color: var(--text); }
-
-    .disclosure summary::after {
-      content: '+';
-      font-family: var(--font-mono);
-      font-size: 15px;
-      color: var(--text-muted);
-      transition: transform 0.25s var(--ease-out), color 0.2s ease;
-    }
-
-    .disclosure[open] summary::after {
-      content: '+';
-      transform: rotate(45deg);
-      color: var(--accent);
-    }
-
-    .disclosure-body {
-      padding: 0 16px 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    .enrich-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 14px;
-    }
-
-    .enrich-row {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .enrich-cmd {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--text);
-    }
-
-    .enrich-desc {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    /* Segmented Controls with Smooth Gliding Pill Indicator */
-    .controls-row {
-      margin-top: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .seg-group {
-      position: relative;
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      gap: 2px;
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
-    .seg-indicator {
-      position: absolute;
-      top: 0;
-      left: 0;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0;
-      transition:
-        transform 0.32s var(--ease-out),
-        width 0.32s var(--ease-out),
-        height 0.32s var(--ease-out),
-        opacity 0.2s ease;
-    }
-
-    .seg-btn {
-      position: relative;
-      z-index: 1;
-      height: 30px;
-      padding: 0 12px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-      transition: color 0.18s ease;
-    }
-
-    .seg-btn:hover { color: var(--text); }
-    .seg-btn.active { color: var(--text); }
-
-    .config-note {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* Prompt Workbench with Gliding Active Pill */
-    .wf-pills {
-      position: relative;
-      margin-top: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .wf-indicator {
-      position: absolute;
-      top: 0;
-      left: 0;
-      border-radius: 7px;
-      background: #FAFAFA;
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.12);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0;
-      transition:
-        transform 0.34s var(--ease-out),
-        width 0.34s var(--ease-out),
-        height 0.34s var(--ease-out),
-        opacity 0.2s ease;
-    }
-
-    .wf-pill {
-      position: relative;
-      z-index: 1;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .wf-pill:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .wf-pill.active {
-      background: transparent;
-      color: #09090B;
-      border-color: transparent;
-    }
-
-    .inputs-row {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .field input {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .field input:focus {
-      border-color: var(--accent-border);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-    }
-
-    /* 11 Tools Table */
-    .tools-list {
-      margin-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-
-    .tool-row {
-      display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 8px 20px;
-      padding: 13px 10px;
-      border-bottom: 1px solid var(--border);
-      border-radius: 6px;
-      align-items: baseline;
-      transition: background 0.18s ease, transform 0.22s var(--ease-out);
-    }
-
-    .tool-row:hover {
-      background: rgba(255, 255, 255, 0.025);
-      transform: translateX(3px);
-    }
-
-    .tool-name {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .tool-desc {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 20px;
-    }
-
-    .footer-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-secondary);
-    }
-
-    .footer-brand img {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      display: block;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-links a { transition: color 0.15s ease; }
-    .footer-links a:hover { color: var(--text); }
-
-    /* Mobile Responsive */
-    @media (max-width: 720px) {
-      main { padding: 36px 18px 72px; }
-      .nav-link { display: none; }
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .pipeline { grid-template-columns: 1fr; }
-      .conn-svg-h { display: none; }
-      .conn-svg-v { display: block; }
-      .pipe-status { flex-direction: column; align-items: flex-start; gap: 4px; }
-      .inputs-row { grid-template-columns: 1fr; }
-      .tool-row { grid-template-columns: 1fr; gap: 3px; padding: 13px 4px; }
-      .section { padding: 40px 0; }
-      .term-body { min-height: 248px; font-size: 12px; }
-    }
-
-    @media (max-width: 420px) {
-      .hero-actions { flex-direction: column; }
-      .btn-primary, .btn-secondary { width: 100%; }
-      .controls-row { flex-direction: column; align-items: stretch; }
-      .seg-group { width: 100%; }
-      .seg-btn { flex: 1; text-align: center; padding: 0 8px; font-size: 12.5px; }
-      .term-pill { display: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-      .hero-enter, .reveal {
-        opacity: 1 !important;
-        transform: none !important;
-        filter: none !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HexBrain — Local Bug Bounty AI Agent &amp; MCP Field File</title>
+<meta name="description" content="Connect 15,316 disclosed HackerOne reports, 430 programs, and 405,000+ CVEs directly to Claude Code, Cursor, Codex, or Claude Desktop over local Streamable HTTP MCP.">
+<meta name="theme-color" content="#f2efe8">
+<meta property="og:title" content="HexBrain — Local Bug Bounty AI Agent &amp; MCP Field File">
+<meta property="og:description" content="15,316 disclosed HackerOne reports, 430 programs, 405,000+ CVEs, and 11 read-only local MCP tools.">
+<meta property="og:url" content="https://maxdeg0.github.io/hexbrain/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2efe8'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%2315140f' stroke-width='1.8'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23b8321f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{--paper:#f2efe8;--paper2:#e9e5dc;--ink:#15140f;--ink2:#46433b;--mut:#827d71;--rule:#d3cec2;--red:#b8321f;--serif:"Newsreader","Iowan Old Style","Times New Roman",serif;--sans:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.65,0,.35,1);--m:clamp(20px,4.4vw,56px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:96px}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"kern","liga";overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:0}
+::selection{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.w{max-width:1280px;margin:0 auto;padding-inline:var(--m)}
+.sc{font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.u{background-image:linear-gradient(currentColor,currentColor);background-size:100% 1px;background-repeat:no-repeat;background-position:0 100%;padding-bottom:1px}
+.u:hover{color:var(--red)}
+/* masthead */
+.mast{border-bottom:1px solid var(--ink)}
+.mast .w{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.brand i{font-style:italic;color:var(--mut);font-size:16px}
+.mast nav{display:flex;gap:26px;font-size:14px;color:var(--ink2)}
+.mast nav a:hover{color:var(--red)}
+.by{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;white-space:nowrap}
+.by:hover{color:var(--red)}
+.pfp{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--ink);display:block;flex:none}
+.docket{border-bottom:1px solid var(--rule)}
+.docket .w{display:flex;flex-wrap:wrap;gap:6px 0;padding-block:11px;color:var(--ink2)}
+.docket span{padding-right:18px;margin-right:18px;border-right:1px solid var(--rule)}
+.docket span:last-child{border:0;margin:0;padding:0}
+.docket b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.mast nav{display:none}.docket span:nth-child(n+3){display:none}.docket span:nth-child(2){border:0;margin:0;padding:0}}
+/* hero */
+.hero .w{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-block:clamp(40px,6.5vw,88px) clamp(36px,5.5vw,68px)}
+.hcopy{grid-column:1/span 6;align-self:center}
+.kick{color:var(--red);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.kick:after{content:"";height:1px;width:56px;background:var(--red)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.85rem,6.6vw,5.8rem);line-height:.95;letter-spacing:-.025em;font-variation-settings:"opsz" 72}
+h1 em{font-style:italic}
+.rd{position:relative;display:inline-block}
+.rd:after{content:"";position:absolute;left:-.04em;right:-.06em;top:.12em;bottom:.02em;background:var(--ink);transform-origin:100% 50%;animation:wipe .9s var(--ease) .45s forwards}
+@keyframes wipe{to{transform:scaleX(0)}}
+.deck{font-family:var(--serif);font-size:clamp(1.14rem,1.8vw,1.38rem);line-height:1.46;color:var(--ink2);max-width:31em;margin-top:28px;font-variation-settings:"opsz" 18}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);padding:15px 22px;font-weight:600;font-size:15px;transition:background .2s}
+.btn:hover{background:var(--red)}
+.btn svg{width:16px;height:16px}
+.lnk{font-weight:600;font-size:15px}
+.figwrap{grid-column:7/span 6;margin-right:calc(-1*var(--m)/2);align-self:center}
+.fig{width:100%;height:auto;display:block;overflow:visible}
+.fig .ly{transition:opacity .25s ease}
+.fig.dim .ly{opacity:.38}
+.fig.dim .ly.hi{opacity:1}
+.fig .face{fill:var(--paper);stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+.fig .face.b{stroke:var(--ink2)}
+.fig .edge,.fig .thin,.fig .icon,.fig .socl,.fig .chip,.fig .board{fill:none;stroke:var(--ink);stroke-width:.75;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fig .icon{stroke:var(--ink2);stroke-width:.65}
+.fig .hatch{fill:url(#hx);stroke:var(--ink);stroke-width:.65}
+.fig .hl{stroke:var(--rule);stroke-width:1}
+.fig .board{fill:var(--paper2)}
+.fig .chip{fill:var(--paper)}
+.fig .soc{fill:var(--red);stroke:var(--red);stroke-width:.8}
+.fig .socl{stroke:var(--paper);stroke-width:.7}
+.fig .ax-line{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 3}
+.fig .sig{fill:var(--red)}
+.fig .pn text{font:500 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;fill:var(--mut)}
+.fig .tick{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 3}
+.fig .dot{fill:var(--ink)}
+.fig .ld{fill:none;stroke:var(--ink);stroke-width:.9;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s var(--ease) var(--d) forwards}
+.fig .mk{fill:var(--paper);stroke:var(--ink);stroke-width:.9}
+.fig .mkn{font:600 10px var(--sans);fill:var(--ink)}
+.fig .lbl{font:600 13.5px var(--sans);fill:var(--ink);opacity:0;animation:fade .5s ease calc(var(--d) + .55s) forwards}
+.fig .lbl.ref{font:400 12px var(--serif);font-style:italic;fill:var(--ink2)}
+.fig a:hover .lbl{fill:var(--red)}
+.fig .red .dot{fill:var(--red)}.fig .red .ld{stroke:var(--red)}.fig .red .mk{fill:var(--red);stroke:var(--red)}.fig .red .mkn{fill:var(--paper)}.fig .red .lbl{fill:var(--red)}
+.fig .mk,.fig .mkn,.fig .dot{opacity:0;animation:fade .3s ease var(--d) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+figcaption{display:flex;gap:14px;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-family:var(--serif);font-style:italic;font-size:14px;color:var(--ink2)}
+figcaption b{white-space:nowrap;font-style:normal;font-family:var(--sans);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.legend{display:none}
+@media(max-width:980px){
+ .hcopy,.figwrap{grid-column:1/-1}
+ .figwrap{margin:44px 0 0}
+ .fig .lbl,.fig .pn{display:none}
+ .fig{width:100%;max-width:440px;margin:0 auto}
+ .legend{display:block;list-style:none;margin-top:4px;border-top:1px solid var(--rule)}
+ .legend li a{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
+ .legend .n{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--ink);border-radius:50%;font-size:10.5px;font-weight:600}
+ .legend .red .n{background:var(--red);border-color:var(--red);color:var(--paper)}
+ .legend em{font-family:var(--serif);color:var(--ink2);font-size:14px}
+}
+/* facts */
+.facts{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.facts .w{display:grid;grid-template-columns:repeat(4,1fr)}
+.facts div{padding:22px 0 20px 24px;border-left:1px solid var(--rule)}
+.facts div:first-child{border-left:0;padding-left:0}
+.facts b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(2.1rem,3.8vw,3.1rem);line-height:1;font-variant-numeric:oldstyle-nums;letter-spacing:-.02em}
+.facts span{display:block;margin-top:8px;color:var(--ink2);font-size:14px}
+@media(max-width:720px){.facts .w{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0;padding-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--rule)}.facts div:nth-child(even){padding-left:16px}}
+/* section heads */
+.sh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end;padding-top:clamp(60px,8vw,112px);padding-bottom:22px;border-bottom:1px solid var(--ink)}
+.sh .no{grid-column:1/span 2;color:var(--red);line-height:1.7;padding-bottom:4px}
+.sh .no i{display:block;font-style:normal;color:var(--mut)}
+.sh h2{grid-column:3/span 6;font-family:var(--serif);font-weight:400;font-size:clamp(1.95rem,4vw,3.3rem);line-height:1.03;letter-spacing:-.02em}
+.sh p{grid-column:9/span 4;color:var(--ink2);font-size:15px;line-height:1.55}
+.sh p a{border-bottom:1px solid currentColor}
+.sh p a:hover{color:var(--red)}
+@media(max-width:860px){.sh .no i{display:inline}.sh .no i:before{content:"  ·  ";white-space:pre;color:var(--red)}.sh{grid-template-columns:1fr;row-gap:12px}.sh .no,.sh h2,.sh p{grid-column:1}}
+/* quick path */
+.qp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-top:34px}
+.qmain{grid-column:3/span 7}
+.qside{grid-column:10/span 3}
+@media(max-width:980px){.qp{grid-template-columns:1fr}.qmain,.qside{grid-column:1}.qside{margin-top:36px}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px 24px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.tab{padding:6px 0 12px;font-size:15.5px;font-weight:600;color:var(--mut);position:relative;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red)}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;padding:22px 0;border-bottom:1px solid var(--rule);min-width:0}
+.steps li:before{content:counter(s);font-family:var(--serif);font-size:30px;line-height:1;color:var(--ink);font-variant-numeric:oldstyle-nums}
+.steps li>div{min-width:0}
+.steps h3{font-size:17px;font-weight:600;line-height:1.35}
+.steps p{margin-top:6px;color:var(--ink2);font-size:15.5px;line-height:1.6;max-width:40em}
+.steps p a,.qside a,.cl a,.foot a,.row-drawer a{border-bottom:1px solid currentColor}
+.steps p a:hover,.qside a:hover,.cl a:hover,.foot a:hover,.row-drawer a:hover{color:var(--red)}
+.steps code,.note code{font-family:var(--mono);font-size:.86em;background:var(--paper2);padding:1px 5px}
+.cmd{display:flex;margin-top:12px;border:1px solid var(--ink);background:#f8f6f1;max-width:100%}
+.cmd pre,.cmd code{flex:1;min-width:0;background:none;padding:11px 14px;font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre;overflow-x:auto;color:var(--ink)}
+.cmd.sh-cmd code:before{content:"$ ";color:var(--mut)}
+.cp{flex:none;padding:0 16px;border-left:1px solid var(--ink);font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.cp:hover,.cp.ok{background:var(--ink);color:var(--paper)}
+.mode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.mode-tog{display:inline-flex;border:1px solid var(--ink)}
+.mode-tog button{padding:5px 12px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.mode-tog button.on{background:var(--ink);color:var(--paper)}
+.note{padding:18px 0 20px;border-top:2px solid var(--ink)}
+.note+.note{margin-top:28px}
+.note .sc{display:block;margin-bottom:10px}
+.note.r{border-top-color:var(--red)}.note.r .sc{color:var(--red)}
+.note p,.note li{font-family:var(--serif);font-size:16px;line-height:1.55;color:var(--ink2)}
+.note ul{list-style:none}
+.note li{padding:8px 0;border-bottom:1px solid var(--rule)}
+.note li:last-child{border:0}
+/* editorial form / live trace */
+.form{margin-top:30px;border:1px solid var(--ink);background:var(--paper)}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+.trace-bar{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--rule)}
+.trace-btn{padding:12px 18px;font-size:13.5px;font-weight:600;color:var(--ink2);border-right:1px solid var(--rule);position:relative;transition:background .15s}
+.trace-btn:hover{background:var(--paper2);color:var(--ink)}
+.trace-btn.on{color:var(--ink);background:var(--paper2)}
+.trace-btn.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red)}
+.trace-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));min-height:240px}
+.trace-left{grid-column:1/span 5;padding:20px 18px;border-right:1px solid var(--rule);min-width:0}
+.trace-right{grid-column:6/span 7;padding:20px 18px;min-width:0}
+@media(max-width:860px){.trace-body{grid-template-columns:1fr}.trace-left,.trace-right{grid-column:1;border-right:0}.trace-right{border-top:1px solid var(--rule)}}
+.t-step{opacity:.22;transform:translateY(5px);transition:opacity .38s var(--ease),transform .38s var(--ease)}
+.t-step.on{opacity:1;transform:none}
+.t-label{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);margin-bottom:8px}
+.t-label b{color:var(--red)}
+.t-code{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:#f8f6f1;border:1px solid var(--rule);padding:12px 14px;overflow-x:auto;white-space:pre;color:var(--ink)}
+.t-meter{margin-top:16px}
+.t-meter-bar{height:3px;background:var(--rule);overflow:hidden;margin-top:6px}
+.t-meter-bar i{display:block;height:100%;background:var(--red);width:0;transition:width .65s var(--ease)}
+.t-rows{list-style:none;border-top:1px solid var(--rule);margin-top:10px}
+.t-rows li{display:grid;grid-template-columns:104px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px;align-items:baseline;opacity:0;transform:translateY(4px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.t-rows li.on{opacity:1;transform:none}
+.t-rows .id{font-family:var(--mono);font-size:12px;color:var(--red);white-space:nowrap}
+.t-rows .tag{font-family:var(--mono);font-size:11.5px;color:var(--mut);white-space:nowrap}
+@media(max-width:520px){.t-rows li{grid-template-columns:1fr;gap:3px}}
+/* index */
+.ctl{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--ink);margin-top:30px}
+.ctl .in{display:flex;align-items:center;gap:24px;padding:14px 0 0}
+.srch{flex:1;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule);padding-bottom:8px;min-width:0}
+.srch:focus-within{border-color:var(--ink)}
+.srch svg{width:17px;height:17px;flex:none;color:var(--mut)}
+.srch input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:16.5px;color:var(--ink)}
+.srch input::placeholder{color:var(--mut)}
+.res{color:var(--mut);white-space:nowrap}
+.flt{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;padding-top:12px;margin-bottom:-1px}
+.flt::-webkit-scrollbar{display:none}
+.f{flex:none;padding:4px 0 12px;font-size:14.5px;font-weight:500;color:var(--ink2);position:relative;white-space:nowrap}
+.f sup{font-size:10.5px;color:var(--mut);margin-left:3px;font-variant-numeric:tabular-nums}
+.f:hover{color:var(--ink)}
+.f.on{color:var(--ink);font-weight:600}
+.f.on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--red)}
+@media(max-width:620px){.res{display:none}.flt{gap:18px}}
+.thead,.row{display:grid;grid-template-columns:46px minmax(0,1.25fr) minmax(0,2fr) 130px 92px 28px;column-gap:18px;align-items:baseline}
+.thead{padding:22px 0 8px;border-bottom:1px solid var(--rule);color:var(--mut)}
+.row-wrap{border-bottom:1px solid var(--rule)}
+.row-wrap[hidden]{display:none}
+.row{width:100%;text-align:left;padding:16px 0;transition:background .15s}
+.row:hover{background:var(--paper2)}
+.row .no{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;padding-left:2px}
+.row .nm{font-family:var(--mono);font-weight:500;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.row .ds{font-size:15px;line-height:1.5;color:var(--ink2)}
+.row .cat,.row .mode{font-size:13px;color:var(--ink2)}
+.row .go{text-align:right;font-size:16px;color:var(--mut);transition:transform .2s var(--ease),color .2s}
+.row[aria-expanded=true] .go{transform:rotate(45deg);color:var(--red)}
+.row-drawer{display:none;padding:0 0 18px 64px}
+.row-drawer.open{display:block}
+@media(max-width:920px){
+ .thead{display:none}
+ .row{grid-template-columns:34px 1fr 22px;row-gap:5px;padding:16px 0}
+ .row .no{grid-row:1;padding-top:2px}
+ .row .nm{grid-column:2}
+ .row .go{grid-column:3;grid-row:1}
+ .row .ds{grid-column:2/4}
+ .row .cat,.row .mode{display:none}
+ .row-drawer{padding:0 0 16px 34px}
+}
+/* workbench & checklist */
+.wb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px;border-bottom:1px solid var(--rule)}
+@media(max-width:700px){.wb-grid{grid-template-columns:1fr}}
+.wb-field label{display:block;margin-bottom:6px;color:var(--mut)}
+.wb-field input{width:100%;border:0;border-bottom:1px solid var(--ink);background:none;padding:7px 0;font:inherit;font-size:15.5px;color:var(--ink);outline:0}
+.wb-field input:focus{border-bottom-color:var(--red)}
+.wb-out{padding:18px}
+.wb-pre{font-family:var(--mono);font-size:12.8px;line-height:1.6;background:#f8f6f1;border:1px solid var(--rule);padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);max-height:360px;overflow-y:auto}
+.wb-pre.collapsed{max-height:200px}
+.wb-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.btn-sm{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);padding:7px 14px;font-size:12.5px;font-weight:600;transition:background .15s,color .15s}
+.btn-sm:hover,.btn-sm.ok{background:var(--ink);color:var(--paper)}
+/* checklist */
+.prog{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.prog i{width:110px;height:2px;background:var(--rule);display:block}
+.prog i b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s var(--ease)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cl{padding:20px 18px 10px;border-left:1px solid var(--rule);min-width:0}
+.cl:first-child{border-left:0}
+.cl h3{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--serif);font-weight:400;font-size:23px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.cl h3 small{font-family:var(--sans);font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cl ul{list-style:none}
+.cl li{border-bottom:1px solid var(--rule)}
+.cl li:last-child{border:0}
+.cl label{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:14px 0;cursor:pointer}
+.cl input{position:absolute;opacity:0;width:1px;height:1px}
+.bx{width:16px;height:16px;border:1.5px solid var(--ink);margin-top:3px;display:grid;place-items:center}
+.bx svg{width:11px;height:11px;color:var(--paper);opacity:0}
+.cl input:checked+.bx{background:var(--ink)}.cl input:checked+.bx svg{opacity:1}
+.cl b{display:block;font-weight:600;font-size:15px;line-height:1.35}
+.cl input:checked~.tx b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--ink2)}
+.cl .tx span{display:block;margin-top:4px;font-size:14px;line-height:1.5;color:var(--ink2)}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.cl{border-left:0;border-top:1px solid var(--ink)}.cl:first-child{border-top:0}}
+/* footer */
+.foot{margin-top:clamp(72px,9vw,128px);border-top:1px solid var(--ink)}
+.foot .w{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-block:36px calc(48px + env(safe-area-inset-bottom))}
+.foot h4{grid-column:1/span 5;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.18}
+.foot .tx{grid-column:7/span 6;color:var(--ink2);font-size:15px}
+.foot .tx p+p{margin-top:12px}
+@media(max-width:860px){.foot .w{grid-template-columns:1fr;row-gap:18px}.foot h4,.foot .tx{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.rd:after,.fig .ld,.fig .lbl,.fig .mk,.fig .mkn,.fig .dot{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}.rd:after{display:none}.fig .sig{display:none}}</style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-inner">
-      <div class="crumb">
-        <a href="/" aria-label="maxdeg0 home">
-          <img class="crumb-pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="26" height="26">
-        </a>
-        <a class="crumb-home" href="/">maxdeg0</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-cur">hexbrain</span>
+<header class="mast">
+  <div class="w">
+    <a class="brand" href="/">HexBrain <i>a field file</i></a>
+    <nav aria-label="Sections">
+      <a href="#setup">Setup</a>
+      <a href="#trace">Live trace</a>
+      <a href="#tools">11 tools</a>
+      <a href="#workbench">Workbench</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+    <a class="by" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
+      <img class="pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="28" height="28">
+      <span>@MAXdeg0</span>
+    </a>
+  </div>
+</header>
+
+<div class="docket">
+  <div class="w sc">
+    <span>FILE <b>HB-011</b></span>
+    <span>REPO <b>HEXBRAINAI.COM</b></span>
+    <span>TRANSPORT <b>STREAMABLE HTTP MCP</b></span>
+    <span>STATUS <b>LOCAL &amp; READ-ONLY</b></span>
+  </div>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="w">
+      <div class="hcopy">
+        <div class="kick sc">FIELD FILE · LOCAL BUG BOUNTY AGENT</div>
+        <h1>Run a bug bounty AI agent <span class="rd"><em>locally.</em></span></h1>
+        <p class="deck">Wire 15,316 disclosed HackerOne reports, 430 programs, and 405,000+ CVEs into Claude Code, Cursor, Codex, or Claude Desktop over a local SQLite MCP server. Eleven read-only tools, zero cloud lock-in.</p>
+        <div class="acts">
+          <a class="btn" href="#setup">Start the 3-minute setup <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="lnk u" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Official GitHub repo &nearr;</a>
+        </div>
       </div>
-      <div class="nav-right">
-        <a class="nav-link" href="#setup">Setup</a>
-        <a class="nav-link" href="#connect">MCP</a>
-        <a class="nav-link" href="#prompts">Prompts</a>
-        <a class="nav-repo" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Repo &#8599;</a>
+
+      <figure class="figwrap">
+        <svg class="fig" viewBox="-240 -220 590 290" role="img" aria-labelledby="fig-t">
+  <title id="fig-t">Exploded technical drawing of the HexBrain local MCP stack: SQLite corpus, query engine, Streamable HTTP MCP server, and AI coding agent.</title>
+  <defs><pattern id="hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" class="hl"/></pattern></defs>
+  
+  <g class="ly" data-i="0" data-layer="db">
+    <path class="face b part" d="M87.5 6.5 L89 7.6 L90.1 8.8 L90.8 10.1 L91.1 11.5 L90.8 12.9 L90.1 14.2 L89 15.4 L87.5 16.5 L28.6 50.5 L26.7 51.4 L24.6 52 L22.3 52.4 L19.9 52.6 L17.5 52.4 L15.2 52 L13.1 51.4 L11.3 50.5 L-87.5 -6.5 L-89 -7.6 L-90.1 -8.8 L-90.8 -10.1 L-91.1 -11.5 L-90.8 -12.9 L-90.1 -14.2 L-89 -15.4 L-87.5 -16.5 L-28.6 -50.5 L-26.7 -51.4 L-24.6 -52 L-22.3 -52.4 L-19.9 -52.6 L-17.5 -52.4 L-15.2 -52 L-13.1 -51.4 L-11.3 -50.5Z"/><path class="edge" d="M-91.1 -19.5 L-91.1 -11.5"/><path class="edge" d="M91.1 3.5 L91.1 11.5"/><path class="face t part" d="M87.5 -1.5 L89 -0.4 L90.1 0.8 L90.8 2.1 L91.1 3.5 L90.8 4.9 L90.1 6.2 L89 7.4 L87.5 8.5 L28.6 42.5 L26.7 43.4 L24.6 44 L22.3 44.4 L19.9 44.6 L17.5 44.4 L15.2 44 L13.1 43.4 L11.3 42.5 L-87.5 -14.5 L-89 -15.6 L-90.1 -16.8 L-90.8 -18.1 L-91.1 -19.5 L-90.8 -20.9 L-90.1 -22.2 L-89 -23.4 L-87.5 -24.5 L-28.6 -58.5 L-26.7 -59.4 L-24.6 -60 L-22.3 -60.4 L-19.9 -60.6 L-17.5 -60.4 L-15.2 -60 L-13.1 -59.4 L-11.3 -58.5Z"/>
+    <path class="hatch" d="M67.5 -2 L68.2 -1.5 L68.6 -0.8 L68.6 -0.2 L68.2 0.5 L67.5 1 L57.2 7 L56.2 7.4 L55.1 7.6 L54 7.6 L52.9 7.4 L52 7 L-26 -38 L-26.7 -38.5 L-27 -39.2 L-27 -39.8 L-26.7 -40.5 L-26 -41 L-15.6 -47 L-14.7 -47.4 L-13.6 -47.6 L-12.4 -47.6 L-11.3 -47.4 L-10.4 -47Z"/>
+    <path class="chip" d="M46.8 10 L47.4 10.5 L47.8 11.2 L47.8 11.8 L47.4 12.5 L46.8 13 L36.4 19 L35.4 19.4 L34.3 19.6 L33.2 19.6 L32.1 19.4 L31.2 19 L-46.8 -26 L-47.4 -26.5 L-47.8 -27.2 L-47.8 -27.8 L-47.4 -28.5 L-46.8 -29 L-36.4 -35 L-35.4 -35.4 L-34.3 -35.6 L-33.2 -35.6 L-32.1 -35.4 L-31.2 -35Z"/>
+    <path class="hatch" d="M26 22 L26.7 22.5 L27 23.2 L27 23.8 L26.7 24.5 L26 25 L15.6 31 L14.7 31.4 L13.6 31.6 L12.4 31.6 L11.3 31.4 L10.4 31 L-67.5 -14 L-68.2 -14.5 L-68.6 -15.2 L-68.6 -15.8 L-68.2 -16.5 L-67.5 -17 L-57.2 -23 L-56.2 -23.4 L-55.1 -23.6 L-54 -23.6 L-52.9 -23.4 L-52 -23Z"/>
+    <path class="thin" d="M-34.6 -28 L34.6 12"/>
+    <path class="thin" d="M-4.3 -19.5 L-19.9 -10.5"/>
+    <path class="thin" d="M19.9 -5.5 L4.3 3.5"/>
+    <g class="pn"><path class="tick" d="M-87.5 -28.5 H-148"/><text x="-152" y="-25.0" text-anchor="end">SQLite corpus</text></g>
+    <g class="co" style="--d:0.95s">
+      <circle class="dot" cx="10.4" cy="22" r="2.6"/>
+      <path class="ld" pathLength="1" d="M10.4 22 L124 20 H142"/>
+      <circle class="mk" cx="142" cy="20" r="9"/>
+      <text class="mkn" x="142" y="23.6" text-anchor="middle">4</text>
+      <a href="#setup"><text class="lbl" x="158" y="19">15,316 reports &amp; 405k CVEs</text><text class="lbl ref" x="158" y="35">§ 01 Quick setup</text></a>
+    </g>
+  </g>
+  
+  <g class="ly" data-i="1" data-layer="engine">
+    <path class="face b part" d="M87.5 -43.5 L89 -42.4 L90.1 -41.2 L90.8 -39.9 L91.1 -38.5 L90.8 -37.1 L90.1 -35.8 L89 -34.6 L87.5 -33.5 L28.6 0.5 L26.7 1.4 L24.6 2 L22.3 2.4 L19.9 2.6 L17.5 2.4 L15.2 2 L13.1 1.4 L11.3 0.5 L-87.5 -56.5 L-89 -57.6 L-90.1 -58.8 L-90.8 -60.1 L-91.1 -61.5 L-90.8 -62.9 L-90.1 -64.2 L-89 -65.4 L-87.5 -66.5 L-28.6 -100.5 L-26.7 -101.4 L-24.6 -102 L-22.3 -102.4 L-19.9 -102.6 L-17.5 -102.4 L-15.2 -102 L-13.1 -101.4 L-11.3 -100.5Z"/><path class="edge" d="M-91.1 -66.5 L-91.1 -61.5"/><path class="edge" d="M91.1 -43.5 L91.1 -38.5"/><path class="face t part" d="M87.5 -48.5 L89 -47.4 L90.1 -46.2 L90.8 -44.9 L91.1 -43.5 L90.8 -42.1 L90.1 -40.8 L89 -39.6 L87.5 -38.5 L28.6 -4.5 L26.7 -3.6 L24.6 -3 L22.3 -2.6 L19.9 -2.4 L17.5 -2.6 L15.2 -3 L13.1 -3.6 L11.3 -4.5 L-87.5 -61.5 L-89 -62.6 L-90.1 -63.8 L-90.8 -65.1 L-91.1 -66.5 L-90.8 -67.9 L-90.1 -69.2 L-89 -70.4 L-87.5 -71.5 L-28.6 -105.5 L-26.7 -106.4 L-24.6 -107 L-22.3 -107.4 L-19.9 -107.6 L-17.5 -107.4 L-15.2 -107 L-13.1 -106.4 L-11.3 -105.5Z"/>
+    <path class="board" d="M71 -47 L72.1 -46.1 L72.7 -45.1 L72.7 -43.9 L72.1 -42.9 L71 -42 L22.5 -14 L21 -13.3 L19.1 -13 L17.2 -13 L15.4 -13.3 L13.9 -14 L-71 -63 L-72.1 -63.9 L-72.7 -64.9 L-72.7 -66.1 L-72.1 -67.1 L-71 -68 L-22.5 -96 L-21 -96.7 L-19.1 -97 L-17.2 -97 L-15.4 -96.7 L-13.9 -96Z"/>
+    <path class="chip" d="M12.1 -73 L12.8 -72.5 L13.2 -71.8 L13.2 -71.2 L12.8 -70.5 L12.1 -70 L-5.2 -60 L-6.1 -59.6 L-7.2 -59.4 L-8.4 -59.4 L-9.5 -59.6 L-10.4 -60 L-36.4 -75 L-37 -75.5 L-37.4 -76.2 L-37.4 -76.8 L-37 -77.5 L-36.4 -78 L-19.1 -88 L-18.1 -88.4 L-17 -88.6 L-15.9 -88.6 L-14.8 -88.4 L-13.9 -88Z"/>
+    <path class="chip" d="M56.3 -47.5 L57 -47 L57.3 -46.3 L57.3 -45.7 L57 -45 L56.3 -44.5 L39 -34.5 L38 -34.1 L36.9 -33.9 L35.8 -33.9 L34.7 -34.1 L33.8 -34.5 L6.1 -50.5 L5.4 -51 L5 -51.7 L5 -52.3 L5.4 -53 L6.1 -53.5 L23.4 -63.5 L24.3 -63.9 L25.4 -64.1 L26.6 -64.1 L27.6 -63.9 L28.6 -63.5Z"/>
+    <path class="hatch" d="M26 -30 L26.7 -29.5 L27 -28.8 L27 -28.2 L26.7 -27.5 L26 -27 L17.3 -22 L16.4 -21.6 L15.3 -21.4 L14.1 -21.4 L13.1 -21.6 L12.1 -22 L-57.2 -62 L-57.8 -62.5 L-58.2 -63.2 L-58.2 -63.8 L-57.8 -64.5 L-57.2 -65 L-48.5 -70 L-47.6 -70.4 L-46.5 -70.6 L-45.3 -70.6 L-44.2 -70.4 L-43.3 -70Z"/>
+    <path class="thin" d="M3.5 -65 L14.7 -58.5"/>
+    <path class="thin" d="M-23.4 -67.5 L-31.2 -63"/>
+    <path class="thin" d="M19.9 -42.5 L12.1 -38"/>
+    <g class="pn"><path class="tick" d="M-87.5 -75.5 H-148"/><text x="-152" y="-72.0" text-anchor="end">Query engine</text></g>
+    <g class="co" style="--d:0.80s">
+      <circle class="dot" cx="13.9" cy="-29" r="2.6"/>
+      <path class="ld" pathLength="1" d="M13.9 -29 L124 -36 H142"/>
+      <circle class="mk" cx="142" cy="-36" r="9"/>
+      <text class="mkn" x="142" y="-32.4" text-anchor="middle">3</text>
+      <a href="#trace"><text class="lbl" x="158" y="-37">Live MCP call trace</text><text class="lbl ref" x="158" y="-21">§ 02 Interactive trace</text></a>
+    </g>
+  </g>
+  
+  <g class="ly" data-i="2" data-layer="mcp">
+    <path class="face b part" d="M87.5 -93.5 L89 -92.4 L90.1 -91.2 L90.8 -89.9 L91.1 -88.5 L90.8 -87.1 L90.1 -85.8 L89 -84.6 L87.5 -83.5 L28.6 -49.5 L26.7 -48.6 L24.6 -48 L22.3 -47.6 L19.9 -47.4 L17.5 -47.6 L15.2 -48 L13.1 -48.6 L11.3 -49.5 L-87.5 -106.5 L-89 -107.6 L-90.1 -108.8 L-90.8 -110.1 L-91.1 -111.5 L-90.8 -112.9 L-90.1 -114.2 L-89 -115.4 L-87.5 -116.5 L-28.6 -150.5 L-26.7 -151.4 L-24.6 -152 L-22.3 -152.4 L-19.9 -152.6 L-17.5 -152.4 L-15.2 -152 L-13.1 -151.4 L-11.3 -150.5Z"/><path class="edge" d="M-91.1 -116.5 L-91.1 -111.5"/><path class="edge" d="M91.1 -93.5 L91.1 -88.5"/><path class="face t part" d="M87.5 -98.5 L89 -97.4 L90.1 -96.2 L90.8 -94.9 L91.1 -93.5 L90.8 -92.1 L90.1 -90.8 L89 -89.6 L87.5 -88.5 L28.6 -54.5 L26.7 -53.6 L24.6 -53 L22.3 -52.6 L19.9 -52.4 L17.5 -52.6 L15.2 -53 L13.1 -53.6 L11.3 -54.5 L-87.5 -111.5 L-89 -112.6 L-90.1 -113.8 L-90.8 -115.1 L-91.1 -116.5 L-90.8 -117.9 L-90.1 -119.2 L-89 -120.4 L-87.5 -121.5 L-28.6 -155.5 L-26.7 -156.4 L-24.6 -157 L-22.3 -157.4 L-19.9 -157.6 L-17.5 -157.4 L-15.2 -157 L-13.1 -156.4 L-11.3 -155.5Z"/>
+    <path class="board" d="M73.6 -96.5 L74.7 -95.6 L75.3 -94.6 L75.3 -93.4 L74.7 -92.4 L73.6 -91.5 L23.4 -62.5 L21.8 -61.8 L20 -61.5 L18.1 -61.5 L16.3 -61.8 L14.7 -62.5 L-73.6 -113.5 L-74.7 -114.4 L-75.3 -115.4 L-75.3 -116.6 L-74.7 -117.6 L-73.6 -118.5 L-23.4 -147.5 L-21.8 -148.2 L-20 -148.5 L-18.1 -148.5 L-16.3 -148.2 L-14.7 -147.5Z"/>
+    <path class="soc" d="M26 -106 L26.7 -105.5 L27 -104.8 L27 -104.2 L26.7 -103.5 L26 -103 L10.4 -94 L9.5 -93.6 L8.4 -93.4 L7.2 -93.4 L6.1 -93.6 L5.2 -94 L-19.1 -108 L-19.7 -108.5 L-20.1 -109.2 L-20.1 -109.8 L-19.7 -110.5 L-19.1 -111 L-3.5 -120 L-2.5 -120.4 L-1.4 -120.6 L-0.3 -120.6 L0.8 -120.4 L1.7 -120Z"/>
+    <path class="socl" d="M-1.7 -114 L15.6 -104"/>
+    <path class="socl" d="M-5.2 -112 L8.7 -104"/>
+    <path class="socl" d="M-8.7 -110 L8.7 -100"/>
+    <path class="thin" d="M-36.4 -130 L-11.3 -115.5"/>
+    <path class="thin" d="M18.2 -98.5 L43.3 -84"/>
+    <path class="thin" d="M22.5 -118 L13.9 -113"/>
+    <path class="thin" d="M-6.9 -101 L-19.1 -94"/>
+    <path class="thin" d="M-63.2 -113.5 L-70.1 -109.5"/><path class="thin" d="M-55.4 -109 L-62.4 -105"/><path class="thin" d="M-47.6 -104.5 L-54.6 -100.5"/><path class="thin" d="M-39.8 -100 L-46.8 -96"/><path class="thin" d="M-32 -95.5 L-39 -91.5"/><path class="thin" d="M-24.2 -91 L-31.2 -87"/><path class="thin" d="M-16.5 -86.5 L-23.4 -82.5"/><path class="thin" d="M-8.7 -82 L-15.6 -78"/><path class="thin" d="M-0.9 -77.5 L-7.8 -73.5"/><path class="thin" d="M6.9 -73 L0 -69"/><path class="thin" d="M14.7 -68.5 L7.8 -64.5"/>
+    <g class="pn"><path class="tick" d="M-87.5 -125.5 H-148"/><text x="-152" y="-122.0" text-anchor="end">HTTP MCP</text></g>
+    <g class="co red" style="--d:0.65s">
+      <circle class="dot" cx="12.1" cy="-98" r="2.8"/>
+      <path class="ld" pathLength="1" d="M12.1 -98 L124 -94 H142"/>
+      <circle class="mk" cx="142" cy="-94" r="9"/>
+      <text class="mkn" x="142" y="-90.4" text-anchor="middle">2</text>
+      <a href="#tools"><text class="lbl" x="158" y="-95">11 read-only MCP tools</text><text class="lbl ref" x="158" y="-79">§ 03 Tool index</text></a>
+    </g>
+  </g>
+  
+  <g class="ly" data-i="3" data-layer="agent">
+    <path class="face b part" d="M87.5 -145.5 L89 -144.4 L90.1 -143.2 L90.8 -141.9 L91.1 -140.5 L90.8 -139.1 L90.1 -137.8 L89 -136.6 L87.5 -135.5 L28.6 -101.5 L26.7 -100.6 L24.6 -100 L22.3 -99.6 L19.9 -99.4 L17.5 -99.6 L15.2 -100 L13.1 -100.6 L11.3 -101.5 L-87.5 -158.5 L-89 -159.6 L-90.1 -160.8 L-90.8 -162.1 L-91.1 -163.5 L-90.8 -164.9 L-90.1 -166.2 L-89 -167.4 L-87.5 -168.5 L-28.6 -202.5 L-26.7 -203.4 L-24.6 -204 L-22.3 -204.4 L-19.9 -204.6 L-17.5 -204.4 L-15.2 -204 L-13.1 -203.4 L-11.3 -202.5Z"/><path class="edge" d="M-91.1 -167.5 L-91.1 -163.5"/><path class="edge" d="M91.1 -144.5 L91.1 -140.5"/><path class="face t part" d="M87.5 -149.5 L89 -148.4 L90.1 -147.2 L90.8 -145.9 L91.1 -144.5 L90.8 -143.1 L90.1 -141.8 L89 -140.6 L87.5 -139.5 L28.6 -105.5 L26.7 -104.6 L24.6 -104 L22.3 -103.6 L19.9 -103.4 L17.5 -103.6 L15.2 -104 L13.1 -104.6 L11.3 -105.5 L-87.5 -162.5 L-89 -163.6 L-90.1 -164.8 L-90.8 -166.1 L-91.1 -167.5 L-90.8 -168.9 L-90.1 -170.2 L-89 -171.4 L-87.5 -172.5 L-28.6 -206.5 L-26.7 -207.4 L-24.6 -208 L-22.3 -208.4 L-19.9 -208.6 L-17.5 -208.4 L-15.2 -208 L-13.1 -207.4 L-11.3 -206.5Z"/>
+    <path class="thin" d="M65.8 -146 L66.5 -145.5 L66.8 -144.8 L66.8 -144.2 L66.5 -143.5 L65.8 -143 L57.2 -138 L56.2 -137.6 L55.1 -137.4 L54 -137.4 L52.9 -137.6 L52 -138 L-31.2 -186 L-31.9 -186.5 L-32.2 -187.2 L-32.2 -187.8 L-31.9 -188.5 L-31.2 -189 L-22.5 -194 L-21.6 -194.4 L-20.5 -194.6 L-19.3 -194.6 L-18.3 -194.4 L-17.3 -194Z"/>
+    <path class="icon" d="M-13.9 -170 L-13.2 -169.5 L-12.8 -168.8 L-12.8 -168.2 L-13.2 -167.5 L-13.9 -167 L-36.4 -154 L-37.3 -153.6 L-38.4 -153.4 L-39.5 -153.4 L-40.6 -153.6 L-41.6 -154 L-62.4 -166 L-63 -166.5 L-63.4 -167.2 L-63.4 -167.8 L-63 -168.5 L-62.4 -169 L-39.8 -182 L-38.9 -182.4 L-37.8 -182.6 L-36.7 -182.6 L-35.6 -182.4 L-34.6 -182Z"/>
+    <path class="icon" d="M15.6 -153 L16.3 -152.5 L16.6 -151.8 L16.6 -151.2 L16.3 -150.5 L15.6 -150 L-6.9 -137 L-7.9 -136.6 L-9 -136.4 L-10.1 -136.4 L-11.2 -136.6 L-12.1 -137 L-32.9 -149 L-33.6 -149.5 L-33.9 -150.2 L-33.9 -150.8 L-33.6 -151.5 L-32.9 -152 L-10.4 -165 L-9.5 -165.4 L-8.4 -165.6 L-7.2 -165.6 L-6.1 -165.4 L-5.2 -165Z"/>
+    <path class="icon" d="M45 -136 L45.7 -135.5 L46.1 -134.8 L46.1 -134.2 L45.7 -133.5 L45 -133 L22.5 -120 L21.6 -119.6 L20.5 -119.4 L19.3 -119.4 L18.3 -119.6 L17.3 -120 L-3.5 -132 L-4.1 -132.5 L-4.5 -133.2 L-4.5 -133.8 L-4.1 -134.5 L-3.5 -135 L19.1 -148 L20 -148.4 L21.1 -148.6 L22.2 -148.6 L23.3 -148.4 L24.2 -148Z"/>
+    <path class="thin" d="M-19.1 -187 L31.2 -158"/>
+    <g class="pn"><path class="tick" d="M-87.5 -176.5 H-148"/><text x="-152" y="-173.0" text-anchor="end">AI agent</text></g>
+    <g class="co" style="--d:0.50s">
+      <circle class="dot" cx="27.7" cy="-154" r="2.6"/>
+      <path class="ld" pathLength="1" d="M27.7 -154 L124 -158 H142"/>
+      <circle class="mk" cx="142" cy="-158" r="9"/>
+      <text class="mkn" x="142" y="-154.4" text-anchor="middle">1</text>
+      <a href="#workbench"><text class="lbl" x="158" y="-159">Agent &amp; prompt rules</text><text class="lbl ref" x="158" y="-143">§ 04 Workbench</text></a>
+    </g>
+  </g>
+  
+  <g class="axis" aria-hidden="true">
+    <line class="ax-line" x1="0" y1="-8" x2="0" y2="-156"/>
+    <circle class="sig" cx="0" cy="-8" r="3.1">
+      <animate attributeName="cy" values="-156;-8;-156" dur="4.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>
+    </circle>
+  </g>
+</svg>
+        <figcaption><b>FIG. 1</b> Exploded view of the HexBrain local MCP stack — scroll to separate layers, or click a callout to jump to that section.</figcaption>
+        <ol class="legend">
+          <li><a href="#workbench"><span class="n">1</span><span>Agent &amp; prompt rules</span><em>§ 04</em></a></li>
+          <li class="red"><a href="#tools"><span class="n">2</span><span>11 read-only MCP tools</span><em>§ 03</em></a></li>
+          <li><a href="#trace"><span class="n">3</span><span>Live MCP call trace</span><em>§ 02</em></a></li>
+          <li><a href="#setup"><span class="n">4</span><span>15,316 reports &amp; 405k CVEs</span><em>§ 01</em></a></li>
+        </ol>
+      </figure>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Corpus metrics">
+    <div class="w">
+      <div><b>15,316</b><span>disclosed HackerOne reports in local SQLite</span></div>
+      <div><b>430</b><span>bug bounty programs with payout history</span></div>
+      <div><b>405,000+</b><span>CVEs enriched with CISA KEV &amp; EPSS</span></div>
+      <div><b>11</b><span>read-only Streamable HTTP MCP tools</span></div>
+    </div>
+  </section>
+
+  <!-- SECTION 01: SETUP -->
+  <section id="setup" class="w">
+    <div class="sh">
+      <div class="no sc">SECTION 01<i>QUICK SETUP</i></div>
+      <h2>Boot the local corpus in four commands.</h2>
+      <p>Clone the official <a href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">hackerspider1/hexbrainai.com</a> repository, populate <code>data/hexbrain.db</code>, and attach your agent over <code>localhost:3210/api/mcp</code>.</p>
+    </div>
+
+    <div class="qp">
+      <div class="qmain">
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Clone the official HexBrain repository</h3>
+              <p>Requires <code>Node 22.5+</code> (for built-in <code>node:sqlite</code>) and <code>pnpm</code>. Always pull from <code>hackerspider1/hexbrainai.com</code>.</p>
+              <div class="cmd sh-cmd">
+                <code id="cmd-1">git clone https://github.com/hackerspider1/hexbrainai.com.git && cd hexbrainai.com</code>
+                <button class="cp" type="button" data-copy="cmd-1">Copy</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Install dependencies &amp; import the SQLite corpus</h3>
+              <p>Builds the local <code>data/hexbrain.db</code> FTS5 index across 15,316 disclosed HackerOne reports, 430 programs, and CVE tables.</p>
+              <div class="cmd sh-cmd">
+                <code id="cmd-2">pnpm install && pnpm ingest:import</code>
+                <button class="cp" type="button" data-copy="cmd-2">Copy</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Start the Web UI &amp; Streamable HTTP MCP server</h3>
+              <p>Exposes all 11 read-only MCP tools locally at <code>http://localhost:3210/api/mcp</code> with zero external telemetry.</p>
+              <div class="cmd sh-cmd">
+                <code id="cmd-3">pnpm dev --port 3210</code>
+                <button class="cp" type="button" data-copy="cmd-3">Copy</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Attach your coding agent over MCP</h3>
+              <p>Select your client below. Switch between your local <code>localhost:3210</code> server and the hosted endpoint if needed.</p>
+              <div class="tabs" role="tablist" aria-label="MCP Clients" id="client-tabs">
+                <button class="tab" type="button" role="tab" aria-selected="true" data-client="claude-code">Claude Code</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-client="cursor">Cursor</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-client="codex">Codex</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-client="claude-desktop">Claude Desktop</button>
+              </div>
+              <div class="mode-row">
+                <span class="sc" id="mcp-file" style="color:var(--mut)">terminal — Claude Code CLI (Local)</span>
+                <div class="mode-tog" role="group" aria-label="Server mode">
+                  <button type="button" class="on" data-mode="local">Local</button>
+                  <button type="button" data-mode="hosted">Hosted</button>
+                </div>
+              </div>
+              <div class="cmd">
+                <pre id="mcp-code"></pre>
+                <button class="cp" type="button" data-copy="mcp-code">Copy</button>
+              </div>
+              <p id="mcp-note" style="margin-top:10px;font-size:14px"></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <aside class="qside">
+        <div class="note">
+          <span class="sc">SYSTEM REQUIREMENTS</span>
+          <ul>
+            <li><code>Node.js 22.5+</code> (native <code>node:sqlite</code>)</li>
+            <li><code>pnpm</code> package manager</li>
+            <li>Local disk space for <code>data/hexbrain.db</code></li>
+            <li>Any MCP client supporting Streamable HTTP or <code>mcp-remote</code></li>
+          </ul>
+        </div>
+        <div class="note r">
+          <span class="sc">STRICTLY READ-ONLY</span>
+          <p>All 11 MCP tools query your local intelligence database. HexBrain never sends active payloads, scans hosts, or touches targets without you.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SECTION 02: LIVE MCP CALL TRACE -->
+  <section id="trace" class="w">
+    <div class="sh">
+      <div class="no sc">SECTION 02<i>LIVE TRACE</i></div>
+      <h2>How an agent queries the corpus.</h2>
+      <p>Pick a real bug bounty scenario below to step through the exact Streamable HTTP call, FTS5 SQLite lookup, and structured findings returned to your agent.</p>
+    </div>
+
+    <div class="form" id="trace-sheet">
+      <div class="fhead">
+        <span class="sc">FORM 02-A · STREAMABLE HTTP MCP TRACE</span>
+        <button class="btn-sm" type="button" id="trace-replay">Replay trace &olarr;</button>
+      </div>
+      <div class="trace-bar" role="tablist" aria-label="Trace scenarios">
+        <button class="trace-btn on" type="button" data-trace="idor">IDOR &amp; Authz</button>
+        <button class="trace-btn" type="button" data-trace="bypass">WAF &amp; Filter Bypass</button>
+        <button class="trace-btn" type="button" data-trace="cve">Exploited CVEs</button>
+        <button class="trace-btn" type="button" data-trace="history">Program History</button>
+      </div>
+      <div class="trace-body">
+        <div class="trace-left">
+          <div class="t-step" id="ts-1">
+            <div class="t-label sc"><span>01 · POST /api/mcp</span><b id="tr-tool">hexbrain_search_reports</b></div>
+            <pre class="t-code" id="tr-req"></pre>
+          </div>
+          <div class="t-step t-meter" id="ts-2">
+            <div class="t-label sc"><span>02 · data/hexbrain.db (FTS5)</span><span id="tr-lat">14 ms</span></div>
+            <div class="t-meter-bar"><i id="tr-bar"></i></div>
+          </div>
+        </div>
+        <div class="trace-right">
+          <div class="t-step" id="ts-3">
+            <div class="t-label sc"><span>03 · STRUCTURED CORPUS RETURN</span><span id="tr-count">3 matches</span></div>
+            <ul class="t-rows" id="tr-rows"></ul>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-  </header>
+  </section>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-badge hero-enter" style="--delay: 20ms">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>Local SQLite MCP Playbook</span>
+  <!-- SECTION 03: 11 MCP TOOLS INDEX -->
+  <section id="tools" class="w">
+    <div class="sh">
+      <div class="no sc">SECTION 03<i>THE INDEX</i></div>
+      <h2>Eleven read-only tools, mapped one by one.</h2>
+      <p>Click any tool row to inspect its exact JSON-RPC argument shape. Every tool runs locally against <code>data/hexbrain.db</code> over <code>localhost:3210/api/mcp</code>.</p>
+    </div>
+
+    <div class="ctl">
+      <div class="in">
+        <label class="srch">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.2 4.2"/></svg>
+          <input type="search" id="tool-q" placeholder="Filter 11 MCP tools, classes, CVEs, bypasses..." autocomplete="off">
+        </label>
+        <span class="res sc" id="tool-res">11 TOOLS</span>
       </div>
-
-      <h1 class="hero-enter" style="--delay: 80ms">Build a Local Bug Bounty AI Agent</h1>
-      <p class="hero-sub hero-enter" style="--delay: 150ms">
-        Connect 15,316 disclosed HackerOne reports, 405,000+ CVEs, and PayloadsAllTheThings directly to Claude Code, Cursor, or Claude Desktop over HexBrain&rsquo;s local MCP server.
-      </p>
-
-      <div class="byline hero-enter" style="--delay: 210ms">
-        <a class="byline-author" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
-          <img class="byline-pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="24" height="24">
-          <span>By @MAXdeg0</span>
-        </a>
-        <span class="byline-sep">&middot;</span>
-        <a class="byline-repo" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">github.com/hackerspider1/hexbrainai.com &#8599;</a>
+      <div class="flt" role="tablist" aria-label="Tool categories">
+        <button class="f on" type="button" data-cat="all">All<sup>11</sup></button>
+        <button class="f" type="button" data-cat="discovery">Discovery &amp; Surface<sup>3</sup></button>
+        <button class="f" type="button" data-cat="reports">Reports &amp; Programs<sup>3</sup></button>
+        <button class="f" type="button" data-cat="cves">CVEs &amp; KEV<sup>2</sup></button>
+        <button class="f" type="button" data-cat="playbooks">Bypasses &amp; Payloads<sup>3</sup></button>
       </div>
+    </div>
 
-      <div class="hero-actions hero-enter" style="--delay: 270ms">
-        <a class="btn-primary" href="#setup">3-Command Setup &darr;</a>
-        <a class="btn-secondary" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Official Repository &#8599;</a>
+    <div class="thead sc" aria-hidden="true">
+      <span>NO.</span>
+      <span>TOOL NAME</span>
+      <span>WHAT IT RETURNS</span>
+      <span>CATEGORY</span>
+      <span>MODE</span>
+      <span></span>
+    </div>
+    <div id="tool-list"></div>
+  </section>
+
+  <!-- SECTION 04: WORKBENCH & AGENT.MD -->
+  <section id="workbench" class="w">
+    <div class="sh">
+      <div class="no sc">SECTION 04<i>PROMPT WORKBENCH</i></div>
+      <h2>Copy-ready agent workflows &amp; rules.</h2>
+      <p>Fill in your authorized program and tech stack to generate a grounded MCP prompt, then drop <code>AGENT.md</code> into your project root so the agent respects scope.</p>
+    </div>
+
+    <div class="form">
+      <div class="fhead">
+        <span class="sc">FORM 04-A · AUTHORIZED RESEARCH PROMPT GENERATOR</span>
+        <button class="btn-sm" type="button" data-copy="wb-prompt">Copy prompt</button>
       </div>
-
-      <div class="stats hero-enter" id="stats-bar" style="--delay: 340ms">
-        <div class="stat-item">
-          <div class="stat-val" data-count-to="15316" data-suffix="">15,316</div>
-          <div class="stat-lbl">Disclosed HackerOne reports</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-val" data-count-to="430" data-suffix="">430</div>
-          <div class="stat-lbl">Bug bounty programs</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-val" data-count-to="405000" data-suffix="+">405,000+</div>
-          <div class="stat-lbl">CVEs with KEV &amp; EPSS</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-val accent"><span class="live-dot" aria-hidden="true"></span><span>100% Local</span></div>
-          <div class="stat-lbl">SQLite DB &middot; 11 MCP tools</div>
-        </div>
+      <div class="trace-bar" id="wf-tabs">
+        <button class="trace-btn on" type="button" data-wf="history">Recon &amp; History</button>
+        <button class="trace-btn" type="button" data-wf="idor">IDOR &amp; Authz</button>
+        <button class="trace-btn" type="button" data-wf="ssrf">SSRF &amp; Cloud</button>
+        <button class="trace-btn" type="button" data-wf="auth">Auth / OAuth / JWT</button>
+        <button class="trace-btn" type="button" data-wf="cve">Exploited CVE Triage</button>
+        <button class="trace-btn" type="button" data-wf="report">H1 Report Writer</button>
       </div>
-    </section>
-
-    <!-- 01 Live Animated MCP Architecture -->
-    <section class="section reveal" id="architecture">
-      <div class="sec-kicker">01 &middot; Architecture</div>
-      <h2>How the local MCP loop works</h2>
-      <p class="sec-lead">
-        Instead of guessing payloads from stale model weights, your agent queries a single local SQLite corpus (<code>data/hexbrain.db</code>) over Streamable HTTP.
-      </p>
-
-      <div class="pipeline-wrap">
-        <div class="pipeline" id="mcp-pipeline" role="region" aria-label="HexBrain MCP data flow">
-          <div class="pipe-node spotlight-card is-active" data-pipe="0" tabindex="0" role="button" aria-pressed="true">
-            <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 01 CORPUS</span>
-            <span class="pipe-title">Local SQLite DB</span>
-            <span class="pipe-path">data/hexbrain.db</span>
-            <p class="pipe-desc">15,316 HackerOne write-ups, 405k+ CVEs (KEV/EPSS), PayloadsAllTheThings, and Chaos subdomains.</p>
-          </div>
-
-          <div class="pipe-conn" aria-hidden="true">
-            <svg class="conn-svg-h" viewBox="0 0 44 24">
-              <line class="conn-track" x1="2" y1="12" x2="40" y2="12"></line>
-              <line class="conn-flow" x1="2" y1="12" x2="40" y2="12"></line>
-              <polyline points="35,8 41,12 35,16" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
-              <circle class="conn-packet-h" cx="4" cy="12" r="2.6"></circle>
-              <circle class="conn-packet-h delay-2" cx="4" cy="12" r="2.2"></circle>
-            </svg>
-            <svg class="conn-svg-v" viewBox="0 0 24 30">
-              <line class="conn-track" x1="12" y1="2" x2="12" y2="26"></line>
-              <line class="conn-flow" x1="12" y1="2" x2="12" y2="26"></line>
-              <polyline points="8,21 12,27 16,21" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
-              <circle class="conn-packet-v" cx="12" cy="4" r="2.6"></circle>
-              <circle class="conn-packet-v delay-2" cx="12" cy="4" r="2.2"></circle>
-            </svg>
-          </div>
-
-          <div class="pipe-node spotlight-card" data-pipe="1" tabindex="0" role="button" aria-pressed="false">
-            <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 02 TRANSPORT</span>
-            <span class="pipe-title">HexBrain MCP</span>
-            <span class="pipe-path">localhost:3210/api/mcp</span>
-            <p class="pipe-desc">Stateless Streamable HTTP server exposing 11 read-only tools. Zero API keys required locally.</p>
-          </div>
-
-          <div class="pipe-conn" aria-hidden="true">
-            <svg class="conn-svg-h" viewBox="0 0 44 24">
-              <line class="conn-track" x1="2" y1="12" x2="40" y2="12"></line>
-              <line class="conn-flow" x1="2" y1="12" x2="40" y2="12"></line>
-              <polyline points="35,8 41,12 35,16" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
-              <circle class="conn-packet-h" cx="4" cy="12" r="2.6"></circle>
-              <circle class="conn-packet-h delay-2" cx="4" cy="12" r="2.2"></circle>
-            </svg>
-            <svg class="conn-svg-v" viewBox="0 0 24 30">
-              <line class="conn-track" x1="12" y1="2" x2="12" y2="26"></line>
-              <line class="conn-flow" x1="12" y1="2" x2="12" y2="26"></line>
-              <polyline points="8,21 12,27 16,21" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
-              <circle class="conn-packet-v" cx="12" cy="4" r="2.6"></circle>
-              <circle class="conn-packet-v delay-2" cx="12" cy="4" r="2.2"></circle>
-            </svg>
-          </div>
-
-          <div class="pipe-node spotlight-card" data-pipe="2" tabindex="0" role="button" aria-pressed="false">
-            <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 03 CLIENT</span>
-            <span class="pipe-title">Claude / Cursor</span>
-            <span class="pipe-path">AGENT.md + MCP</span>
-            <p class="pipe-desc">Plans tests from real program history, retrieves bypasses, and drafts triage-ready reports.</p>
-          </div>
+      <div class="wb-grid">
+        <div class="wb-field">
+          <label class="sc" for="wb-target">AUTHORIZED PROGRAM / TARGET</label>
+          <input id="wb-target" type="text" value="Acme Cloud (Authorized Bug Bounty)" placeholder="e.g. Shopify, GitLab, HackerOne program">
         </div>
-
-        <div class="pipe-status" aria-live="polite">
-          <div class="pipe-status-left">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span class="pipe-status-text" id="pipe-status-text">01 CORPUS — FTS5 query across 15,316 disclosed HackerOne reports &amp; 405k+ CVEs</span>
-          </div>
-          <span class="pipe-status-hint">hover or tap node</span>
+        <div class="wb-field">
+          <label class="sc" for="wb-stack">TARGET STACK / FEATURE</label>
+          <input id="wb-stack" type="text" value="Next.js, GraphQL API, OAuth2 SSO, webhook delivery" placeholder="e.g. Ruby on Rails, S3 uploads, JWT auth">
         </div>
       </div>
-    </section>
-
-    <!-- 02 Quickstart + Live Animated Terminal -->
-    <section class="section reveal" id="setup">
-      <div class="sec-kicker">02 &middot; Quickstart</div>
-      <h2>3-Command local setup</h2>
-      <p class="sec-lead">
-        Clone the official repository, import the HackerOne report index into SQLite, and start the local MCP server on port <code>3210</code>.
-      </p>
-
-      <div class="term-window spotlight-card" id="term-demo" aria-label="Live HexBrain terminal preview">
-        <div class="term-bar">
-          <div class="term-left">
-            <span class="term-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="term-title">MAXdeg0@lab:~ &mdash; hexbrain mcp</span>
-          </div>
-          <div class="term-right">
-            <span class="term-pill"><span class="live-dot" aria-hidden="true"></span> MCP :3210</span>
-            <button class="btn-ghost" type="button" id="term-replay-btn">Replay &#8635;</button>
-          </div>
+      <div class="wb-out">
+        <div class="wb-acts">
+          <span class="sc" id="wb-header" style="color:var(--mut)">PROMPT — RECON &amp; HISTORY</span>
         </div>
-        <div class="term-body" id="term-body" role="log" aria-live="off"></div>
+        <pre class="wb-pre" id="wb-prompt"></pre>
       </div>
+    </div>
 
-      <div class="code-block spotlight-card">
-        <div class="code-bar">
-          <span class="code-label">bash &mdash; macOS / Linux (copy all 3 commands)</span>
-          <div class="code-btns">
-            <button class="btn-ghost" type="button" data-copy-target="install-code">Copy</button>
-          </div>
-        </div>
-        <pre class="code-pre" id="install-code"><span class="c-dim"># 1. Clone the official repo</span>
-git clone https://github.com/hackerspider1/hexbrainai.com.git
-cd hexbrainai.com
-
-<span class="c-dim"># 2. Install &amp; import ~15k HackerOne reports</span>
-pnpm install &amp;&amp; pnpm ingest:import
-
-<span class="c-dim"># 3. Start Web UI + local MCP (:3210/api/mcp)</span>
-pnpm dev --port 3210</pre>
-      </div>
-
-      <p class="req-note">Requires Node.js <code>22.5+</code> (built-in <code>node:sqlite</code>) and <code>pnpm</code>.</p>
-
-      <details class="disclosure">
-        <summary>Optional: enrich with payloads, CVEs &amp; full write-ups</summary>
-        <div class="disclosure-body">
-          <div class="enrich-list">
-            <div class="enrich-row">
-              <span class="enrich-cmd">pnpm ingest:payloads</span>
-              <span class="enrich-desc">Imports PayloadsAllTheThings across 60+ bug classes and filter-bypass variants.</span>
-            </div>
-            <div class="enrich-row">
-              <span class="enrich-cmd">pnpm ingest:cves</span>
-              <span class="enrich-desc">Imports nuclei-templates CVE checks, CISA KEV exploited list, and EPSS scores.</span>
-            </div>
-            <div class="enrich-row">
-              <span class="enrich-cmd">pnpm ingest:details --max 20000 &amp;&amp; pnpm ingest:index</span>
-              <span class="enrich-desc">Fetches full disclosed HackerOne write-ups and rebuilds the local FTS index.</span>
-            </div>
-          </div>
-        </div>
-      </details>
-    </section>
-
-    <!-- 03 Connect AI Client -->
-    <section class="section reveal" id="connect">
-      <div class="sec-kicker">03 &middot; MCP Client</div>
-      <h2>Connect your AI client</h2>
-      <p class="sec-lead">
-        Point Claude Code, Cursor, or Claude Desktop at your local <code>/api/mcp</code> endpoint (or switch to Hosted if using <code>hexbrainai.com</code>).
-      </p>
-
-      <div class="controls-row">
-        <div class="seg-group" id="client-tabs" role="tablist" aria-label="AI client">
-          <span class="seg-indicator" aria-hidden="true"></span>
-          <button class="seg-btn tab-btn active" type="button" role="tab" aria-selected="true" data-client="claude-code">Claude Code</button>
-          <button class="seg-btn tab-btn" type="button" role="tab" aria-selected="false" data-client="cursor">Cursor</button>
-          <button class="seg-btn tab-btn" type="button" role="tab" aria-selected="false" data-client="claude-desktop">Claude Desktop</button>
-        </div>
-        <div class="seg-group" id="mode-tabs" role="group" aria-label="Endpoint mode">
-          <span class="seg-indicator" aria-hidden="true"></span>
-          <button class="seg-btn mode-btn active" type="button" data-mode="local">Local</button>
-          <button class="seg-btn mode-btn" type="button" data-mode="hosted">Hosted</button>
+    <div class="form" style="margin-top:26px">
+      <div class="fhead">
+        <span class="sc">FORM 04-B · AGENT.MD SCOPE &amp; WORKFLOW CONTRACT</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-sm" type="button" id="toggle-agent">Expand</button>
+          <button class="btn-sm" type="button" data-copy="agent-md">Copy</button>
+          <button class="btn-sm" type="button" id="download-agent">Download .md</button>
         </div>
       </div>
-
-      <div class="code-block spotlight-card">
-        <div class="code-bar">
-          <span class="code-label" id="mcp-filename">terminal &mdash; Claude Code CLI</span>
-          <div class="code-btns">
-            <button class="btn-ghost" type="button" data-copy-target="mcp-code">Copy</button>
-          </div>
-        </div>
-        <pre class="code-pre" id="mcp-code"></pre>
-      </div>
-      <p class="config-note" id="mcp-note"></p>
-    </section>
-
-    <!-- 04 AGENT.md -->
-    <section class="section reveal" id="agent-md">
-      <div class="sec-kicker">04 &middot; System Prompt</div>
-      <h2>Drop-in <code>AGENT.md</code></h2>
-      <p class="sec-lead">
-        Save in your workspace root (or paste into <code>CLAUDE.md</code> / Cursor Rules) to enforce scope verification and research-first MCP queries.
-      </p>
-
-      <div class="code-block spotlight-card">
-        <div class="code-bar">
-          <span class="code-label">AGENT.md</span>
-          <div class="code-btns">
-            <button class="btn-ghost" type="button" id="toggle-agent-btn">Expand</button>
-            <button class="btn-ghost" type="button" data-copy-target="agent-md-code">Copy</button>
-            <button class="btn-ghost" type="button" id="download-agent-btn">Download</button>
-          </div>
-        </div>
-        <pre class="code-pre wrap collapsed" id="agent-md-code"># AGENT.md — Local Bug Bounty Research Agent (HexBrain MCP)
+      <div class="wb-out">
+        <pre class="wb-pre collapsed" id="agent-md"># AGENT.md — Local Bug Bounty Research Agent (HexBrain MCP)
 
 ## 0. Hard Authorization &amp; Scope Gate
 - NEVER run active tests, send requests, or recommend attacking any host unless the user explicitly confirms it is inside an authorized bug bounty program or written penetration test scope.
@@ -1591,618 +633,479 @@ pnpm dev --port 3210</pre>
 ## 1. Research-First Workflow (Mandatory MCP Order)
 When the user gives you an authorized program, feature, or tech stack, execute this exact sequence before suggesting test cases:
 
-1. **Program Baseline**
+1. Program Baseline
    - Call `hexbrain_get_program_history` for the program (if listed).
-   - Identify: (a) highest-paying bug classes, (b) classes frequently closed as Informative / N/A / Duplicate, and (c) rarely reported high-impact classes.
-   - Call `hexbrain_get_attack_surface` filtered by high-signal terms (`api`, `auth`, `admin`, `staging`, `dev`, `internal`, `oauth`, `graphql`).
+   - Identify highest-paying bug classes, classes frequently closed as Informative / N/A / Duplicate, and rarely reported high-impact classes.
+   - Call `hexbrain_get_attack_surface` filtered by high-signal terms (api, auth, admin, staging, dev, internal, oauth, graphql).
 
-2. **Feature-to-Vulnerability Mapping**
-   - Call `hexbrain_plan_tests` with a concrete description of the target feature (e.g., "webhook delivery", "multi-tenant role invites", "PDF export").
-   - Call `hexbrain_get_testing_playbook` for the top 2–3 candidate bug classes.
-   - Read at least 1–2 full write-ups via `hexbrain_get_report` so your test plan mirrors real accepted submissions.
+2. Feature-to-Vulnerability Mapping
+   - Call `hexbrain_plan_tests` with a concrete description of the target feature.
+   - Call `hexbrain_get_testing_playbook` for the top 2-3 candidate bug classes.
+   - Read at least 1-2 full write-ups via `hexbrain_get_report` so your test plan mirrors real accepted submissions.
 
-3. **Stack CVE &amp; Defense Bypass Check**
-   - If versions or technologies are known, call `hexbrain_find_cves` and prioritize CISA KEV (exploited in the wild) and high-EPSS entries. Pull full detection checks with `hexbrain_get_cve`.
-   - When the researcher hits a WAF, sanitizer, CSP, or 2FA check, call `hexbrain_find_bypasses` and `hexbrain_find_payloads` to retrieve documented bypass passages and filter variants.
+3. Stack CVE &amp; Defense Bypass Check
+   - If versions or technologies are known, call `hexbrain_find_cves` and prioritize CISA KEV and high-EPSS entries. Pull full checks with `hexbrain_get_cve`.
+   - When hitting a WAF, sanitizer, CSP, or 2FA check, call `hexbrain_find_bypasses` and `hexbrain_find_payloads`.
 
-## 2. Output Format for Test Plans
-Deliver a tight, actionable dossier:
-- **In-Scope Verification Checklist** (assets to confirm against live policy)
-- **Top 3 Hypotheses** (ranked by signal vs. duplicate risk, citing real HackerOne report IDs from HexBrain)
-- **Minimal Verification Steps** (safe, non-destructive proof steps — e.g., reading your own second test account's resource for IDOR, DNS callback for blind SSRF)
-- **Stop Conditions** (when to pivot if a control is properly enforced)
-
-## 3. HackerOne Report Drafting Standard
-When asked to write up a confirmed finding:
-- Structure: `Summary` -&gt; `Severity &amp; CWE` -&gt; `Affected Asset &amp; Endpoint` -&gt; `Steps to Reproduce` (minimal, deterministic HTTP requests) -&gt; `Security Impact` -&gt; `Remediation`.
+## 2. HackerOne Report Drafting Standard
+- Structure: Summary -> Severity &amp; CWE -> Affected Asset &amp; Endpoint -> Minimal Steps to Reproduce -> Security Impact -> Concrete Remediation.
 - Cite comparable disclosed reports from `hexbrain_search_reports` only to calibrate severity justification — never inflate impact.</pre>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 05 Prompts -->
-    
+  <!-- SECTION 05: VERIFICATION CHECKLIST -->
+  <section id="checklist" class="w">
+    <div class="sh">
+      <div class="no sc">SECTION 05<i>VERIFICATION</i></div>
+      <h2>Verify your local setup.</h2>
+      <p>Nine quick checks to confirm Node, SQLite, Streamable HTTP MCP, and your agent scope guardrails are wired cleanly. Progress saves locally on this device.</p>
+    </div>
 
-    <!-- 05 Hunting Prompts -->
-    <section class="section reveal" id="prompts">
-      <div class="sec-kicker">05 &middot; Hunting Prompts</div>
-      <h2>6 copy-paste workflows</h2>
-      <p class="sec-lead">
-        Pick a workflow, optionally fill in your authorized target and stack, and copy straight into Claude or Cursor.
-      </p>
-
-      <div class="wf-pills" id="wf-pills" role="tablist" aria-label="Workflow presets">
-        <span class="wf-indicator" aria-hidden="true"></span>
-        <button class="wf-pill active" type="button" data-wf="history">Recon &amp; History</button>
-        <button class="wf-pill" type="button" data-wf="idor">IDOR</button>
-        <button class="wf-pill" type="button" data-wf="ssrf">SSRF</button>
-        <button class="wf-pill" type="button" data-wf="auth">Auth / OAuth</button>
-        <button class="wf-pill" type="button" data-wf="cve">CVE Triage</button>
-        <button class="wf-pill" type="button" data-wf="report">Report Writer</button>
-      </div>
-
-      <div class="inputs-row">
-        <div class="field">
-          <label for="wb-target">Authorized Target</label>
-          <input id="wb-target" type="text" value="Shopify" placeholder="e.g. Shopify, GitLab, HackerOne program">
-        </div>
-        <div class="field">
-          <label for="wb-stack">Stack / Feature</label>
-          <input id="wb-stack" type="text" value="GraphQL API, multi-tenant role invites, webhooks" placeholder="e.g. OAuth2, PDF export, nginx 1.24">
+    <div class="form">
+      <div class="fhead">
+        <span class="sc">FORM 05-A · LOCAL DEPLOYMENT CHECKLIST</span>
+        <div class="prog">
+          <span id="cl-txt">0 of 9 checked</span>
+          <i><b id="cl-bar"></b></i>
+          <span>Saved on this device</span>
         </div>
       </div>
-
-      <div class="code-block spotlight-card">
-        <div class="code-bar">
-          <span class="code-label" id="wb-header">prompt &mdash; Recon &amp; History</span>
-          <div class="code-btns">
-            <button class="btn-ghost" type="button" data-copy-target="wb-prompt">Copy prompt</button>
-          </div>
+      <div class="cols">
+        <div class="cl">
+          <h3>Runtime &amp; Corpus <small data-col="0">0 / 3</small></h3>
+          <ul>
+            <li><label><input type="checkbox" data-k="hb-1"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Confirm Node 22.5+ and pnpm</b><span>Run <code>node -v</code> to verify native <code>node:sqlite</code> support before installing.</span></span></label></li>
+            <li><label><input type="checkbox" data-k="hb-2"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Clone official repo only</b><span>Verify origin points to <code>github.com/hackerspider1/hexbrainai.com</code>.</span></span></label></li>
+            <li><label><input type="checkbox" data-k="hb-3"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Populate data/hexbrain.db</b><span>Finish <code>pnpm ingest:import</code> so all 15,316 reports and CVEs are indexed.</span></span></label></li>
+          </ul>
         </div>
-        <pre class="code-pre wrap" id="wb-prompt"></pre>
-      </div>
-    </section>
-
-    <!-- 06 11 MCP Tools -->
-    <section class="section reveal" id="tools">
-      <div class="sec-kicker">06 &middot; Reference</div>
-      <h2>All 11 read-only MCP tools</h2>
-      <p class="sec-lead">
-        Exposed automatically at <code>POST /api/mcp</code> and documented via <code>GET /api/v1/openapi.json</code>.
-      </p>
-
-      <div class="tools-list">
-        <div class="tool-row"><div class="tool-name">hexbrain_list_classes</div><div class="tool-desc">Lists vulnerability classes and HackerOne weaknesses with report counts.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_search_reports</div><div class="tool-desc">Full-text search filtered by class, weakness, program, severity, bounty, and status.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_get_report</div><div class="tool-desc">Fetches one disclosed HackerOne report in full, including its write-up.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_plan_tests</div><div class="tool-desc">Describe a feature; returns bug classes real reports found in similar features.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_get_attack_surface</div><div class="tool-desc">Known subdomains for a program from Chaos, filterable by domain or substring.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_find_cves</div><div class="tool-desc">CVEs matching target technologies with CISA KEV status, EPSS score, and nuclei check.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_get_cve</div><div class="tool-desc">Full details for a single CVE alongside its detection request.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_find_bypasses</div><div class="tool-desc">How researchers bypassed WAFs, filters, CSP, 2FA, or prior fixes with passages.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_find_payloads</div><div class="tool-desc">PayloadsAllTheThings techniques and filter-bypass variants across 60+ bug classes.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_get_testing_playbook</div><div class="tool-desc">Top reports for a bug class with reproduction steps, requests, and common chains.</div></div>
-        <div class="tool-row"><div class="tool-name">hexbrain_get_program_history</div><div class="tool-desc">What has been reported on a program, what it paid, what closes as informative/N/A, and under-tested classes.</div></div>
-      </div>
-    </section>
-  
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-      <a class="footer-brand" href="/">
-        <img src="/assets/pfp.jpg" alt="@MAXdeg0" width="20" height="20">
-        <span>@MAXdeg0 &middot; maxdeg0.xyz</span>
-      </a>
-      <div class="footer-links">
-        <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">X</a>
-        <a href="https://youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a href="https://t.me/max_lab_1" target="_blank" rel="noopener noreferrer">Telegram</a>
-        <a href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">HexBrain Repo</a>
+        <div class="cl">
+          <h3>MCP Transport <small data-col="1">0 / 3</small></h3>
+          <ul>
+            <li><label><input type="checkbox" data-k="hb-4"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Start port 3210 server</b><span>Keep <code>pnpm dev --port 3210</code> running while your agent is active.</span></span></label></li>
+            <li><label><input type="checkbox" data-k="hb-5"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Verify 11 tools appear</b><span>Run <code>claude mcp list</code> or inspect Cursor MCP settings to confirm all 11 tools register.</span></span></label></li>
+            <li><label><input type="checkbox" data-k="hb-6"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Run a read-only smoke query</b><span>Ask your agent to call <code>hexbrain_list_classes</code> to verify SQLite latency.</span></span></label></li>
+          </ul>
+        </div>
+        <div class="cl">
+          <h3>Scope &amp; Safety <small data-col="2">0 / 3</small></h3>
+          <ul>
+            <li><label><input type="checkbox" data-k="hb-7"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Save AGENT.md in workspace</b><span>Enforces the research-first MCP order and blocks out-of-scope testing.</span></span></label></li>
+            <li><label><input type="checkbox" data-k="hb-8"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Verify Chaos leads against policy</b><span>Treat <code>hexbrain_get_attack_surface</code> hostnames as leads until checked live.</span></span></label></li>
+            <li><label><input type="checkbox" data-k="hb-9"><span class="bx"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5l2.5 2.5L10 3"/></svg></span><span class="tx"><b>Use two owned test accounts</b><span>Confirm IDOR and authz hypotheses only between accounts you control.</span></span></label></li>
+          </ul>
+        </div>
       </div>
     </div>
-  </footer>
+  </section>
+</main>
 
-  <script>
-    (() => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+<footer class="foot">
+  <div class="w">
+    <h4>Compiled by @MAXdeg0.<br>Open-source, local-first.</h4>
+    <div class="tx">
+      <p>Official HexBrain repository by <a href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">@hackerspider1 on GitHub</a>. This guide is an independent field manual — no follow gates, no paywalls, no third-party pricing.</p>
+      <p><a href="/">maxdeg0.github.io</a> · <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">X @MAXdeg0</a> · <a href="https://www.youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="mailto:collab@maxdeg0.xyz">collab@maxdeg0.xyz</a></p>
+    </div>
+  </div>
+</footer>
 
-      // 1. Scroll progress hairline
-      const progressBar = document.getElementById('scroll-progress');
-      if (progressBar) {
-        const updateBar = () => {
-          const max = document.documentElement.scrollHeight - window.innerHeight;
-          const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-          progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
-        };
-        window.addEventListener('scroll', updateBar, { passive: true });
-        updateBar();
-      }
+<script>
+(function(){
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NL = String.fromCharCode(10);
 
-      // 2. Scroll reveals
-      const reveals = document.querySelectorAll('.reveal');
-      if (reduced || !('IntersectionObserver' in window)) {
-        reveals.forEach((el) => el.classList.add('is-visible'));
-      } else {
-        const revealIo = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              revealIo.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-        reveals.forEach((el) => revealIo.observe(el));
-      }
+  // 1. Responsive SVG viewBox crop + scroll-linked isometric teardown (matches Phone OSINT)
+  const fig = $('.fig'), fw = $('.figwrap'), lys = $$('.fig .ly');
+  function crop() {
+    if (!fig) return;
+    fig.setAttribute('viewBox', innerWidth <= 980 ? '-138 -205 305 265' : '-240 -220 590 290');
+  }
+  crop();
+  addEventListener('resize', crop);
 
-      // 3. Desktop radial cursor spotlight
-      if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        document.querySelectorAll('.spotlight-card').forEach((card) => {
-          card.addEventListener('pointermove', (e) => {
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-            card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-          }, { passive: true });
-        });
-      }
+  let tk = false;
+  function ex() {
+    tk = false;
+    if (!fw || !lys.length) return;
+    const r = fw.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.58 - r.top) / (r.height + vh * 0.25)));
+    lys.forEach(g => {
+      const i = Number(g.dataset.i || 0);
+      g.setAttribute('transform', 'translate(0 ' + (-i * 15 * p).toFixed(2) + ')');
+    });
+  }
+  if (lys.length && !reduce) {
+    addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(ex); } }, { passive: true });
+    addEventListener('resize', ex);
+    ex();
+  }
+  // Hover-focus individual isometric layers when hovering callouts
+  lys.forEach(g => {
+    const co = g.querySelector('.co');
+    if (!co) return;
+    co.addEventListener('mouseenter', () => { fig.classList.add('dim'); g.classList.add('hi'); });
+    co.addEventListener('mouseleave', () => { fig.classList.remove('dim'); g.classList.remove('hi'); });
+  });
 
-      // 4. Animated stat roll-ups
-      const statsBar = document.getElementById('stats-bar');
-      const countEls = document.querySelectorAll('[data-count-to]');
-      let statsRan = false;
-      function runStatsCountUp() {
-        if (statsRan) return;
-        statsRan = true;
-        if (reduced) return;
-        const duration = 1150;
-        const start = performance.now();
-        const items = Array.from(countEls).map((el) => ({
-          el,
-          target: Number(el.dataset.countTo || 0),
-          suffix: el.dataset.suffix || ''
-        }));
-        function frame(now) {
-          const t = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          for (const it of items) {
-            const val = Math.round(it.target * eased);
-            it.el.textContent = val.toLocaleString('en-US') + it.suffix;
-          }
-          if (t < 1) requestAnimationFrame(frame);
-        }
-        requestAnimationFrame(frame);
-      }
-      if (statsBar && 'IntersectionObserver' in window && !reduced) {
-        const statsIo = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            runStatsCountUp();
-            statsIo.disconnect();
-          }
-        }, { threshold: 0.25 });
-        statsIo.observe(statsBar);
-      }
+  // 2. Copy buttons
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    const el = document.getElementById(btn.dataset.copy);
+    if (!el) return;
+    const orig = btn.dataset.orig || btn.textContent;
+    btn.dataset.orig = orig;
+    try {
+      await navigator.clipboard.writeText(el.innerText);
+      btn.classList.add('ok');
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.classList.remove('ok'); btn.textContent = orig; }, 1500);
+    } catch {
+      btn.textContent = 'Copy manually';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+  });
 
-      // 5. Live Animated MCP Architecture Pipeline cycling + hover/tap
-      const pipeNodes = Array.from(document.querySelectorAll('.pipe-node'));
-      const pipeStatusText = document.getElementById('pipe-status-text');
-      const PIPE_MESSAGES = [
-        '01 CORPUS — FTS5 query across 15,316 disclosed HackerOne reports & 405k+ CVEs',
-        '02 TRANSPORT — Streamable HTTP POST localhost:3210/api/mcp · 11 read-only tools',
-        '03 CLIENT — Claude / Cursor synthesizes test plans, bypasses & triage-ready PoCs'
-      ];
-      let activePipe = 0;
-      let pipePaused = false;
-      function setActivePipe(idx) {
-        activePipe = idx;
-        pipeNodes.forEach((n, i) => {
-          const on = i === idx;
-          n.classList.toggle('is-active', on);
-          n.setAttribute('aria-pressed', String(on));
-        });
-        if (pipeStatusText) {
-          pipeStatusText.style.opacity = '0.35';
-          setTimeout(() => {
-            pipeStatusText.textContent = PIPE_MESSAGES[idx];
-            pipeStatusText.style.opacity = '1';
-          }, 120);
-        }
+  // 3. MCP Client Switcher (Claude Code, Cursor, Codex, Claude Desktop)
+  const MCP = {
+    'claude-code': {
+      local: {
+        file: 'terminal — Claude Code CLI (Local)',
+        code: 'claude mcp add --transport http hexbrain http://localhost:3210/api/mcp',
+        note: 'Run <code>claude mcp list</code> while <code>pnpm dev --port 3210</code> is active to confirm all 11 tools.'
+      },
+      hosted: {
+        file: 'terminal — Claude Code CLI (Hosted)',
+        code: 'claude mcp add --transport http hexbrain https://hexbrainai.com/api/mcp \\' + NL + '  --header "Authorization: Bearer <YOUR_HEXBRAIN_KEY>"',
+        note: 'Uses the hosted Streamable HTTP endpoint with your personal Bearer token.'
       }
-      pipeNodes.forEach((node, idx) => {
-        node.addEventListener('mouseenter', () => { pipePaused = true; setActivePipe(idx); });
-        node.addEventListener('mouseleave', () => { pipePaused = false; });
-        node.addEventListener('click', () => { pipePaused = true; setActivePipe(idx); });
-        node.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pipePaused = true; setActivePipe(idx); }
-        });
+    },
+    'cursor': {
+      local: {
+        file: '.cursor/mcp.json — Cursor (Local)',
+        code: JSON.stringify({ mcpServers: { hexbrain: { url: 'http://localhost:3210/api/mcp' } } }, null, 2),
+        note: 'Save in <code>.cursor/mcp.json</code> (or global <code>~/.cursor/mcp.json</code>) and reload MCP servers.'
+      },
+      hosted: {
+        file: '.cursor/mcp.json — Cursor (Hosted)',
+        code: JSON.stringify({ mcpServers: { hexbrain: { url: 'https://hexbrainai.com/api/mcp', headers: { Authorization: 'Bearer <YOUR_HEXBRAIN_KEY>' } } } }, null, 2),
+        note: 'Replace <code>&lt;YOUR_HEXBRAIN_KEY&gt;</code> with your Bearer token.'
+      }
+    },
+    'codex': {
+      local: {
+        file: '~/.codex/config.toml — Codex CLI (Local)',
+        code: '[mcp_servers.hexbrain]' + NL + 'url = "http://localhost:3210/api/mcp"',
+        note: 'Or register via CLI: <code>codex mcp add hexbrain --url http://localhost:3210/api/mcp</code>.'
+      },
+      hosted: {
+        file: '~/.codex/config.toml — Codex CLI (Hosted)',
+        code: '[mcp_servers.hexbrain]' + NL + 'url = "https://hexbrainai.com/api/mcp"' + NL + 'bearer_token_env_var = "HEXBRAIN_API_KEY"',
+        note: 'Export <code>HEXBRAIN_API_KEY</code> in your shell before launching Codex.'
+      }
+    },
+    'claude-desktop': {
+      local: {
+        file: 'claude_desktop_config.json — Local via mcp-remote',
+        code: JSON.stringify({ mcpServers: { hexbrain: { command: 'npx', args: ['-y', 'mcp-remote', 'http://localhost:3210/api/mcp'] } } }, null, 2),
+        note: 'Bridges HexBrain&rsquo;s Streamable HTTP server to Claude Desktop via <code>mcp-remote</code>.'
+      },
+      hosted: {
+        file: 'claude_desktop_config.json — Hosted via mcp-remote',
+        code: JSON.stringify({ mcpServers: { hexbrain: { command: 'npx', args: ['-y', 'mcp-remote', 'https://hexbrainai.com/api/mcp', '--header', 'Authorization:Bearer <YOUR_HEXBRAIN_KEY>'] } } }, null, 2),
+        note: 'Bridges the hosted Streamable HTTP endpoint over stdio.'
+      }
+    }
+  };
+  let curClient = 'claude-code', curMode = 'local';
+  function renderMcp() {
+    const c = MCP[curClient][curMode];
+    $('#mcp-file').textContent = c.file;
+    $('#mcp-code').textContent = c.code;
+    $('#mcp-note').innerHTML = c.note;
+  }
+  $$('#client-tabs .tab').forEach(b => b.addEventListener('click', () => {
+    curClient = b.dataset.client;
+    $$('#client-tabs .tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    renderMcp();
+  }));
+  $$('.mode-tog button').forEach(b => b.addEventListener('click', () => {
+    curMode = b.dataset.mode;
+    $$('.mode-tog button').forEach(x => x.classList.toggle('on', x === b));
+    renderMcp();
+  }));
+  renderMcp();
+
+  // 4. Live Animated MCP Trace (FORM 02-A)
+  const TRACES = {
+    idor: {
+      tool: 'hexbrain_search_reports',
+      req: JSON.stringify({ tool: 'hexbrain_search_reports', arguments: { query: 'IDOR multi-tenant GraphQL', severity: 'high', limit: 3 } }, null, 2),
+      lat: '12 ms · 312 hits',
+      count: 'Top 3 disclosed matches',
+      rows: [
+        ['H1 #1842910', 'Cross-tenant workspace member invite IDOR via GraphQL mutation', 'CWE-639 · $5,000'],
+        ['H1 #2019442', 'UUID leakage in export job status exposes foreign org billing PDFs', 'CWE-639 · $3,500'],
+        ['H1 #2190814', 'Role downgrade race leaves stale admin session active on API v2', 'CWE-284 · $7,500']
+      ]
+    },
+    bypass: {
+      tool: 'hexbrain_find_bypasses',
+      req: JSON.stringify({ tool: 'hexbrain_find_bypasses', arguments: { defense: 'SSRF URL parser & redirect filter', limit: 3 } }, null, 2),
+      lat: '9 ms · 84 passages',
+      count: '3 documented bypasses',
+      rows: [
+        ['BYPASS-01', 'IPv4-mapped IPv6 literal [::ffff:169.254.169.254] bypasses regex allowlist', 'SSRF · Parser'],
+        ['BYPASS-02', 'HTTP 307 redirect from allowlisted webhook host into internal metadata', 'SSRF · Redirect'],
+        ['BYPASS-03', 'DNS rebinding with TTL=0 defeats single-lookup hostname validator', 'SSRF · DNS']
+      ]
+    },
+    cve: {
+      tool: 'hexbrain_find_cves',
+      req: JSON.stringify({ tool: 'hexbrain_find_cves', arguments: { tech: 'Next.js middleware auth', kev_only: true, limit: 3 } }, null, 2),
+      lat: '16 ms · 405k corpus',
+      count: 'Prioritized by KEV + EPSS',
+      rows: [
+        ['CVE-2025-29927', 'Next.js x-middleware-subrequest header authorization bypass', 'KEV · EPSS 0.94'],
+        ['CVE-2024-34351', 'Server Actions Host header SSRF on self-hosted Next.js nodes', 'EPSS 0.78'],
+        ['CVE-2024-46982', 'Cache poisoning via non-dynamic SSR route headers', 'EPSS 0.61']
+      ]
+    },
+    history: {
+      tool: 'hexbrain_get_program_history',
+      req: JSON.stringify({ tool: 'hexbrain_get_program_history', arguments: { program: 'shopify', include_payouts: true } }, null, 2),
+      lat: '8 ms · 430 programs',
+      count: 'Historical signal profile',
+      rows: [
+        ['HIGH PAY', 'Broken Access Control & OAuth token scope confusion', 'Median $4,500'],
+        ['LOW NOISE', 'Webhook SSRF & multi-store privilege escalation', 'High triage rate'],
+        ['AVOID', 'Self-XSS, missing headers, rate-limit on non-auth forms', 'Frequent N/A']
+      ]
+    }
+  };
+  let curTrace = 'idor', traceTimer = [];
+  function runTrace(key) {
+    curTrace = key;
+    traceTimer.forEach(clearTimeout);
+    traceTimer = [];
+    const t = TRACES[key];
+    const s1 = $('#ts-1'), s2 = $('#ts-2'), s3 = $('#ts-3'), bar = $('#tr-bar'), rows = $('#tr-rows');
+    s1.classList.remove('on'); s2.classList.remove('on'); s3.classList.remove('on');
+    bar.style.transition = 'none'; bar.style.width = '0%';
+    $('#tr-tool').textContent = t.tool;
+    $('#tr-req').textContent = t.req;
+    $('#tr-lat').textContent = t.lat;
+    $('#tr-count').textContent = t.count;
+    rows.innerHTML = t.rows.map(r => '<li><span class="id">' + r[0] + '</span><span>' + r[1] + '</span><span class="tag">' + r[2] + '</span></li>').join('');
+    if (reduce) {
+      s1.classList.add('on'); s2.classList.add('on'); s3.classList.add('on');
+      bar.style.width = '100%';
+      $$('li', rows).forEach(li => li.classList.add('on'));
+      return;
+    }
+    traceTimer.push(setTimeout(() => s1.classList.add('on'), 60));
+    traceTimer.push(setTimeout(() => {
+      s2.classList.add('on');
+      bar.style.transition = 'width .65s cubic-bezier(.65,0,.35,1)';
+      bar.style.width = '100%';
+    }, 320));
+    traceTimer.push(setTimeout(() => {
+      s3.classList.add('on');
+      $$('li', rows).forEach((li, i) => {
+        traceTimer.push(setTimeout(() => li.classList.add('on'), i * 140));
       });
-      if (!reduced) {
-        setInterval(() => {
-          if (!pipePaused) setActivePipe((activePipe + 1) % pipeNodes.length);
-        }, 2100);
-      }
+    }, 780));
+  }
+  $$('#trace-sheet .trace-btn').forEach(b => b.addEventListener('click', () => {
+    $$('#trace-sheet .trace-btn').forEach(x => x.classList.toggle('on', x === b));
+    runTrace(b.dataset.trace);
+  }));
+  $('#trace-replay').addEventListener('click', () => runTrace(curTrace));
+  if ('IntersectionObserver' in window && !reduce) {
+    let traceRan = false;
+    const tio = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting) && !traceRan) { traceRan = true; runTrace('idor'); tio.disconnect(); }
+    }, { threshold: 0.2 });
+    tio.observe($('#trace-sheet'));
+  } else {
+    runTrace('idor');
+  }
 
-      // 6. Live Animated Terminal Demo
-      const termBody = document.getElementById('term-body');
-      const termReplayBtn = document.getElementById('term-replay-btn');
-      const TERM_STEPS = [
-        { type: 'cmd', text: 'git clone https://github.com/hackerspider1/hexbrainai.com.git && cd hexbrainai.com' },
-        { type: 'ok',  text: '✓ cloned hackerspider1/hexbrainai.com (main)' },
-        { type: 'cmd', text: 'pnpm install && pnpm ingest:import' },
-        { type: 'ok',  text: '✓ indexed 15,316 HackerOne reports into data/hexbrain.db' },
-        { type: 'cmd', text: 'pnpm dev --port 3210' },
-        { type: 'ok',  text: '● MCP Streamable HTTP ready at http://localhost:3210/api/mcp' },
-        { type: 'call', text: '→ hexbrain_search_reports("IDOR", { limit: 5 })' },
-        { type: 'hit',  text: '← 312 disclosed reports matched · top CWE-639 · avg bounty $4,850' }
-      ];
-      let termRunId = 0;
-      let termStarted = false;
+  // 5. All 11 Read-Only MCP Tools Index (searchable, filterable, expandable)
+  const TOOLS = [
+    { no:'01', name:'hexbrain_list_classes', cat:'discovery', catLabel:'Discovery', desc:'Lists all indexed vulnerability classes, CWE groupings, and report counts across the 15,316-report corpus.', sample:'{"tool":"hexbrain_list_classes","arguments":{}}' },
+    { no:'02', name:'hexbrain_search_reports', cat:'reports', catLabel:'Reports', desc:'Full-text FTS5 search over 15,316 disclosed HackerOne reports filtered by weakness class, severity, or keyword.', sample:'{"tool":"hexbrain_search_reports","arguments":{"query":"OAuth redirect_uri","limit":5}}' },
+    { no:'03', name:'hexbrain_get_report', cat:'reports', catLabel:'Reports', desc:'Fetches the complete disclosed write-up, reproduction steps, root cause, and bounty metadata for a specific report ID.', sample:'{"tool":"hexbrain_get_report","arguments":{"report_id":"1842910"}}' },
+    { no:'04', name:'hexbrain_plan_tests', cat:'discovery', catLabel:'Discovery', desc:'Maps a target feature or tech stack description into a ranked bug bounty test plan grounded in real accepted disclosures.', sample:'{"tool":"hexbrain_plan_tests","arguments":{"feature":"multi-tenant webhook delivery"}}' },
+    { no:'05', name:'hexbrain_get_attack_surface', cat:'discovery', catLabel:'Discovery', desc:'Queries indexed Chaos reconnaissance subdomains for a program to surface high-signal API, auth, admin, and staging leads.', sample:'{"tool":"hexbrain_get_attack_surface","arguments":{"program":"acme","filter":"api,auth,staging"}}' },
+    { no:'06', name:'hexbrain_find_cves', cat:'cves', catLabel:'CVEs & KEV', desc:'Searches 405,000+ CVEs enriched with CISA Known Exploited Vulnerabilities (KEV) and EPSS exploitability scores.', sample:'{"tool":"hexbrain_find_cves","arguments":{"product":"nextjs","kev_only":true}}' },
+    { no:'07', name:'hexbrain_get_cve', cat:'cves', catLabel:'CVEs & KEV', desc:'Returns full CVE technical details, affected version ranges, KEV/EPSS telemetry, and safe detection references.', sample:'{"tool":"hexbrain_get_cve","arguments":{"cve_id":"CVE-2025-29927"}}' },
+    { no:'08', name:'hexbrain_find_bypasses', cat:'playbooks', catLabel:'Bypasses', desc:'Extracts documented WAF, sanitizer, CSP, SSRF, and 2FA filter bypass passages directly from real disclosed reports.', sample:'{"tool":"hexbrain_find_bypasses","arguments":{"topic":"SSRF allowlist"}}' },
+    { no:'09', name:'hexbrain_find_payloads', cat:'playbooks', catLabel:'Payloads', desc:'Retrieves curated PayloadsAllTheThings payloads and safe verification strings matched to a specific vulnerability class.', sample:'{"tool":"hexbrain_find_payloads","arguments":{"class":"SSRF","limit":10}}' },
+    { no:'10', name:'hexbrain_get_testing_playbook', cat:'playbooks', catLabel:'Playbooks', desc:'Returns a structured step-by-step methodology, edge cases, and verification criteria for a chosen vulnerability class.', sample:'{"tool":"hexbrain_get_testing_playbook","arguments":{"topic":"IDOR"}}' },
+    { no:'11', name:'hexbrain_get_program_history', cat:'reports', catLabel:'Programs', desc:'Summarizes a program&rsquo;s historical disclosed bugs across 430 programs: top-paying classes, duplicate patterns, and blind spots.', sample:'{"tool":"hexbrain_get_program_history","arguments":{"program":"shopify"}}' }
+  ];
 
-      function renderTermInstant() {
-        if (!termBody) return;
-        termBody.innerHTML = '';
-        for (const step of TERM_STEPS) {
-          const div = document.createElement('div');
-          div.className = 'term-line';
-          if (step.type === 'cmd') {
-            div.innerHTML = '<span class="t-prompt">MAXdeg0@lab:~$</span> <span class="t-cmd"></span>';
-            div.querySelector('.t-cmd').textContent = step.text;
-          } else {
-            const cls = step.type === 'ok' ? 't-ok' : step.type === 'call' ? 't-call' : 't-hit';
-            div.innerHTML = '<span class="' + cls + '"></span>';
-            div.firstChild.textContent = step.text;
-          }
-          termBody.appendChild(div);
-        }
-        const idle = document.createElement('div');
-        idle.className = 'term-line';
-        idle.innerHTML = '<span class="t-prompt">MAXdeg0@lab:~$</span> <span class="term-cursor" aria-hidden="true"></span>';
-        termBody.appendChild(idle);
-      }
+  const listEl = $('#tool-list');
+  listEl.innerHTML = TOOLS.map((t, idx) =>
+    '<div class="row-wrap" data-cat="' + t.cat + '" data-txt="' + (t.name + ' ' + t.desc + ' ' + t.catLabel).toLowerCase() + '">' +
+      '<button class="row" type="button" aria-expanded="false" aria-controls="td-' + idx + '">' +
+        '<span class="no">' + t.no + '</span>' +
+        '<span class="nm">' + t.name + '</span>' +
+        '<span class="ds">' + t.desc + '</span>' +
+        '<span class="cat">' + t.catLabel + '</span>' +
+        '<span class="mode">Read-only</span>' +
+        '<span class="go" aria-hidden="true">+</span>' +
+      '</button>' +
+      '<div class="row-drawer" id="td-' + idx + '">' +
+        '<div class="cmd"><code id="tc-' + idx + '">' + t.sample + '</code><button class="cp" type="button" data-copy="tc-' + idx + '">Copy</button></div>' +
+      '</div>' +
+    '</div>'
+  ).join('');
 
-      async function playTerminal() {
-        if (!termBody) return;
-        const myRun = ++termRunId;
-        if (reduced) { renderTermInstant(); return; }
-        termBody.innerHTML = '';
-        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  listEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.row');
+    if (!btn) return;
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    btn.nextElementSibling.classList.toggle('open', !open);
+  });
 
-        for (const step of TERM_STEPS) {
-          if (myRun !== termRunId) return;
-          const div = document.createElement('div');
-          div.className = 'term-line';
-          if (step.type === 'cmd') {
-            const promptSpan = document.createElement('span');
-            promptSpan.className = 't-prompt';
-            promptSpan.textContent = 'MAXdeg0@lab:~$ ';
-            const cmdSpan = document.createElement('span');
-            cmdSpan.className = 't-cmd';
-            const cursor = document.createElement('span');
-            cursor.className = 'term-cursor';
-            cursor.setAttribute('aria-hidden', 'true');
-            div.append(promptSpan, cmdSpan, cursor);
-            termBody.appendChild(div);
+  let curCat = 'all';
+  function filterTools() {
+    const q = ($('#tool-q').value || '').trim().toLowerCase();
+    let vis = 0;
+    $$('.row-wrap', listEl).forEach(w => {
+      const ok = (curCat === 'all' || w.dataset.cat === curCat) && (!q || w.dataset.txt.includes(q));
+      w.hidden = !ok;
+      if (ok) vis++;
+    });
+    $('#tool-res').textContent = vis + (vis === 1 ? ' TOOL' : ' TOOLS');
+  }
+  $('#tool-q').addEventListener('input', filterTools);
+  $$('.flt .f').forEach(b => b.addEventListener('click', () => {
+    curCat = b.dataset.cat;
+    $$('.flt .f').forEach(x => x.classList.toggle('on', x === b));
+    filterTools();
+  }));
 
-            for (let i = 0; i < step.text.length; i++) {
-              if (myRun !== termRunId) return;
-              cmdSpan.textContent += step.text[i];
-              await sleep(step.text.length > 48 ? 14 : 24);
-            }
-            await sleep(220);
-            cursor.remove();
-          } else {
-            const cls = step.type === 'ok' ? 't-ok' : step.type === 'call' ? 't-call' : 't-hit';
-            const outSpan = document.createElement('span');
-            outSpan.className = cls;
-            outSpan.textContent = step.text;
-            div.appendChild(outSpan);
-            termBody.appendChild(div);
-            await sleep(step.type === 'call' ? 420 : 300);
-          }
-        }
-        if (myRun !== termRunId) return;
-        const idle = document.createElement('div');
-        idle.className = 'term-line';
-        idle.innerHTML = '<span class="t-prompt">MAXdeg0@lab:~$</span> <span class="term-cursor" aria-hidden="true"></span>';
-        termBody.appendChild(idle);
-      }
+  // 6. Prompt Workbench & AGENT.md
+  const WORKFLOWS = {
+    history: {
+      title: 'RECON & HISTORY',
+      build: (t, s) => [
+        'Use the HexBrain MCP server to build an authorized reconnaissance brief for ' + t + ' (stack/features: ' + s + ').',
+        '',
+        '1. Call hexbrain_get_program_history for "' + t + '". Summarize highest-paying classes, frequent Informative/Duplicate closures, and rarely reported high-impact classes.',
+        '2. Call hexbrain_get_attack_surface filtered for high-signal hostnames (api, auth, admin, staging, dev, internal, oauth). Flag every hostname as "must verify against live scope".',
+        '3. Call hexbrain_plan_tests for "' + s + '" and output a ranked 5-step starting plan citing real HackerOne report IDs.'
+      ].join(NL)
+    },
+    idor: {
+      title: 'IDOR & ACCESS CONTROL',
+      build: (t, s) => [
+        'I am running an authorized bug bounty test on ' + t + ' focusing on broken access control and IDOR across: ' + s + '.',
+        '',
+        '1. Call hexbrain_get_testing_playbook with topic "IDOR".',
+        '2. Call hexbrain_search_reports for multi-tenant, role-invite, and object-level authorization bugs relevant to "' + s + '".',
+        '3. Read the top 2 write-ups in full using hexbrain_get_report and build a safe two-account verification checklist.'
+      ].join(NL)
+    },
+    ssrf: {
+      title: 'SSRF & CLOUD METADATA',
+      build: (t, s) => [
+        'I am testing an authorized target (' + t + ') with URL-fetching features: ' + s + '.',
+        '',
+        '1. Call hexbrain_get_testing_playbook for "SSRF" and fetch 2 real disclosed write-ups with hexbrain_get_report.',
+        '2. Call hexbrain_find_bypasses for SSRF URL-parser, redirect, and IPv6/DNS filter bypasses.',
+        '3. Call hexbrain_find_payloads for SSRF and order tests from safest out-of-band callback verification first.'
+      ].join(NL)
+    },
+    auth: {
+      title: 'AUTH / OAUTH / JWT BYPASS',
+      build: (t, s) => [
+        'Build an authentication and session-security test plan for authorized target ' + t + ' (' + s + ') using HexBrain MCP.',
+        '',
+        '1. Call hexbrain_plan_tests for "' + s + '" focusing on OAuth2 redirect_uri, PKCE/state flaws, and JWT confusion.',
+        '2. Call hexbrain_find_bypasses for 2FA, OAuth, and auth filters.',
+        '3. Pull 2 high-severity write-ups via hexbrain_get_report and map safe verification steps onto my test accounts.'
+      ].join(NL)
+    },
+    cve: {
+      title: 'EXPLOITED CVE TRIAGE',
+      build: (t, s) => [
+        'Run a prioritized CVE triage for authorized target ' + t + ' running: ' + s + '.',
+        '',
+        '1. Call hexbrain_find_cves for each technology/version in "' + s + '".',
+        '2. Rank strictly by CISA KEV exploited-in-the-wild status, highest EPSS score, and exact version fit.',
+        '3. Call hexbrain_get_cve for the top 3 candidates and output a non-destructive triage table.'
+      ].join(NL)
+    },
+    report: {
+      title: 'HACKERONE REPORT WRITER',
+      build: (t, s) => [
+        'Draft a triage-ready HackerOne submission for a confirmed in-scope finding on ' + t + ' (' + s + ').',
+        '',
+        '1. Call hexbrain_search_reports for comparable disclosed bugs to calibrate CWE and severity.',
+        '2. Format cleanly: Title & CWE, 3-sentence Executive Summary, Affected Endpoint, Deterministic Steps to Reproduce, Real Security Impact, and Remediation.'
+      ].join(NL)
+    }
+  };
+  let curWf = 'history';
+  function renderWf() {
+    const t = ($('#wb-target').value || '').trim() || '[Authorized Program]';
+    const s = ($('#wb-stack').value || '').trim() || '[Target Stack]';
+    const wf = WORKFLOWS[curWf];
+    $('#wb-header').textContent = 'PROMPT — ' + wf.title;
+    $('#wb-prompt').textContent = wf.build(t, s);
+  }
+  $$('#wf-tabs .trace-btn').forEach(b => b.addEventListener('click', () => {
+    curWf = b.dataset.wf;
+    $$('#wf-tabs .trace-btn').forEach(x => x.classList.toggle('on', x === b));
+    renderWf();
+  }));
+  $('#wb-target').addEventListener('input', renderWf);
+  $('#wb-stack').addEventListener('input', renderWf);
+  renderWf();
 
-      if (termReplayBtn) {
-        termReplayBtn.addEventListener('click', () => {
-          termStarted = true;
-          playTerminal();
-        });
-      }
+  $('#toggle-agent').addEventListener('click', () => {
+    const pre = $('#agent-md');
+    const c = pre.classList.toggle('collapsed');
+    $('#toggle-agent').textContent = c ? 'Expand' : 'Collapse';
+  });
+  $('#download-agent').addEventListener('click', () => {
+    const blob = new Blob([$('#agent-md').innerText], { type: 'text/markdown;charset=utf-8' });
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = 'AGENT.md'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+  });
 
-      const termDemoEl = document.getElementById('term-demo');
-      if (termDemoEl && 'IntersectionObserver' in window && !reduced) {
-        const termIo = new IntersectionObserver((entries) => {
-          if (entries.some((e) => e.isIntersecting) && !termStarted) {
-            termStarted = true;
-            playTerminal();
-            termIo.disconnect();
-          }
-        }, { threshold: 0.25 });
-        termIo.observe(termDemoEl);
-      } else {
-        renderTermInstant();
-      }
-
-      // 7. Tactile Copy buttons with SVG Checkmark Morph
-      const CHECK_SVG = '<svg class="copy-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.6"/></svg>';
-      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-        const origLabel = btn.textContent.trim();
-        let timer = null;
-        btn.addEventListener('click', async () => {
-          const el = document.getElementById(btn.dataset.copyTarget);
-          if (!el) return;
-          clearTimeout(timer);
-          try {
-            await navigator.clipboard.writeText(el.innerText);
-            btn.classList.remove('copied');
-            void btn.offsetWidth;
-            btn.classList.add('copied');
-            btn.innerHTML = CHECK_SVG + '<span>Copied</span>';
-            timer = setTimeout(() => {
-              btn.classList.remove('copied');
-              btn.textContent = origLabel;
-            }, 1700);
-          } catch {
-            btn.textContent = 'Select & Copy';
-            timer = setTimeout(() => { btn.textContent = origLabel; }, 1700);
-          }
-        });
-      });
-
-      // 8. Expand/collapse & Download AGENT.md
-      const agentPre = document.getElementById('agent-md-code');
-      const toggleAgentBtn = document.getElementById('toggle-agent-btn');
-      if (toggleAgentBtn && agentPre) {
-        toggleAgentBtn.addEventListener('click', () => {
-          const isCollapsed = agentPre.classList.toggle('collapsed');
-          toggleAgentBtn.textContent = isCollapsed ? 'Expand' : 'Collapse';
-        });
-      }
-      const dlBtn = document.getElementById('download-agent-btn');
-      if (dlBtn && agentPre) {
-        dlBtn.addEventListener('click', () => {
-          const blob = new Blob([agentPre.innerText], { type: 'text/markdown;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'AGENT.md';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-        });
-      }
-
-      // 9. Gliding pill indicator helper
-      function moveIndicator(container, indicatorSelector, activeBtn) {
-        if (!container || !activeBtn) return;
-        const ind = container.querySelector(indicatorSelector);
-        if (!ind) return;
-        ind.style.width = activeBtn.offsetWidth + 'px';
-        ind.style.height = activeBtn.offsetHeight + 'px';
-        ind.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, ' + activeBtn.offsetTop + 'px, 0)';
-        ind.style.opacity = '1';
-      }
-
-      // 10. MCP Client Switcher
-      const NL = String.fromCharCode(10);
-      let currentClient = 'claude-code';
-      let currentMode = 'local';
-
-      const MCP_CONFIGS = {
-      'claude-code': {
-        local: {
-          label: 'terminal — Claude Code CLI (Local)',
-          code: 'claude mcp add --transport http hexbrain http://localhost:3210/api/mcp',
-          note: 'Verify with <code>claude mcp list</code> while <code>pnpm dev --port 3210</code> is running.'
-        },
-        hosted: {
-          label: 'terminal — Claude Code CLI (Hosted)',
-          code: 'claude mcp add --transport http hexbrain https://hexbrainai.com/api/mcp \\' + NL + '  --header "Authorization: Bearer <YOUR_HEXBRAIN_KEY>"',
-          note: 'Generate a Bearer key at <code>hexbrainai.com/account</code> (90 req/min, 5,000/day).'
-        }
-      },
-      'cursor': {
-        local: {
-          label: '.cursor/mcp.json — Cursor (Local)',
-          code: JSON.stringify({ mcpServers: { hexbrain: { url: "http://localhost:3210/api/mcp" } } }, null, 2),
-          note: 'Save in <code>.cursor/mcp.json</code> (or global <code>~/.cursor/mcp.json</code>) and reload MCP servers in Cursor Settings.'
-        },
-        hosted: {
-          label: '.cursor/mcp.json — Cursor (Hosted)',
-          code: JSON.stringify({ mcpServers: { hexbrain: { url: "https://hexbrainai.com/api/mcp", headers: { Authorization: "Bearer <YOUR_HEXBRAIN_KEY>" } } } }, null, 2),
-          note: 'Replace <code>&lt;YOUR_HEXBRAIN_KEY&gt;</code> with a key from <code>hexbrainai.com/account</code>.'
-        }
-      },
-      'claude-desktop': {
-        local: {
-          label: 'claude_desktop_config.json — Local via mcp-remote',
-          code: JSON.stringify({ mcpServers: { hexbrain: { command: "npx", args: ["-y", "mcp-remote", "http://localhost:3210/api/mcp"] } } }, null, 2),
-          note: 'Bridges HexBrain&rsquo;s Streamable HTTP server to stdio clients via <code>mcp-remote</code>.'
-        },
-        hosted: {
-          label: 'claude_desktop_config.json — Hosted via mcp-remote',
-          code: JSON.stringify({ mcpServers: { hexbrain: { command: "npx", args: ["-y", "mcp-remote", "https://hexbrainai.com/api/mcp", "--header", "Authorization:Bearer <YOUR_HEXBRAIN_KEY>"] } } }, null, 2),
-          note: 'REST alternative: call <code>https://hexbrainai.com/api/v1/&lt;tool&gt;</code> using <code>/api/v1/openapi.json</code>.'
-        }
-      }
-    };
-
-      const mcpFilename = document.getElementById('mcp-filename');
-      const mcpCode = document.getElementById('mcp-code');
-      const mcpNote = document.getElementById('mcp-note');
-      const clientTabs = document.getElementById('client-tabs');
-      const modeTabs = document.getElementById('mode-tabs');
-
-      function renderMcp(animate) {
-        const cfg = MCP_CONFIGS[currentClient][currentMode];
-        if (animate && !reduced) {
-          mcpCode.classList.add('is-swapping');
-          setTimeout(() => {
-            mcpFilename.textContent = cfg.label;
-            mcpCode.textContent = cfg.code;
-            mcpNote.innerHTML = cfg.note;
-            mcpCode.classList.remove('is-swapping');
-          }, 110);
-        } else {
-          mcpFilename.textContent = cfg.label;
-          mcpCode.textContent = cfg.code;
-          mcpNote.innerHTML = cfg.note;
-        }
-      }
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          currentClient = btn.dataset.client;
-          document.querySelectorAll('.tab-btn').forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-selected', String(active));
-          });
-          moveIndicator(clientTabs, '.seg-indicator', btn);
-          renderMcp(true);
-        });
-      });
-
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          currentMode = btn.dataset.mode;
-          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          moveIndicator(modeTabs, '.seg-indicator', btn);
-          renderMcp(true);
-        });
-      });
-
-      renderMcp(false);
-
-      // 11. Prompt Workbench
-      let activeWf = 'history';
-      const targetInput = document.getElementById('wb-target');
-      const stackInput = document.getElementById('wb-stack');
-      const wbHeader = document.getElementById('wb-header');
-      const wbPrompt = document.getElementById('wb-prompt');
-      const wfPillsWrap = document.getElementById('wf-pills');
-
-      const WORKFLOWS = {
-      history: {
-        title: 'Recon & History',
-        build: (t, s) => [
-          'Use the HexBrain MCP server to build an authorized reconnaissance brief for ' + t + ' (stack/features: ' + s + ').',
-          '',
-          '1. Call hexbrain_get_program_history for "' + t + '" (or the closest matching program). Summarize:',
-          '   - Which vulnerability classes paid the highest bounties',
-          '   - Which classes frequently close as Informative, N/A, or Duplicate',
-          '   - High-impact classes that are rarely reported',
-          '2. Call hexbrain_get_attack_surface and filter for high-signal hostnames (api, auth, admin, staging, dev, internal, oauth). Flag every hostname as "must verify against live program scope".',
-          '3. Call hexbrain_plan_tests for "' + s + '" and give me a ranked 5-step starting plan with real HackerOne report IDs to study first.'
-        ].join(NL)
-      },
-      idor: {
-        title: 'IDOR & Access Control',
-        build: (t, s) => [
-          'I am running an authorized bug bounty test on ' + t + ' focusing on broken access control and IDOR across: ' + s + '.',
-          '',
-          '1. Call hexbrain_get_testing_playbook with topic "IDOR" (and "Improper Access Control").',
-          '2. Call hexbrain_search_reports for multi-tenant, role-invite, UUID/GraphQL object-level authorization bugs relevant to "' + s + '".',
-          '3. Read the top 2 write-ups in full using hexbrain_get_report.',
-          '4. Build a safe two-account verification checklist (Account A = owner, Account B = low-priv/other tenant) listing exact endpoints, HTTP methods, and parameter mutations to test without touching other users\' data.'
-        ].join(NL)
-      },
-      ssrf: {
-        title: 'SSRF & Cloud Metadata',
-        build: (t, s) => [
-          'I am testing an authorized target (' + t + ') with features that fetch remote URLs or render external input: ' + s + '.',
-          '',
-          '1. Call hexbrain_get_testing_playbook for "SSRF" and fetch 2 real disclosed write-ups with hexbrain_get_report.',
-          '2. Call hexbrain_find_bypasses for SSRF URL-parser, redirect, DNS rebinding, and IPv6/decimal filter bypasses.',
-          '3. Call hexbrain_find_payloads for SSRF and extract safe, non-destructive detection checks (out-of-band callback verification first, before checking cloud metadata protections).',
-          '4. Give me a structured test sequence ordered from safest OOB confirmation to filter-bypass edge cases.'
-        ].join(NL)
-      },
-      auth: {
-        title: 'Auth / OAuth / JWT Bypass',
-        build: (t, s) => [
-          'Build a focused authentication and session-security test plan for authorized target ' + t + ' (' + s + ') using HexBrain MCP.',
-          '',
-          '1. Call hexbrain_plan_tests for "' + s + '" focusing on OAuth2 redirect_uri validation, state/PKCE flaws, JWT signature/claim confusion, and account takeover chains.',
-          '2. Call hexbrain_find_bypasses for 2FA, OAuth, and authentication filters to retrieve real bypass passages from disclosed reports.',
-          '3. Pull 2 high-severity write-ups via hexbrain_get_report and map their exact verification steps onto my test accounts.'
-        ].join(NL)
-      },
-      cve: {
-        title: 'Exploited CVE Triage',
-        build: (t, s) => [
-          'Run a prioritized CVE triage for authorized target ' + t + ' running: ' + s + '.',
-          '',
-          '1. Call hexbrain_find_cves for each technology/version mentioned in "' + s + '".',
-          '2. Rank results strictly by: (a) CISA KEV exploited-in-the-wild status, (b) highest EPSS probability, and (c) clean version fit.',
-          '3. For the top 3 candidates, call hexbrain_get_cve to pull the full description and safe nuclei detection request.',
-          '4. Output a triage table with CVE ID, KEV/EPSS status, version range, and a non-destructive confirmation check.'
-        ].join(NL)
-      },
-      report: {
-        title: 'HackerOne Report Writer',
-        build: (t, s) => [
-          'Draft a clean, triage-ready HackerOne submission for a confirmed in-scope finding on ' + t + ' (' + s + ').',
-          '',
-          'Before drafting:',
-          '1. Call hexbrain_search_reports for comparable disclosed bugs in the same weakness class to calibrate CWE classification and realistic severity justification.',
-          '2. Ask me for my verified reproduction notes / HTTP request-response pair if not yet pasted, then format the report with:',
-          '   - Concise Title & CWE',
-          '   - Executive Summary (3 sentences max)',
-          '   - Affected Asset & Exact Endpoint',
-          '   - Deterministic Steps to Reproduce (minimal PoC)',
-          '   - Real Security Impact (no exaggeration)',
-          '   - Concrete Remediation'
-        ].join(NL)
-      }
-    };
-
-      function renderWorkbench(animate) {
-        const t = (targetInput.value || '').trim() || '[Authorized Program]';
-        const s = (stackInput.value || '').trim() || '[Target Stack / Feature]';
-        const wf = WORKFLOWS[activeWf];
-        if (animate && !reduced) {
-          wbPrompt.classList.add('is-swapping');
-          setTimeout(() => {
-            wbHeader.textContent = 'prompt — ' + wf.title;
-            wbPrompt.textContent = wf.build(t, s);
-            wbPrompt.classList.remove('is-swapping');
-          }, 110);
-        } else {
-          wbHeader.textContent = 'prompt — ' + wf.title;
-          wbPrompt.textContent = wf.build(t, s);
-        }
-      }
-
-      document.querySelectorAll('.wf-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-          activeWf = pill.dataset.wf;
-          document.querySelectorAll('.wf-pill').forEach((p) => p.classList.toggle('active', p === pill));
-          moveIndicator(wfPillsWrap, '.wf-indicator', pill);
-          renderWorkbench(true);
-        });
-      });
-
-      targetInput.addEventListener('input', () => renderWorkbench(false));
-      stackInput.addEventListener('input', () => renderWorkbench(false));
-      renderWorkbench(false);
-
-      // Sync all sliding indicators on load & resize
-      function syncIndicators() {
-        moveIndicator(clientTabs, '.seg-indicator', clientTabs.querySelector('.tab-btn.active'));
-        moveIndicator(modeTabs, '.seg-indicator', modeTabs.querySelector('.mode-btn.active'));
-        moveIndicator(wfPillsWrap, '.wf-indicator', wfPillsWrap.querySelector('.wf-pill.active'));
-      }
-      requestAnimationFrame(syncIndicators);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(syncIndicators);
-      }
-      window.addEventListener('resize', syncIndicators, { passive: true });
-    })();
-  </script>
+  // 7. Persistent Checklist (matches Phone OSINT FORM 05-A)
+  const boxes = $$('#checklist input[type="checkbox"]');
+  const ls = fn => { try { return fn(); } catch { return null; } };
+  boxes.forEach(cb => {
+    if (ls(() => localStorage.getItem(cb.dataset.k)) === '1') cb.checked = true;
+    cb.addEventListener('change', () => {
+      ls(() => localStorage.setItem(cb.dataset.k, cb.checked ? '1' : '0'));
+      updCl();
+    });
+  });
+  function updCl() {
+    const done = boxes.filter(b => b.checked).length;
+    $('#cl-txt').textContent = done + ' of ' + boxes.length + ' checked';
+    $('#cl-bar').style.transform = 'scaleX(' + (done / boxes.length).toFixed(3) + ')';
+    $$('#checklist .cl').forEach((col, i) => {
+      const cbs = $$('input', col);
+      const d = cbs.filter(b => b.checked).length;
+      const sm = $('[data-col="' + i + '"]');
+      if (sm) sm.textContent = d + ' / ' + cbs.length;
+    });
+  }
+  updCl();
+})();
+</script>
 </body>
 </html>
