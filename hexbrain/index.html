@@ -1533,9 +1533,9 @@ When the user gives you an authorized program, feature, or tech stack, execute t
       const votes = Math.floor(12 + Math.pow(rng(), 2.2) * 520);
       const id = String(140000 + Math.floor(rng() * 2900000));
       const vec = VECTORS[Math.floor(rng() * VECTORS.length)];
-      const shortWeak = weak.name.replace(/s*(.*?)s*/g, '').split(' - ')[0];
+      const shortWeak = weak.name.replace(/\s*\(.*?\)\s*/g, '').split(' - ')[0].trim();
       const title = shortWeak + ' on ' + prog + ' ' + vec;
-      const ex = 'Disclosed under ' + weak.name + ' (' + weak.id + '). Researcher chained ' + vec.replace(/^(via|in|through|on)s+/, '') + ' to demonstrate reproducible impact on ' + prog + ' production scope.';
+      const ex = 'Disclosed under ' + weak.name + ' (' + weak.id + '). Researcher chained ' + vec.replace(/^(via|in|through|on)\s+/, '') + ' to demonstrate reproducible impact on ' + prog + ' production scope.';
       list.push({
         id, prog, bounty, sev, votes, title, ex, idx: i,
         isHot: sev === 'critical' || (sev === 'high' && rng() < 0.55)
@@ -1616,7 +1616,7 @@ When the user gives you an authorized program, feature, or tech stack, execute t
     const maxRep = Math.max(...weaks.map(w => w.reports), 1);
     const rng = makeRng(hashStr(cls.id + '_mat'));
     const innerR = ringR + splineSpan;
-    const totalArc = compact ? 0.40 : 0.46;
+    const totalArc = compact ? 0.42 : 0.54;
     const nRows = weaks.length;
 
     // Distribute 220 particles across rows proportional to sqrt(reports)
@@ -2052,7 +2052,7 @@ When the user gives you an authorized program, feature, or tech stack, execute t
     const ordered = centerOrder(cls.weaknesses);
     const weaks = ordered.map(o => o.w);
     const nRows = weaks.length;
-    const totalArc = compact ? 0.40 : 0.46;
+    const totalArc = compact ? 0.42 : 0.54;
     const activeNodeX = activeX;
     const activeNodeY = cy;
     weakHitAreas = [];
@@ -2302,39 +2302,55 @@ When the user gives you an authorized program, feature, or tech stack, execute t
     ctx.fillStyle = '#e03e2d';
     ctx.fillText(selectedWeak.reports + ' reports ' + fmtMoney(selectedWeak.paid), cx2, topY + 33);
 
-    // 4. Flanking Top Report Labels on Desktop (matching reference frame 5)
-    if (W >= 700 && clusterDots.length >= 20) {
-      const sideRows = 10;
-      const startY = topY + 52;
-      const gapY = Math.min(37, (H - startY - 36) / sideRows);
+    // 4. Flanking Top Report Labels on Desktop (clean 6-per-side layout, zero overlap)
+    if (W >= 700 && clusterDots.length >= 12) {
+      const sideRows = 6;
+      const startY = topY + 62;
+      const availH = Math.max(240, H - startY - 64);
+      const gapY = Math.min(62, availH / Math.max(1, sideRows - 1));
+      const padEdge = 16;
+      const fitText = (txt, maxW) => {
+        if (ctx.measureText(txt).width <= maxW) return txt;
+        let lo = 4, hi = txt.length;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (ctx.measureText(txt.slice(0, mid) + '…').width <= maxW) lo = mid;
+          else hi = mid - 1;
+        }
+        return txt.slice(0, lo) + '…';
+      };
       for (let i = 0; i < sideRows * 2 && i < clusterDots.length; i++) {
         const isLeft = i < sideRows;
         const row = isLeft ? i : i - sideRows;
         const d = clusterDots[i];
         const r = d.rep;
         const ly = startY + row * gapY;
-        const lx = isLeft ? Math.max(176, cx2 - Math.min(W * 0.19, H * 0.27) - 18) : Math.min(W - 176, cx2 + Math.min(W * 0.19, H * 0.27) + 18);
+        const lx = isLeft
+          ? Math.max(195, cx2 - Math.min(W * 0.20, H * 0.275) - 22)
+          : Math.min(W - 195, cx2 + Math.min(W * 0.20, H * 0.275) + 22);
+        const maxLabelW = Math.max(120, isLeft ? (lx - padEdge) : (W - lx - padEdge));
         const isHi = activeRepIdx === i;
 
         // Faint dotted leader line to dot
         ctx.save();
         ctx.setLineDash([1.5, 3.5]);
-        ctx.strokeStyle = isHi ? 'rgba(224,62,45,0.75)' : 'rgba(236,232,223,0.09)';
+        ctx.strokeStyle = isHi ? 'rgba(224,62,45,0.75)' : 'rgba(236,232,223,0.10)';
         ctx.beginPath();
-        ctx.moveTo(isLeft ? lx + 6 : lx - 6, ly + 2);
+        ctx.moveTo(isLeft ? lx + 8 : lx - 8, ly + 2);
         ctx.lineTo(d.x, d.y);
         ctx.stroke();
         ctx.restore();
 
         ctx.textAlign = isLeft ? 'right' : 'left';
-        ctx.font = '400 9px "IBM Plex Mono", monospace';
-        ctx.fillStyle = isHi ? '#e03e2d' : '#656058';
-        ctx.fillText('#' + r.id + ' ' + r.prog + ' ' + fmtMoney(r.bounty), lx, ly - 2);
+        ctx.font = '400 9.5px "IBM Plex Mono", monospace';
+        ctx.fillStyle = isHi ? '#e03e2d' : '#78736a';
+        const metaTxt = fitText('#' + r.id + ' · ' + r.prog + ' · ' + fmtMoney(r.bounty), maxLabelW);
+        ctx.fillText(metaTxt, lx, ly - 4);
 
-        ctx.font = '400 10.5px "Schibsted Grotesk", sans-serif';
-        ctx.fillStyle = isHi ? '#ffffff' : '#9c968b';
-        const shortT = r.title.length > 31 ? r.title.slice(0, 30) + '…' : r.title;
-        ctx.fillText(shortT, lx, ly + 10);
+        ctx.font = (isHi ? '500 ' : '400 ') + '11px "Schibsted Grotesk", sans-serif';
+        ctx.fillStyle = isHi ? '#ffffff' : '#b2aca1';
+        const shortT = fitText(r.title, maxLabelW);
+        ctx.fillText(shortT, lx, ly + 12);
       }
     }
 
