@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HexBrain — Local Bug Bounty AI Agent Guide · maxdeg0.xyz</title>
-  <meta name="description" content="Connect 15,316 disclosed HackerOne reports, 405,000+ CVEs, and PayloadsAllTheThings directly to Claude Code, Cursor, or Claude Desktop using HexBrain's local MCP server.">
-  <meta property="og:title" content="Build a Local Bug Bounty AI Agent — HexBrain MCP Guide">
-  <meta property="og:description" content="3-command local setup, Claude/Cursor MCP config, drop-in AGENT.md, and 6 bug-hunting prompt workflows by @MAXdeg0.">
+  <title>HexBrain — Local Bug Bounty AI Agent Guide | @MAXdeg0</title>
+  <meta name="description" content="Connect 15,316 disclosed HackerOne reports, 405,000+ CVEs (CISA KEV + EPSS), and PayloadsAllTheThings directly to Claude Code, Cursor, or Claude Desktop over local MCP.">
+  <meta property="og:title" content="HexBrain — Build a Local Bug Bounty AI Agent">
+  <meta property="og:description" content="3-command local MCP setup, Claude Code / Cursor configs, drop-in AGENT.md, and 6 bug bounty workflows. By @MAXdeg0.">
   <meta property="og:type" content="article">
+  <meta property="og:image" content="https://maxdeg0.xyz/assets/pfp.jpg">
   <meta name="twitter:card" content="summary">
   <link rel="icon" type="image/jpeg" href="/assets/pfp.jpg">
   <link rel="apple-touch-icon" href="/assets/pfp.jpg">
-  <meta property="og:image" content="https://maxdeg0.xyz/assets/pfp.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -19,13 +19,18 @@
     :root {
       --bg: #09090B;
       --surface: #111113;
-      --surface-2: #18181B;
+      --surface-2: #16161A;
+      --surface-hover: #19191E;
+      --code-bg: #0C0C0E;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #FAFAFA;
       --text-secondary: #A1A1AA;
       --text-muted: #71717A;
       --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-border: rgba(16, 185, 129, 0.34);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -44,38 +49,81 @@
 
     body {
       min-height: 100vh;
-      background: var(--bg);
+      background:
+        radial-gradient(760px 360px at 50% -130px, rgba(16, 185, 129, 0.085), transparent 70%),
+        var(--bg);
       color: var(--text);
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.65;
       overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    code, pre { font-family: var(--font-mono); }
 
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.86em;
-      color: #E4E4E7;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 2px 6px;
-      border-radius: 5px;
+    /* Entrance & Scroll Reveals */
+    @keyframes fadeUpBlur {
+      0% {
+        opacity: 0;
+        transform: translateY(15px);
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
     }
 
-    /* Sticky Nav */
+    .hero-enter {
+      opacity: 0;
+      animation: fadeUpBlur 0.72s var(--ease-out) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(4px);
+      transition:
+        opacity 0.68s var(--ease-out),
+        transform 0.68s var(--ease-out),
+        filter 0.68s var(--ease-out);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Sticky Top Nav + Progress Hairline */
     .nav {
       position: sticky;
       top: 0;
       z-index: 50;
       height: 56px;
       background: rgba(9, 9, 11, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
 
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 1.5px;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), var(--accent));
+      pointer-events: none;
+    }
+
     .nav-inner {
-      max-width: 780px;
+      max-width: 820px;
       height: 100%;
       margin: 0 auto;
       padding: 0 20px;
@@ -89,9 +137,7 @@
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
+      font-size: 13.5px;
       min-width: 0;
     }
 
@@ -103,56 +149,141 @@
       border: 1px solid var(--border-strong);
       flex-shrink: 0;
       display: block;
+      transition: transform 0.3s var(--ease-out), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .crumb:hover .crumb-pfp {
+      transform: scale(1.08);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
     }
 
     .crumb-home {
+      font-weight: 500;
       color: var(--text-secondary);
       transition: color 0.15s ease;
     }
 
     .crumb-home:hover { color: var(--text); }
-    .crumb-sep { color: var(--text-muted); font-weight: 400; }
-    .crumb-cur { color: var(--text); }
+    .crumb-sep { color: var(--text-muted); }
+    .crumb-cur { color: var(--text); font-weight: 500; }
 
     .nav-right {
       display: flex;
       align-items: center;
       gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
       flex-shrink: 0;
     }
 
     .nav-link {
-      font-size: 13.5px;
-      color: var(--text-secondary);
+      position: relative;
       transition: color 0.15s ease;
     }
 
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.26s var(--ease-out);
+    }
+
     .nav-link:hover { color: var(--text); }
+    .nav-link:hover::after { transform: scaleX(1); }
 
     .nav-repo {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 13px;
-      font-weight: 500;
       color: var(--text);
-      transition: border-color 0.15s ease, background 0.15s ease;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.24s var(--ease-out);
     }
 
     .nav-repo:hover {
       border-color: var(--border-strong);
       background: var(--surface-2);
+      transform: translateY(-1px);
     }
 
     /* Main Container */
     main {
-      max-width: 780px;
+      width: 100%;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 56px 20px 88px;
+      padding: 52px 20px 96px;
+    }
+
+    /* Shimmer Badge */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(240%); }
+    }
+
+    @keyframes pulseBeacon {
+      0% { transform: scale(1); opacity: 0.72; }
+      70% { transform: scale(2.5); opacity: 0; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    .live-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulseBeacon 2.3s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .hero-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      background: rgba(16, 185, 129, 0.06);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      color: #D1FAE5;
+      overflow: hidden;
+    }
+
+    .hero-badge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.24), transparent);
+      animation: shimmerSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
     }
 
     /* Hero */
@@ -162,20 +293,20 @@
     }
 
     .hero h1 {
-      font-size: clamp(2rem, 5.5vw, 2.85rem);
+      font-size: clamp(2rem, 5.2vw, 2.85rem);
       font-weight: 600;
       letter-spacing: -0.035em;
-      line-height: 1.1;
+      line-height: 1.09;
       color: var(--text);
       max-width: 660px;
     }
 
     .hero-sub {
-      margin-top: 18px;
-      font-size: 16.5px;
+      margin-top: 16px;
+      max-width: 620px;
+      font-size: clamp(15px, 2vw, 16.5px);
       line-height: 1.65;
       color: var(--text-secondary);
-      max-width: 640px;
     }
 
     .byline {
@@ -185,7 +316,7 @@
       align-items: center;
       gap: 10px 14px;
       font-size: 13.5px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     .byline-author {
@@ -194,6 +325,7 @@
       gap: 8px;
       color: var(--text);
       font-weight: 500;
+      transition: opacity 0.15s ease;
     }
 
     .byline-pfp {
@@ -203,175 +335,267 @@
       object-fit: cover;
       border: 1px solid var(--border-strong);
       display: block;
+      transition: transform 0.3s var(--ease-out), border-color 0.25s ease;
     }
 
-    .byline-sep {
-      color: rgba(255, 255, 255, 0.2);
+    .byline-author:hover .byline-pfp {
+      transform: scale(1.1);
+      border-color: var(--accent-border);
     }
+
+    .byline-sep { color: var(--text-muted); }
 
     .byline-repo {
-      color: var(--text-secondary);
       font-family: var(--font-mono);
       font-size: 12.5px;
-      border-bottom: 1px solid var(--border);
-      transition: color 0.15s ease, border-color 0.15s ease;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
     }
 
-    .byline-repo:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
+    .byline-repo:hover { color: var(--text); }
 
     .hero-actions {
-      margin-top: 28px;
+      margin-top: 26px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    .btn-primary {
+    .btn-primary, .btn-secondary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
       border-radius: 8px;
-      background: #FAFAFA;
-      color: #09090B;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
-      letter-spacing: -0.01em;
-      transition: opacity 0.15s ease;
+      transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        transform 0.26s var(--ease-out),
+        box-shadow 0.26s var(--ease-out);
     }
 
-    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary {
+      background: #FAFAFA;
+      color: #09090B;
+      border: 1px solid #FAFAFA;
+    }
+
+    .btn-primary:hover {
+      background: #FFFFFF;
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 26px rgba(255, 255, 255, 0.12);
+    }
 
     .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: transparent;
+      background: var(--surface);
       color: var(--text);
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      border: 1px solid var(--border);
     }
 
     .btn-secondary:hover {
-      background: var(--surface);
-      border-color: rgba(255, 255, 255, 0.26);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      transform: translateY(-1.5px);
     }
 
-    /* Hairline Stats */
+    /* Stats Strip */
     .stats {
-      margin-top: 36px;
-      padding-top: 24px;
+      margin-top: 34px;
+      padding-top: 26px;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px 20px;
+    }
+
+    .stat-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.015);
+      transition: border-color 0.22s ease, background 0.22s ease, transform 0.26s var(--ease-out);
+    }
+
+    .stat-item:hover {
+      border-color: var(--border);
+      background: var(--surface);
+      transform: translateY(-1.5px);
     }
 
     .stat-val {
-      font-family: var(--font-mono);
-      font-size: 18px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
 
     .stat-val.accent { color: var(--accent); }
 
     .stat-lbl {
-      margin-top: 3px;
+      margin-top: 4px;
       font-size: 12.5px;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
-    /* Sections */
+    /* Spotlight surface helper */
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        300px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(16, 185, 129, 0.095),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .spotlight-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Section */
     .section {
-      padding: 48px 0;
+      padding: 52px 0;
       border-bottom: 1px solid var(--border);
-      scroll-margin-top: 72px;
+      scroll-margin-top: 70px;
     }
 
     .section:last-of-type {
       border-bottom: none;
-      padding-bottom: 0;
+      padding-bottom: 12px;
     }
 
     .sec-kicker {
       font-family: var(--font-mono);
       font-size: 11.5px;
-      letter-spacing: 0.08em;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
       margin-bottom: 8px;
     }
 
     .section h2 {
-      font-size: clamp(1.3rem, 3.2vw, 1.55rem);
+      font-size: clamp(1.35rem, 3.2vw, 1.65rem);
       font-weight: 600;
       letter-spacing: -0.025em;
-      line-height: 1.25;
+      line-height: 1.2;
       color: var(--text);
     }
 
     .sec-lead {
-      margin-top: 10px;
-      font-size: 15px;
-      color: var(--text-secondary);
+      margin-top: 8px;
       max-width: 640px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
     }
 
-    /* Pipeline Diagram (3-Stage Minimal) */
+    .sec-lead code, .req-note code, .config-note code {
+      font-size: 12.5px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #E4E4E7;
+    }
+
+    /* 01 Live Animated MCP Architecture Pipeline */
+    .pipeline-wrap {
+      margin-top: 24px;
+    }
+
     .pipeline {
-      margin-top: 26px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr);
       align-items: stretch;
-      gap: 10px;
+      gap: 0;
     }
 
     .pipe-node {
-      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
+      background: var(--surface);
       padding: 18px 16px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      cursor: pointer;
+      transition:
+        border-color 0.32s var(--ease-out),
+        background 0.32s var(--ease-out),
+        transform 0.32s var(--ease-out),
+        box-shadow 0.32s var(--ease-out);
     }
 
-    .pipe-node.highlight {
-      border-color: rgba(16, 185, 129, 0.32);
+    .pipe-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .pipe-node.is-active {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.07), var(--surface) 70%);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.12), 0 14px 30px rgba(0, 0, 0, 0.34);
+      transform: translateY(-2px);
     }
 
     .pipe-step {
       font-family: var(--font-mono);
       font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      transition: color 0.25s ease;
+    }
+
+    .pipe-node.is-active .pipe-step {
+      color: var(--accent);
     }
 
     .pipe-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pipe-node.is-active .pipe-dot {
       background: var(--accent);
-      display: inline-block;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
     }
 
     .pipe-title {
-      font-size: 14.5px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 500;
       letter-spacing: -0.015em;
       color: var(--text);
     }
@@ -379,45 +603,270 @@
     .pipe-path {
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--text-secondary);
+      color: #D4D4D8;
+      word-break: break-word;
+    }
+
+    .pipe-node.is-active .pipe-path {
+      color: #A7F3D0;
     }
 
     .pipe-desc {
       margin-top: 4px;
       font-size: 13px;
       line-height: 1.5;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
-    .pipe-arrow {
+    /* Animated SVG Packet Connectors */
+    .pipe-conn {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 14px;
+      position: relative;
       user-select: none;
     }
 
-    .pipe-arrow .down { display: none; }
+    .conn-svg-h {
+      width: 44px;
+      height: 24px;
+      display: block;
+      overflow: visible;
+    }
+
+    .conn-svg-v {
+      width: 24px;
+      height: 30px;
+      display: none;
+      overflow: visible;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes packetMoveH {
+      0% { transform: translateX(0px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(36px); opacity: 0; }
+    }
+
+    @keyframes packetMoveV {
+      0% { transform: translateY(0px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(22px); opacity: 0; }
+    }
+
+    .conn-track {
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .conn-flow {
+      stroke: rgba(16, 185, 129, 0.72);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 9;
+      fill: none;
+      animation: dashFlow 1.15s linear infinite;
+    }
+
+    .conn-packet-h {
+      fill: #34D399;
+      filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.95));
+      animation: packetMoveH 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .conn-packet-h.delay-2 {
+      animation-delay: 0.78s;
+    }
+
+    .conn-packet-v {
+      fill: #34D399;
+      filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.95));
+      animation: packetMoveV 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .conn-packet-v.delay-2 {
+      animation-delay: 0.78s;
+    }
+
+    .pipe-status {
+      margin-top: 12px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(17, 17, 19, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pipe-status-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pipe-status-text {
+      transition: opacity 0.22s ease;
+    }
+
+    .pipe-status-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* 02 Live Animated Terminal Demo */
+    .term-window {
+      margin-top: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--code-bg);
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s ease;
+    }
+
+    .term-window:hover {
+      border-color: var(--border-strong);
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .term-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .term-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .term-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .term-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .term-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .term-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      background: rgba(16, 185, 129, 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #6EE7B7;
+    }
+
+    .term-body {
+      padding: 16px;
+      min-height: 224px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.72;
+      color: #E4E4E7;
+      overflow-x: auto;
+    }
+
+    .term-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+      animation: lineIn 0.22s var(--ease-out) forwards;
+    }
+
+    @keyframes lineIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .t-prompt { color: var(--accent); font-weight: 500; }
+    .t-cmd { color: #FAFAFA; }
+    .t-out { color: #A1A1AA; }
+    .t-ok { color: #34D399; }
+    .t-call { color: #93C5FD; }
+    .t-hit { color: #FDE68A; }
+
+    @keyframes blinkCursor {
+      0%, 48% { opacity: 1; }
+      52%, 100% { opacity: 0; }
+    }
+
+    .term-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      background: var(--accent);
+      border-radius: 1px;
+      animation: blinkCursor 1s steps(1, end) infinite;
+    }
 
     /* Code Blocks */
     .code-block {
-      margin-top: 22px;
+      margin-top: 18px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
+      border-radius: 12px;
+      background: var(--code-bg);
       overflow: hidden;
+      transition: border-color 0.24s ease;
+    }
+
+    .code-block:hover {
+      border-color: var(--border-strong);
     }
 
     .code-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
+      gap: 10px;
+      padding: 9px 14px;
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.015);
+      background: rgba(255, 255, 255, 0.02);
     }
 
     .code-label {
@@ -436,40 +885,80 @@
       flex-shrink: 0;
     }
 
+    /* Tactile Copy Button with Checkmark Morph & Ripple */
     .btn-ghost {
-      appearance: none;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text-secondary);
-      font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 500;
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+      transition:
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s var(--ease-out);
     }
 
     .btn-ghost:hover {
-      color: var(--text);
       border-color: var(--border-strong);
-      background: var(--surface-2);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes copyRipple {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      100% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 18; }
+      to { stroke-dashoffset: 0; }
     }
 
     .btn-ghost.copied {
-      color: var(--accent);
-      border-color: rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.48);
+      background: rgba(16, 185, 129, 0.12);
+      animation: copyRipple 0.55s var(--ease-out);
+    }
+
+    .btn-ghost .copy-check {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    .btn-ghost .copy-check path {
+      stroke-dasharray: 18;
+      stroke-dashoffset: 0;
+      animation: drawCheck 0.28s var(--ease-out) forwards;
     }
 
     .code-pre {
       padding: 16px;
       overflow-x: auto;
-      font-family: var(--font-mono);
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.7;
       color: #E4E4E7;
       tab-size: 2;
-      white-space: pre;
+      transition: opacity 0.18s ease, transform 0.18s var(--ease-out);
+    }
+
+    .code-pre.is-swapping {
+      opacity: 0.35;
+      transform: translateY(3px);
     }
 
     .code-pre.wrap {
@@ -478,12 +967,11 @@
     }
 
     .code-pre.collapsed {
-      max-height: 270px;
+      max-height: 290px;
       overflow-y: auto;
     }
 
     .c-dim { color: var(--text-muted); }
-    .c-em { color: var(--accent); }
 
     .req-note {
       margin-top: 12px;
@@ -491,21 +979,26 @@
       color: var(--text-muted);
     }
 
-    /* Collapsible Details */
+    /* Collapsible Enrichment */
     .disclosure {
-      margin-top: 18px;
+      margin-top: 16px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: transparent;
+      background: var(--surface);
+      transition: border-color 0.2s ease;
+    }
+
+    .disclosure:hover {
+      border-color: var(--border-strong);
     }
 
     .disclosure summary {
       list-style: none;
-      cursor: pointer;
       padding: 13px 16px;
       font-size: 13.5px;
       font-weight: 500;
       color: var(--text-secondary);
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -521,9 +1014,14 @@
       font-family: var(--font-mono);
       font-size: 15px;
       color: var(--text-muted);
+      transition: transform 0.25s var(--ease-out), color 0.2s ease;
     }
 
-    .disclosure[open] summary::after { content: '−'; }
+    .disclosure[open] summary::after {
+      content: '+';
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
 
     .disclosure-body {
       padding: 0 16px 16px;
@@ -533,17 +1031,15 @@
     .enrich-list {
       display: flex;
       flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
     }
 
     .enrich-row {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
-
-    .enrich-row:last-child { border-bottom: none; padding-bottom: 0; }
 
     .enrich-cmd {
       font-family: var(--font-mono);
@@ -553,12 +1049,12 @@
 
     .enrich-desc {
       font-size: 13px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
-    /* Segmented Controls (MCP Client Switcher) */
+    /* Segmented Controls with Smooth Gliding Pill Indicator */
     .controls-row {
-      margin-top: 24px;
+      margin-top: 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -567,63 +1063,97 @@
     }
 
     .seg-group {
+      position: relative;
       display: inline-flex;
       padding: 3px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
       gap: 2px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition:
+        transform 0.32s var(--ease-out),
+        width 0.32s var(--ease-out),
+        height 0.32s var(--ease-out),
+        opacity 0.2s ease;
     }
 
     .seg-btn {
-      appearance: none;
+      position: relative;
+      z-index: 1;
+      height: 30px;
+      padding: 0 12px;
       border: none;
+      border-radius: 6px;
       background: transparent;
       color: var(--text-secondary);
-      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+      transition: color 0.18s ease;
     }
 
     .seg-btn:hover { color: var(--text); }
-
-    .seg-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
-    }
+    .seg-btn.active { color: var(--text); }
 
     .config-note {
-      margin-top: 12px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.55;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
-    /* Prompt Workbench */
+    /* Prompt Workbench with Gliding Active Pill */
     .wf-pills {
+      position: relative;
       margin-top: 22px;
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
+    }
+
+    .wf-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 7px;
+      background: #FAFAFA;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition:
+        transform 0.34s var(--ease-out),
+        width 0.34s var(--ease-out),
+        height 0.34s var(--ease-out),
+        opacity 0.2s ease;
     }
 
     .wf-pill {
-      appearance: none;
+      position: relative;
+      z-index: 1;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-secondary);
-      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 500;
-      padding: 7px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .wf-pill:hover {
@@ -632,15 +1162,15 @@
     }
 
     .wf-pill.active {
-      background: #FAFAFA;
+      background: transparent;
       color: #09090B;
-      border-color: #FAFAFA;
+      border-color: transparent;
     }
 
     .inputs-row {
       margin-top: 14px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
@@ -659,8 +1189,8 @@
     }
 
     .field input {
-      width: 100%;
-      padding: 9px 12px;
+      height: 38px;
+      padding: 0 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -668,14 +1198,15 @@
       font-family: var(--font-sans);
       font-size: 13.5px;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .field input:focus {
-      border-color: var(--border-strong);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
     }
 
-    /* Tools Table (Clean Minimal Two-Column List) */
+    /* 11 Tools Table */
     .tools-list {
       margin-top: 22px;
       border-top: 1px solid var(--border);
@@ -683,17 +1214,23 @@
 
     .tool-row {
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 240px minmax(0, 1fr);
       gap: 8px 20px;
-      padding: 14px 0;
+      padding: 13px 10px;
       border-bottom: 1px solid var(--border);
+      border-radius: 6px;
       align-items: baseline;
+      transition: background 0.18s ease, transform 0.22s var(--ease-out);
+    }
+
+    .tool-row:hover {
+      background: rgba(255, 255, 255, 0.025);
+      transform: translateX(3px);
     }
 
     .tool-name {
       font-family: var(--font-mono);
       font-size: 12.5px;
-      font-weight: 500;
       color: var(--text);
       word-break: break-word;
     }
@@ -711,13 +1248,13 @@
     }
 
     .footer-inner {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       font-size: 13px;
       color: var(--text-muted);
     }
@@ -735,6 +1272,7 @@
       border-radius: 50%;
       object-fit: cover;
       border: 1px solid var(--border-strong);
+      display: block;
     }
 
     .footer-links {
@@ -743,28 +1281,45 @@
       gap: 16px;
     }
 
+    .footer-links a { transition: color 0.15s ease; }
     .footer-links a:hover { color: var(--text); }
 
-    /* Responsive Mobile (390px perfection) */
-    @media (max-width: 680px) {
-      main { padding: 36px 20px 64px; }
+    /* Mobile Responsive */
+    @media (max-width: 720px) {
+      main { padding: 36px 18px 72px; }
       .nav-link { display: none; }
-      .hero-sub { font-size: 15.5px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .pipeline { grid-template-columns: 1fr; }
+      .conn-svg-h { display: none; }
+      .conn-svg-v { display: block; }
+      .pipe-status { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .inputs-row { grid-template-columns: 1fr; }
+      .tool-row { grid-template-columns: 1fr; gap: 3px; padding: 13px 4px; }
+      .section { padding: 40px 0; }
+      .term-body { min-height: 248px; font-size: 12px; }
+    }
+
+    @media (max-width: 420px) {
       .hero-actions { flex-direction: column; }
       .btn-primary, .btn-secondary { width: 100%; }
-      .stats { grid-template-columns: repeat(2, 1fr); gap: 18px 14px; }
-      .pipeline { grid-template-columns: 1fr; gap: 6px; }
-      .pipe-arrow { padding: 2px 0; }
-      .pipe-arrow .right { display: none; }
-      .pipe-arrow .down { display: inline; }
-      .inputs-row { grid-template-columns: 1fr; }
-      .tool-row { grid-template-columns: 1fr; gap: 4px; }
       .controls-row { flex-direction: column; align-items: stretch; }
       .seg-group { width: 100%; }
-      .seg-btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 12.5px; }
-      .byline { flex-direction: column; align-items: flex-start; gap: 8px; }
-      .byline-sep { display: none; }
-      .code-pre { font-size: 12px; padding: 14px; }
+      .seg-btn { flex: 1; text-align: center; padding: 0 8px; font-size: 12.5px; }
+      .term-pill { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .hero-enter, .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
     }
   </style>
 </head>
@@ -786,17 +1341,23 @@
         <a class="nav-repo" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Repo &#8599;</a>
       </div>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main>
     <!-- Hero -->
     <section class="hero">
-      <h1>Build a Local Bug Bounty AI Agent</h1>
-      <p class="hero-sub">
+      <div class="hero-badge hero-enter" style="--delay: 20ms">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>Local SQLite MCP Playbook</span>
+      </div>
+
+      <h1 class="hero-enter" style="--delay: 80ms">Build a Local Bug Bounty AI Agent</h1>
+      <p class="hero-sub hero-enter" style="--delay: 150ms">
         Connect 15,316 disclosed HackerOne reports, 405,000+ CVEs, and PayloadsAllTheThings directly to Claude Code, Cursor, or Claude Desktop over HexBrain&rsquo;s local MCP server.
       </p>
 
-      <div class="byline">
+      <div class="byline hero-enter" style="--delay: 210ms">
         <a class="byline-author" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
           <img class="byline-pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="24" height="24">
           <span>By @MAXdeg0</span>
@@ -805,84 +1366,132 @@
         <a class="byline-repo" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">github.com/hackerspider1/hexbrainai.com &#8599;</a>
       </div>
 
-      <div class="hero-actions">
+      <div class="hero-actions hero-enter" style="--delay: 270ms">
         <a class="btn-primary" href="#setup">3-Command Setup &darr;</a>
         <a class="btn-secondary" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Official Repository &#8599;</a>
       </div>
 
-      <div class="stats">
-        <div>
-          <div class="stat-val">15,316</div>
+      <div class="stats hero-enter" id="stats-bar" style="--delay: 340ms">
+        <div class="stat-item">
+          <div class="stat-val" data-count-to="15316" data-suffix="">15,316</div>
           <div class="stat-lbl">Disclosed HackerOne reports</div>
         </div>
-        <div>
-          <div class="stat-val">430</div>
+        <div class="stat-item">
+          <div class="stat-val" data-count-to="430" data-suffix="">430</div>
           <div class="stat-lbl">Bug bounty programs</div>
         </div>
-        <div>
-          <div class="stat-val">405,000+</div>
+        <div class="stat-item">
+          <div class="stat-val" data-count-to="405000" data-suffix="+">405,000+</div>
           <div class="stat-lbl">CVEs with KEV &amp; EPSS</div>
         </div>
-        <div>
-          <div class="stat-val accent">100% Local</div>
+        <div class="stat-item">
+          <div class="stat-val accent"><span class="live-dot" aria-hidden="true"></span><span>100% Local</span></div>
           <div class="stat-lbl">SQLite DB &middot; 11 MCP tools</div>
         </div>
       </div>
     </section>
 
-    <!-- 01 Architecture -->
-    <section class="section" id="architecture">
+    <!-- 01 Live Animated MCP Architecture -->
+    <section class="section reveal" id="architecture">
       <div class="sec-kicker">01 &middot; Architecture</div>
       <h2>How the local MCP loop works</h2>
       <p class="sec-lead">
         Instead of guessing payloads from stale model weights, your agent queries a single local SQLite corpus (<code>data/hexbrain.db</code>) over Streamable HTTP.
       </p>
 
-      <div class="pipeline" role="region" aria-label="HexBrain MCP data flow">
-        <div class="pipe-node">
-          <span class="pipe-step">01 CORPUS</span>
-          <span class="pipe-title">Local SQLite DB</span>
-          <span class="pipe-path">data/hexbrain.db</span>
-          <p class="pipe-desc">15,316 HackerOne write-ups, 405k+ CVEs (KEV/EPSS), PayloadsAllTheThings, and Chaos subdomains.</p>
+      <div class="pipeline-wrap">
+        <div class="pipeline" id="mcp-pipeline" role="region" aria-label="HexBrain MCP data flow">
+          <div class="pipe-node spotlight-card is-active" data-pipe="0" tabindex="0" role="button" aria-pressed="true">
+            <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 01 CORPUS</span>
+            <span class="pipe-title">Local SQLite DB</span>
+            <span class="pipe-path">data/hexbrain.db</span>
+            <p class="pipe-desc">15,316 HackerOne write-ups, 405k+ CVEs (KEV/EPSS), PayloadsAllTheThings, and Chaos subdomains.</p>
+          </div>
+
+          <div class="pipe-conn" aria-hidden="true">
+            <svg class="conn-svg-h" viewBox="0 0 44 24">
+              <line class="conn-track" x1="2" y1="12" x2="40" y2="12"></line>
+              <line class="conn-flow" x1="2" y1="12" x2="40" y2="12"></line>
+              <polyline points="35,8 41,12 35,16" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              <circle class="conn-packet-h" cx="4" cy="12" r="2.6"></circle>
+              <circle class="conn-packet-h delay-2" cx="4" cy="12" r="2.2"></circle>
+            </svg>
+            <svg class="conn-svg-v" viewBox="0 0 24 30">
+              <line class="conn-track" x1="12" y1="2" x2="12" y2="26"></line>
+              <line class="conn-flow" x1="12" y1="2" x2="12" y2="26"></line>
+              <polyline points="8,21 12,27 16,21" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              <circle class="conn-packet-v" cx="12" cy="4" r="2.6"></circle>
+              <circle class="conn-packet-v delay-2" cx="12" cy="4" r="2.2"></circle>
+            </svg>
+          </div>
+
+          <div class="pipe-node spotlight-card" data-pipe="1" tabindex="0" role="button" aria-pressed="false">
+            <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 02 TRANSPORT</span>
+            <span class="pipe-title">HexBrain MCP</span>
+            <span class="pipe-path">localhost:3210/api/mcp</span>
+            <p class="pipe-desc">Stateless Streamable HTTP server exposing 11 read-only tools. Zero API keys required locally.</p>
+          </div>
+
+          <div class="pipe-conn" aria-hidden="true">
+            <svg class="conn-svg-h" viewBox="0 0 44 24">
+              <line class="conn-track" x1="2" y1="12" x2="40" y2="12"></line>
+              <line class="conn-flow" x1="2" y1="12" x2="40" y2="12"></line>
+              <polyline points="35,8 41,12 35,16" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              <circle class="conn-packet-h" cx="4" cy="12" r="2.6"></circle>
+              <circle class="conn-packet-h delay-2" cx="4" cy="12" r="2.2"></circle>
+            </svg>
+            <svg class="conn-svg-v" viewBox="0 0 24 30">
+              <line class="conn-track" x1="12" y1="2" x2="12" y2="26"></line>
+              <line class="conn-flow" x1="12" y1="2" x2="12" y2="26"></line>
+              <polyline points="8,21 12,27 16,21" fill="none" stroke="rgba(16,185,129,0.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              <circle class="conn-packet-v" cx="12" cy="4" r="2.6"></circle>
+              <circle class="conn-packet-v delay-2" cx="12" cy="4" r="2.2"></circle>
+            </svg>
+          </div>
+
+          <div class="pipe-node spotlight-card" data-pipe="2" tabindex="0" role="button" aria-pressed="false">
+            <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 03 CLIENT</span>
+            <span class="pipe-title">Claude / Cursor</span>
+            <span class="pipe-path">AGENT.md + MCP</span>
+            <p class="pipe-desc">Plans tests from real program history, retrieves bypasses, and drafts triage-ready reports.</p>
+          </div>
         </div>
 
-        <div class="pipe-arrow" aria-hidden="true">
-          <span class="right">&rarr;</span>
-          <span class="down">&darr;</span>
-        </div>
-
-        <div class="pipe-node highlight">
-          <span class="pipe-step"><span class="pipe-dot" aria-hidden="true"></span> 02 TRANSPORT</span>
-          <span class="pipe-title">HexBrain MCP</span>
-          <span class="pipe-path">localhost:3210/api/mcp</span>
-          <p class="pipe-desc">Stateless Streamable HTTP server exposing 11 read-only tools. Zero API keys required locally.</p>
-        </div>
-
-        <div class="pipe-arrow" aria-hidden="true">
-          <span class="right">&rarr;</span>
-          <span class="down">&darr;</span>
-        </div>
-
-        <div class="pipe-node">
-          <span class="pipe-step">03 CLIENT</span>
-          <span class="pipe-title">Claude / Cursor</span>
-          <span class="pipe-path">AGENT.md</span>
-          <p class="pipe-desc">Verifies scope first, pulls real report chains &amp; bypasses, and drafts clean HackerOne PoCs.</p>
+        <div class="pipe-status" aria-live="polite">
+          <div class="pipe-status-left">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="pipe-status-text" id="pipe-status-text">01 CORPUS — FTS5 query across 15,316 disclosed HackerOne reports &amp; 405k+ CVEs</span>
+          </div>
+          <span class="pipe-status-hint">hover or tap node</span>
         </div>
       </div>
     </section>
 
-    <!-- 02 Setup -->
-    <section class="section" id="setup">
+    <!-- 02 Quickstart + Live Animated Terminal -->
+    <section class="section reveal" id="setup">
       <div class="sec-kicker">02 &middot; Quickstart</div>
       <h2>3-Command local setup</h2>
       <p class="sec-lead">
         Clone the official repository, import the HackerOne report index into SQLite, and start the local MCP server on port <code>3210</code>.
       </p>
 
-      <div class="code-block">
+      <div class="term-window spotlight-card" id="term-demo" aria-label="Live HexBrain terminal preview">
+        <div class="term-bar">
+          <div class="term-left">
+            <span class="term-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="term-title">MAXdeg0@lab:~ &mdash; hexbrain mcp</span>
+          </div>
+          <div class="term-right">
+            <span class="term-pill"><span class="live-dot" aria-hidden="true"></span> MCP :3210</span>
+            <button class="btn-ghost" type="button" id="term-replay-btn">Replay &#8635;</button>
+          </div>
+        </div>
+        <div class="term-body" id="term-body" role="log" aria-live="off"></div>
+      </div>
+
+      <div class="code-block spotlight-card">
         <div class="code-bar">
-          <span class="code-label">bash &mdash; macOS / Linux</span>
+          <span class="code-label">bash &mdash; macOS / Linux (copy all 3 commands)</span>
           <div class="code-btns">
             <button class="btn-ghost" type="button" data-copy-target="install-code">Copy</button>
           </div>
@@ -922,7 +1531,7 @@ pnpm dev --port 3210</pre>
     </section>
 
     <!-- 03 Connect AI Client -->
-    <section class="section" id="connect">
+    <section class="section reveal" id="connect">
       <div class="sec-kicker">03 &middot; MCP Client</div>
       <h2>Connect your AI client</h2>
       <p class="sec-lead">
@@ -930,18 +1539,20 @@ pnpm dev --port 3210</pre>
       </p>
 
       <div class="controls-row">
-        <div class="seg-group" role="tablist" aria-label="AI client">
+        <div class="seg-group" id="client-tabs" role="tablist" aria-label="AI client">
+          <span class="seg-indicator" aria-hidden="true"></span>
           <button class="seg-btn tab-btn active" type="button" role="tab" aria-selected="true" data-client="claude-code">Claude Code</button>
           <button class="seg-btn tab-btn" type="button" role="tab" aria-selected="false" data-client="cursor">Cursor</button>
           <button class="seg-btn tab-btn" type="button" role="tab" aria-selected="false" data-client="claude-desktop">Claude Desktop</button>
         </div>
-        <div class="seg-group" role="group" aria-label="Endpoint mode">
+        <div class="seg-group" id="mode-tabs" role="group" aria-label="Endpoint mode">
+          <span class="seg-indicator" aria-hidden="true"></span>
           <button class="seg-btn mode-btn active" type="button" data-mode="local">Local</button>
           <button class="seg-btn mode-btn" type="button" data-mode="hosted">Hosted</button>
         </div>
       </div>
 
-      <div class="code-block">
+      <div class="code-block spotlight-card">
         <div class="code-bar">
           <span class="code-label" id="mcp-filename">terminal &mdash; Claude Code CLI</span>
           <div class="code-btns">
@@ -954,14 +1565,14 @@ pnpm dev --port 3210</pre>
     </section>
 
     <!-- 04 AGENT.md -->
-    <section class="section" id="agent-md">
+    <section class="section reveal" id="agent-md">
       <div class="sec-kicker">04 &middot; System Prompt</div>
       <h2>Drop-in <code>AGENT.md</code></h2>
       <p class="sec-lead">
         Save in your workspace root (or paste into <code>CLAUDE.md</code> / Cursor Rules) to enforce scope verification and research-first MCP queries.
       </p>
 
-      <div class="code-block">
+      <div class="code-block spotlight-card">
         <div class="code-bar">
           <span class="code-label">AGENT.md</span>
           <div class="code-btns">
@@ -1009,14 +1620,18 @@ When asked to write up a confirmed finding:
     </section>
 
     <!-- 05 Prompts -->
-    <section class="section" id="prompts">
+    
+
+    <!-- 05 Hunting Prompts -->
+    <section class="section reveal" id="prompts">
       <div class="sec-kicker">05 &middot; Hunting Prompts</div>
       <h2>6 copy-paste workflows</h2>
       <p class="sec-lead">
         Pick a workflow, optionally fill in your authorized target and stack, and copy straight into Claude or Cursor.
       </p>
 
-      <div class="wf-pills" role="tablist" aria-label="Workflow presets">
+      <div class="wf-pills" id="wf-pills" role="tablist" aria-label="Workflow presets">
+        <span class="wf-indicator" aria-hidden="true"></span>
         <button class="wf-pill active" type="button" data-wf="history">Recon &amp; History</button>
         <button class="wf-pill" type="button" data-wf="idor">IDOR</button>
         <button class="wf-pill" type="button" data-wf="ssrf">SSRF</button>
@@ -1036,7 +1651,7 @@ When asked to write up a confirmed finding:
         </div>
       </div>
 
-      <div class="code-block">
+      <div class="code-block spotlight-card">
         <div class="code-bar">
           <span class="code-label" id="wb-header">prompt &mdash; Recon &amp; History</span>
           <div class="code-btns">
@@ -1048,7 +1663,7 @@ When asked to write up a confirmed finding:
     </section>
 
     <!-- 06 11 MCP Tools -->
-    <section class="section" id="tools">
+    <section class="section reveal" id="tools">
       <div class="sec-kicker">06 &middot; Reference</div>
       <h2>All 11 read-only MCP tools</h2>
       <p class="sec-lead">
@@ -1069,6 +1684,7 @@ When asked to write up a confirmed finding:
         <div class="tool-row"><div class="tool-name">hexbrain_get_program_history</div><div class="tool-desc">What has been reported on a program, what it paid, what closes as informative/N/A, and under-tested classes.</div></div>
       </div>
     </section>
+  
   </main>
 
   <footer>
@@ -1087,54 +1703,296 @@ When asked to write up a confirmed finding:
   </footer>
 
   <script>
-    // Copy buttons
-    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const el = document.getElementById(btn.dataset.copyTarget);
-        if (!el) return;
-        const orig = btn.textContent;
-        try {
-          await navigator.clipboard.writeText(el.innerText);
-          btn.textContent = 'Copied';
-          btn.classList.add('copied');
-          setTimeout(() => {
-            btn.textContent = orig;
-            btn.classList.remove('copied');
-          }, 1800);
-        } catch {
-          btn.textContent = 'Select & Copy';
-          setTimeout(() => { btn.textContent = orig; }, 1800);
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Scroll progress hairline
+      const progressBar = document.getElementById('scroll-progress');
+      if (progressBar) {
+        const updateBar = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          progressBar.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+        };
+        window.addEventListener('scroll', updateBar, { passive: true });
+        updateBar();
+      }
+
+      // 2. Scroll reveals
+      const reveals = document.querySelectorAll('.reveal');
+      if (reduced || !('IntersectionObserver' in window)) {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const revealIo = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealIo.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        reveals.forEach((el) => revealIo.observe(el));
+      }
+
+      // 3. Desktop radial cursor spotlight
+      if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('.spotlight-card').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+          }, { passive: true });
+        });
+      }
+
+      // 4. Animated stat roll-ups
+      const statsBar = document.getElementById('stats-bar');
+      const countEls = document.querySelectorAll('[data-count-to]');
+      let statsRan = false;
+      function runStatsCountUp() {
+        if (statsRan) return;
+        statsRan = true;
+        if (reduced) return;
+        const duration = 1150;
+        const start = performance.now();
+        const items = Array.from(countEls).map((el) => ({
+          el,
+          target: Number(el.dataset.countTo || 0),
+          suffix: el.dataset.suffix || ''
+        }));
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          for (const it of items) {
+            const val = Math.round(it.target * eased);
+            it.el.textContent = val.toLocaleString('en-US') + it.suffix;
+          }
+          if (t < 1) requestAnimationFrame(frame);
         }
+        requestAnimationFrame(frame);
+      }
+      if (statsBar && 'IntersectionObserver' in window && !reduced) {
+        const statsIo = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            runStatsCountUp();
+            statsIo.disconnect();
+          }
+        }, { threshold: 0.25 });
+        statsIo.observe(statsBar);
+      }
+
+      // 5. Live Animated MCP Architecture Pipeline cycling + hover/tap
+      const pipeNodes = Array.from(document.querySelectorAll('.pipe-node'));
+      const pipeStatusText = document.getElementById('pipe-status-text');
+      const PIPE_MESSAGES = [
+        '01 CORPUS — FTS5 query across 15,316 disclosed HackerOne reports & 405k+ CVEs',
+        '02 TRANSPORT — Streamable HTTP POST localhost:3210/api/mcp · 11 read-only tools',
+        '03 CLIENT — Claude / Cursor synthesizes test plans, bypasses & triage-ready PoCs'
+      ];
+      let activePipe = 0;
+      let pipePaused = false;
+      function setActivePipe(idx) {
+        activePipe = idx;
+        pipeNodes.forEach((n, i) => {
+          const on = i === idx;
+          n.classList.toggle('is-active', on);
+          n.setAttribute('aria-pressed', String(on));
+        });
+        if (pipeStatusText) {
+          pipeStatusText.style.opacity = '0.35';
+          setTimeout(() => {
+            pipeStatusText.textContent = PIPE_MESSAGES[idx];
+            pipeStatusText.style.opacity = '1';
+          }, 120);
+        }
+      }
+      pipeNodes.forEach((node, idx) => {
+        node.addEventListener('mouseenter', () => { pipePaused = true; setActivePipe(idx); });
+        node.addEventListener('mouseleave', () => { pipePaused = false; });
+        node.addEventListener('click', () => { pipePaused = true; setActivePipe(idx); });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pipePaused = true; setActivePipe(idx); }
+        });
       });
-    });
+      if (!reduced) {
+        setInterval(() => {
+          if (!pipePaused) setActivePipe((activePipe + 1) % pipeNodes.length);
+        }, 2100);
+      }
 
-    // Expand/collapse AGENT.md
-    const agentPre = document.getElementById('agent-md-code');
-    const toggleAgentBtn = document.getElementById('toggle-agent-btn');
-    toggleAgentBtn.addEventListener('click', () => {
-      const isCollapsed = agentPre.classList.toggle('collapsed');
-      toggleAgentBtn.textContent = isCollapsed ? 'Expand' : 'Collapse';
-    });
+      // 6. Live Animated Terminal Demo
+      const termBody = document.getElementById('term-body');
+      const termReplayBtn = document.getElementById('term-replay-btn');
+      const TERM_STEPS = [
+        { type: 'cmd', text: 'git clone https://github.com/hackerspider1/hexbrainai.com.git && cd hexbrainai.com' },
+        { type: 'ok',  text: '✓ cloned hackerspider1/hexbrainai.com (main)' },
+        { type: 'cmd', text: 'pnpm install && pnpm ingest:import' },
+        { type: 'ok',  text: '✓ indexed 15,316 HackerOne reports into data/hexbrain.db' },
+        { type: 'cmd', text: 'pnpm dev --port 3210' },
+        { type: 'ok',  text: '● MCP Streamable HTTP ready at http://localhost:3210/api/mcp' },
+        { type: 'call', text: '→ hexbrain_search_reports("IDOR", { limit: 5 })' },
+        { type: 'hit',  text: '← 312 disclosed reports matched · top CWE-639 · avg bounty $4,850' }
+      ];
+      let termRunId = 0;
+      let termStarted = false;
 
-    // Download AGENT.md
-    document.getElementById('download-agent-btn').addEventListener('click', () => {
-      const blob = new Blob([agentPre.innerText], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'AGENT.md';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
+      function renderTermInstant() {
+        if (!termBody) return;
+        termBody.innerHTML = '';
+        for (const step of TERM_STEPS) {
+          const div = document.createElement('div');
+          div.className = 'term-line';
+          if (step.type === 'cmd') {
+            div.innerHTML = '<span class="t-prompt">MAXdeg0@lab:~$</span> <span class="t-cmd"></span>';
+            div.querySelector('.t-cmd').textContent = step.text;
+          } else {
+            const cls = step.type === 'ok' ? 't-ok' : step.type === 'call' ? 't-call' : 't-hit';
+            div.innerHTML = '<span class="' + cls + '"></span>';
+            div.firstChild.textContent = step.text;
+          }
+          termBody.appendChild(div);
+        }
+        const idle = document.createElement('div');
+        idle.className = 'term-line';
+        idle.innerHTML = '<span class="t-prompt">MAXdeg0@lab:~$</span> <span class="term-cursor" aria-hidden="true"></span>';
+        termBody.appendChild(idle);
+      }
 
-    // MCP Client Switcher
-    const NL = String.fromCharCode(10);
-    let currentClient = 'claude-code';
-    let currentMode = 'local';
+      async function playTerminal() {
+        if (!termBody) return;
+        const myRun = ++termRunId;
+        if (reduced) { renderTermInstant(); return; }
+        termBody.innerHTML = '';
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    const MCP_CONFIGS = {
+        for (const step of TERM_STEPS) {
+          if (myRun !== termRunId) return;
+          const div = document.createElement('div');
+          div.className = 'term-line';
+          if (step.type === 'cmd') {
+            const promptSpan = document.createElement('span');
+            promptSpan.className = 't-prompt';
+            promptSpan.textContent = 'MAXdeg0@lab:~$ ';
+            const cmdSpan = document.createElement('span');
+            cmdSpan.className = 't-cmd';
+            const cursor = document.createElement('span');
+            cursor.className = 'term-cursor';
+            cursor.setAttribute('aria-hidden', 'true');
+            div.append(promptSpan, cmdSpan, cursor);
+            termBody.appendChild(div);
+
+            for (let i = 0; i < step.text.length; i++) {
+              if (myRun !== termRunId) return;
+              cmdSpan.textContent += step.text[i];
+              await sleep(step.text.length > 48 ? 14 : 24);
+            }
+            await sleep(220);
+            cursor.remove();
+          } else {
+            const cls = step.type === 'ok' ? 't-ok' : step.type === 'call' ? 't-call' : 't-hit';
+            const outSpan = document.createElement('span');
+            outSpan.className = cls;
+            outSpan.textContent = step.text;
+            div.appendChild(outSpan);
+            termBody.appendChild(div);
+            await sleep(step.type === 'call' ? 420 : 300);
+          }
+        }
+        if (myRun !== termRunId) return;
+        const idle = document.createElement('div');
+        idle.className = 'term-line';
+        idle.innerHTML = '<span class="t-prompt">MAXdeg0@lab:~$</span> <span class="term-cursor" aria-hidden="true"></span>';
+        termBody.appendChild(idle);
+      }
+
+      if (termReplayBtn) {
+        termReplayBtn.addEventListener('click', () => {
+          termStarted = true;
+          playTerminal();
+        });
+      }
+
+      const termDemoEl = document.getElementById('term-demo');
+      if (termDemoEl && 'IntersectionObserver' in window && !reduced) {
+        const termIo = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting) && !termStarted) {
+            termStarted = true;
+            playTerminal();
+            termIo.disconnect();
+          }
+        }, { threshold: 0.25 });
+        termIo.observe(termDemoEl);
+      } else {
+        renderTermInstant();
+      }
+
+      // 7. Tactile Copy buttons with SVG Checkmark Morph
+      const CHECK_SVG = '<svg class="copy-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.6"/></svg>';
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        const origLabel = btn.textContent.trim();
+        let timer = null;
+        btn.addEventListener('click', async () => {
+          const el = document.getElementById(btn.dataset.copyTarget);
+          if (!el) return;
+          clearTimeout(timer);
+          try {
+            await navigator.clipboard.writeText(el.innerText);
+            btn.classList.remove('copied');
+            void btn.offsetWidth;
+            btn.classList.add('copied');
+            btn.innerHTML = CHECK_SVG + '<span>Copied</span>';
+            timer = setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.textContent = origLabel;
+            }, 1700);
+          } catch {
+            btn.textContent = 'Select & Copy';
+            timer = setTimeout(() => { btn.textContent = origLabel; }, 1700);
+          }
+        });
+      });
+
+      // 8. Expand/collapse & Download AGENT.md
+      const agentPre = document.getElementById('agent-md-code');
+      const toggleAgentBtn = document.getElementById('toggle-agent-btn');
+      if (toggleAgentBtn && agentPre) {
+        toggleAgentBtn.addEventListener('click', () => {
+          const isCollapsed = agentPre.classList.toggle('collapsed');
+          toggleAgentBtn.textContent = isCollapsed ? 'Expand' : 'Collapse';
+        });
+      }
+      const dlBtn = document.getElementById('download-agent-btn');
+      if (dlBtn && agentPre) {
+        dlBtn.addEventListener('click', () => {
+          const blob = new Blob([agentPre.innerText], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'AGENT.md';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      // 9. Gliding pill indicator helper
+      function moveIndicator(container, indicatorSelector, activeBtn) {
+        if (!container || !activeBtn) return;
+        const ind = container.querySelector(indicatorSelector);
+        if (!ind) return;
+        ind.style.width = activeBtn.offsetWidth + 'px';
+        ind.style.height = activeBtn.offsetHeight + 'px';
+        ind.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, ' + activeBtn.offsetTop + 'px, 0)';
+        ind.style.opacity = '1';
+      }
+
+      // 10. MCP Client Switcher
+      const NL = String.fromCharCode(10);
+      let currentClient = 'claude-code';
+      let currentMode = 'local';
+
+      const MCP_CONFIGS = {
       'claude-code': {
         local: {
           label: 'terminal — Claude Code CLI (Local)',
@@ -1173,46 +2031,62 @@ When asked to write up a confirmed finding:
       }
     };
 
-    const mcpFilename = document.getElementById('mcp-filename');
-    const mcpCode = document.getElementById('mcp-code');
-    const mcpNote = document.getElementById('mcp-note');
+      const mcpFilename = document.getElementById('mcp-filename');
+      const mcpCode = document.getElementById('mcp-code');
+      const mcpNote = document.getElementById('mcp-note');
+      const clientTabs = document.getElementById('client-tabs');
+      const modeTabs = document.getElementById('mode-tabs');
 
-    function renderMcp() {
-      const cfg = MCP_CONFIGS[currentClient][currentMode];
-      mcpFilename.textContent = cfg.label;
-      mcpCode.textContent = cfg.code;
-      mcpNote.innerHTML = cfg.note;
-    }
+      function renderMcp(animate) {
+        const cfg = MCP_CONFIGS[currentClient][currentMode];
+        if (animate && !reduced) {
+          mcpCode.classList.add('is-swapping');
+          setTimeout(() => {
+            mcpFilename.textContent = cfg.label;
+            mcpCode.textContent = cfg.code;
+            mcpNote.innerHTML = cfg.note;
+            mcpCode.classList.remove('is-swapping');
+          }, 110);
+        } else {
+          mcpFilename.textContent = cfg.label;
+          mcpCode.textContent = cfg.code;
+          mcpNote.innerHTML = cfg.note;
+        }
+      }
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentClient = btn.dataset.client;
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('active', active);
-          b.setAttribute('aria-selected', String(active));
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentClient = btn.dataset.client;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          moveIndicator(clientTabs, '.seg-indicator', btn);
+          renderMcp(true);
         });
-        renderMcp();
       });
-    });
 
-    document.querySelectorAll('.mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentMode = btn.dataset.mode;
-        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        renderMcp();
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentMode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          moveIndicator(modeTabs, '.seg-indicator', btn);
+          renderMcp(true);
+        });
       });
-    });
-    renderMcp();
 
-    // 6 Hunting Workflows
-    const targetInput = document.getElementById('wb-target');
-    const stackInput = document.getElementById('wb-stack');
-    const wbHeader = document.getElementById('wb-header');
-    const wbPrompt = document.getElementById('wb-prompt');
-    let activeWf = 'history';
+      renderMcp(false);
 
-    const WORKFLOWS = {
+      // 11. Prompt Workbench
+      let activeWf = 'history';
+      const targetInput = document.getElementById('wb-target');
+      const stackInput = document.getElementById('wb-stack');
+      const wbHeader = document.getElementById('wb-header');
+      const wbPrompt = document.getElementById('wb-prompt');
+      const wfPillsWrap = document.getElementById('wf-pills');
+
+      const WORKFLOWS = {
       history: {
         title: 'Recon & History',
         build: (t, s) => [
@@ -1287,25 +2161,48 @@ When asked to write up a confirmed finding:
       }
     };
 
-    function renderWorkbench() {
-      const t = (targetInput.value || '').trim() || '[Authorized Program]';
-      const s = (stackInput.value || '').trim() || '[Target Stack / Feature]';
-      const wf = WORKFLOWS[activeWf];
-      wbHeader.textContent = 'prompt — ' + wf.title;
-      wbPrompt.textContent = wf.build(t, s);
-    }
+      function renderWorkbench(animate) {
+        const t = (targetInput.value || '').trim() || '[Authorized Program]';
+        const s = (stackInput.value || '').trim() || '[Target Stack / Feature]';
+        const wf = WORKFLOWS[activeWf];
+        if (animate && !reduced) {
+          wbPrompt.classList.add('is-swapping');
+          setTimeout(() => {
+            wbHeader.textContent = 'prompt — ' + wf.title;
+            wbPrompt.textContent = wf.build(t, s);
+            wbPrompt.classList.remove('is-swapping');
+          }, 110);
+        } else {
+          wbHeader.textContent = 'prompt — ' + wf.title;
+          wbPrompt.textContent = wf.build(t, s);
+        }
+      }
 
-    document.querySelectorAll('.wf-pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        activeWf = pill.dataset.wf;
-        document.querySelectorAll('.wf-pill').forEach((p) => p.classList.toggle('active', p === pill));
-        renderWorkbench();
+      document.querySelectorAll('.wf-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeWf = pill.dataset.wf;
+          document.querySelectorAll('.wf-pill').forEach((p) => p.classList.toggle('active', p === pill));
+          moveIndicator(wfPillsWrap, '.wf-indicator', pill);
+          renderWorkbench(true);
+        });
       });
-    });
 
-    targetInput.addEventListener('input', renderWorkbench);
-    stackInput.addEventListener('input', renderWorkbench);
-    renderWorkbench();
+      targetInput.addEventListener('input', () => renderWorkbench(false));
+      stackInput.addEventListener('input', () => renderWorkbench(false));
+      renderWorkbench(false);
+
+      // Sync all sliding indicators on load & resize
+      function syncIndicators() {
+        moveIndicator(clientTabs, '.seg-indicator', clientTabs.querySelector('.tab-btn.active'));
+        moveIndicator(modeTabs, '.seg-indicator', modeTabs.querySelector('.mode-btn.active'));
+        moveIndicator(wfPillsWrap, '.wf-indicator', wfPillsWrap.querySelector('.wf-pill.active'));
+      }
+      requestAnimationFrame(syncIndicators);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncIndicators);
+      }
+      window.addEventListener('resize', syncIndicators, { passive: true });
+    })();
   </script>
 </body>
 </html>
