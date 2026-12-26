@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Your Own Local Bug Bounty AI Agent — HexBrain MCP Playbook | maxdeg0.xyz</title>
+  <meta name="description" content="Step-by-step playbook to wire HexBrain's local SQLite + MCP server (15,316 disclosed HackerOne reports, 405,000+ CVEs, PayloadsAllTheThings) into Claude Code, Cursor, or Claude Desktop." />
+  <meta property="og:title" content="Build Your Own Local Bug Bounty AI Agent — maxdeg0.xyz/hexbrain" />
+  <meta property="og:description" content="Connect 15,316 disclosed HackerOne reports, 405,000+ CVEs, and PayloadsAllTheThings directly to your AI coding agent via HexBrain's local MCP server." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://maxdeg0.xyz/hexbrain" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080A0D'/%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='none' stroke='%23F59E0B' stroke-opacity='0.5'/%3E%3Cpath d='M8 22V10h3.2l4.8 7.4L20.8 10H24v12h-2.8v-7.2L16.8 21h-1.6l-4.4-6.2V22H8z' fill='%23F3F5F8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080A0D;
+      --surface: #0E1217;
+      --surface-2: #141A22;
+      --code-bg: #0A0D11;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F3F5F8;
+      --text-secondary: #9AA5B4;
+      --text-muted: #647082;
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(34, 211, 238, 0.10);
+      --green: #34D399;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--text); font-family: var(--font-sans); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; overflow-x: hidden; line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .grid-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 85% 48% at 50% 0%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 48% at 50% 0%, #000 30%, transparent 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 58px;
+      background: rgba(8, 10, 13, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .crumb-sep { color: var(--text-muted); }
+    .crumb-active { color: var(--cyan); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .repo-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      white-space: nowrap;
+      transition: border-color 0.15s ease;
+    }
+
+    .repo-pill:hover { border-color: rgba(245, 158, 11, 0.55); }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+    }
+
+    .hero { max-width: 820px; margin-bottom: 42px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 16px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.07;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      max-width: 700px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 7px;
+      background: var(--amber);
+      color: #080A0D;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--amber);
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover { border-color: rgba(34, 211, 238, 0.5); background: var(--surface-2); }
+
+    .credit-line {
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .credit-line a { color: var(--text-secondary); border-bottom: 1px solid var(--border-strong); }
+    .credit-line a:hover { color: var(--cyan); border-color: var(--cyan); }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-bottom: 84px;
+    }
+
+    .stat-cell { padding: 20px 22px; border-right: 1px solid var(--border); }
+    .stat-cell:last-child { border-right: none; }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .stat-val.amber { color: var(--amber); }
+    .stat-val.cyan { color: var(--cyan); }
+    .stat-lbl { font-size: 12.5px; color: var(--text-secondary); }
+
+    .section { margin-bottom: 88px; scroll-margin-top: 78px; }
+
+    .section-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .sec-index {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .section h2 {
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .sec-desc {
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .sec-desc code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--cyan);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .arch-shell {
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .arch-canvas-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .arch-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .arch-svg { width: 100%; height: auto; display: block; }
+    .arch-node { cursor: pointer; }
+    .arch-node rect { transition: stroke 0.16s ease, fill 0.16s ease; }
+    .arch-node:hover rect { stroke: rgba(34, 211, 238, 0.75); fill: #151C25; }
+    .arch-node.active rect { stroke: var(--amber); stroke-width: 1.6; fill: #171D26; }
+
+    .arch-edge { stroke: rgba(255, 255, 255, 0.16); stroke-width: 1.35; fill: none; transition: stroke 0.16s ease; }
+    .arch-edge.active { stroke: var(--cyan); stroke-width: 1.8; }
+
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .insp-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .insp-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .insp-body { font-size: 14px; color: var(--text-secondary); line-height: 1.65; }
+
+    .tool-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+
+    .tool-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      color: var(--cyan);
+    }
+
+    .insp-example {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .insp-example strong { color: var(--amber); font-weight: 500; }
+
+    .prereq-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+
+    .prereq-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .prereq-pill strong { color: var(--text); font-weight: 600; }
+
+    .code-card {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-lang { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary); }
+    .code-actions { display: flex; align-items: center; gap: 8px; }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 5px 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .copy-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.3); }
+    .copy-btn.copied { color: var(--green); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+    .copy-btn.amber-btn { color: #080A0D; background: var(--amber); border-color: var(--amber); font-weight: 600; }
+    .copy-btn.amber-btn:hover { opacity: 0.9; }
+
+    pre.code-body {
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: #E6EDF5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    pre.code-body.wrap-code { white-space: pre-wrap; word-break: break-word; }
+
+    .c-comment { color: #647082; }
+    .c-cmd { color: var(--cyan); }
+
+    .enrich-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .enrich-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .enrich-cmd { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); word-break: break-word; }
+    .enrich-desc { font-size: 13px; color: var(--text-secondary); }
+
+    .mcp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active { background: var(--amber-soft); color: var(--amber); }
+
+    .mcp-note {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      padding: 13px 16px;
+      border-left: 2px solid var(--cyan);
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .mcp-note code { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); }
+
+    details.tools-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.tools-drawer summary {
+      list-style: none;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text);
+      user-select: none;
+    }
+
+    details.tools-drawer summary::-webkit-details-marker { display: none; }
+    .drawer-badge { font-size: 11px; color: var(--amber); }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+    }
+
+    .tool-row { padding: 13px 18px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .tool-row:nth-child(2n) { border-right: none; }
+    .tool-name { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); margin-bottom: 4px; }
+    .tool-desc { font-size: 12.5px; color: var(--text-secondary); }
+
+    .agent-scroll { max-height: 410px; overflow-y: auto; }
+
+    .wb-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-box label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .field-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .field-box input::placeholder { color: #4A5568; }
+
+    .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .preset-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-right: 4px; }
+
+    .preset-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-chip:hover { border-color: rgba(245, 158, 11, 0.5); color: var(--amber); }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .wf-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px 15px;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .wf-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .wf-card.active { border-color: var(--amber); background: rgba(245, 158, 11, 0.06); }
+    .wf-num { font-family: var(--font-mono); font-size: 10.5px; color: var(--amber); margin-bottom: 4px; }
+    .wf-title { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+    .wf-sub { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 36px 24px 48px;
+      background: #06080A;
+    }
+
+    .footer-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .disclaimer { font-size: 13px; color: var(--text-secondary); line-height: 1.65; }
+    .disclaimer strong { color: var(--text); }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover { color: var(--amber); }
+
+    @media (max-width: 940px) {
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-cell:nth-child(2) { border-right: none; }
+      .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .arch-shell { grid-template-columns: 1fr; }
+      .workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-wrap { grid-template-columns: 1fr; }
+      .footer-links { justify-content: flex-start; }
+    }
+
+    @media (max-width: 680px) {
+      .wrap { padding: 44px 16px 72px; }
+      .topbar-inner { padding: 0 16px; }
+      .nav-links { display: none; }
+      .enrich-grid, .tools-grid, .wb-inputs, .workflow-grid { grid-template-columns: 1fr; }
+      .tool-row { border-right: none; }
+      .stat-cell { padding: 16px; }
+      .stat-val { font-size: 20px; }
+      pre.code-body { font-size: 12px; padding: 14px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="crumb">
+        <a href="/" style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="brand-mark">M</span>
+          <span>maxdeg0.xyz</span>
+        </a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-active">hexbrain</span>
+      </div>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#architecture">Architecture</a>
+        <a href="#install">Install</a>
+        <a href="#mcp">MCP Config</a>
+        <a href="#agent-md">AGENT.md</a>
+        <a href="#workbench">Workbench</a>
+      </nav>
+
+      <a class="repo-pill" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Official Repo &#8599;</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Field Playbook · Local Bug Bounty MCP Agent</div>
+      <h1>Build Your Own Local Bug Bounty AI Agent</h1>
+      <p class="hero-lead">
+        Stop hunting blind with generic LLM prompts. Connect <strong>HexBrain's local MCP server</strong> directly to Claude Code, Cursor, or Claude Desktop so your agent queries real disclosed HackerOne write-ups, exploited CVEs, WAF bypass passages, and PayloadsAllTheThings on your own machine.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#install">Start 3-Command Setup &darr;</a>
+        <a class="btn-secondary" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">github.com/hackerspider1/hexbrainai.com &#8599;</a>
+      </div>
+      <p class="credit-line">
+        Powered by <a href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">HexBrain</a> by <a href="https://github.com/hackerspider1" target="_blank" rel="noopener noreferrer">@hackerspider1</a> · Guide curated by <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">@MAXdeg0</a>.
+      </p>
+    </section>
+
+    <section class="stats-strip" aria-label="Verified HexBrain dataset metrics">
+      <div class="stat-cell">
+        <div class="stat-val amber">15,316</div>
+        <div class="stat-lbl">Disclosed HackerOne reports</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val">430</div>
+        <div class="stat-lbl">Bug bounty programs indexed</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val">405,000+</div>
+        <div class="stat-lbl">CVEs + CISA KEV &amp; EPSS scores</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val cyan">100% Local</div>
+        <div class="stat-lbl">Single SQLite DB + 11 MCP tools</div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="section-top">
+        <div>
+          <div class="sec-index">01 / Architecture</div>
+          <h2>How the Local Bug Bounty Agent Works</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        HexBrain stores its entire vulnerability corpus in one local SQLite file (<code>data/hexbrain.db</code>) and exposes 11 read-only tools over Streamable HTTP at <code>/api/mcp</code>. Click any node below to inspect the exact MCP tools and data flow.
+      </p>
+
+      <div class="arch-shell">
+        <div class="arch-canvas-card">
+          <div class="arch-hint">
+            <span>Interactive System Graph</span>
+            <span style="color:var(--cyan);">Click any node to inspect</span>
+          </div>
+
+          <svg class="arch-svg" viewBox="0 0 672 360" role="img" aria-label="Interactive HexBrain MCP agent architecture diagram">
+            <path id="edge-agent-mcp" class="arch-edge active" d="M 164 180 L 214 180" />
+            <path id="edge-mcp-h1" class="arch-edge active" d="M 358 148 C 384 148, 384 62, 412 62" />
+            <path id="edge-mcp-cve" class="arch-edge active" d="M 358 168 C 384 168, 384 140, 412 140" />
+            <path id="edge-mcp-pay" class="arch-edge active" d="M 358 192 C 384 192, 384 218, 412 218" />
+            <path id="edge-mcp-sub" class="arch-edge active" d="M 358 212 C 384 212, 384 296, 412 296" />
+            <path id="edge-out" class="arch-edge" d="M 286 226 L 286 306 L 164 306" stroke-dasharray="4 4" />
+
+            <g class="arch-node active" data-node="agent" tabindex="0" role="button" aria-label="Your AI Agent">
+              <rect x="14" y="132" width="150" height="96" rx="9" fill="#11161E" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
+              <text x="28" y="158" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">CLIENT</text>
+              <text x="28" y="180" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="14" font-weight="600">Your AI Agent</text>
+              <text x="28" y="200" fill="#9AA5B4" font-family="JetBrains Mono, monospace" font-size="10.5">Claude Code / Cursor</text>
+              <text x="28" y="216" fill="#647082" font-family="JetBrains Mono, monospace" font-size="10">+ AGENT.md rules</text>
+            </g>
+
+            <g class="arch-node" data-node="mcp" tabindex="0" role="button" aria-label="HexBrain Local MCP Server">
+              <rect x="214" y="132" width="144" height="94" rx="9" fill="#11161E" stroke="rgba(34,211,238,0.45)" stroke-width="1.3" />
+              <text x="228" y="157" fill="#22D3EE" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">LOCAL MCP</text>
+              <text x="228" y="179" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="14" font-weight="600">HexBrain Server</text>
+              <text x="228" y="199" fill="#9AA5B4" font-family="JetBrains Mono, monospace" font-size="10.5">localhost:3210</text>
+              <text x="228" y="215" fill="#22D3EE" font-family="JetBrains Mono, monospace" font-size="10">/api/mcp (11 tools)</text>
+            </g>
+
+            <g class="arch-node" data-node="reports" tabindex="0" role="button" aria-label="15,316 HackerOne Reports">
+              <rect x="412" y="28" width="246" height="66" rx="8" fill="#11161E" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" />
+              <text x="426" y="51" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10">CORPUS 01</text>
+              <text x="426" y="70" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="13.5" font-weight="600">15,316 HackerOne Reports</text>
+              <text x="426" y="85" fill="#647082" font-family="JetBrains Mono, monospace" font-size="10">Full write-ups, bounties, classes</text>
+            </g>
+
+            <g class="arch-node" data-node="cves" tabindex="0" role="button" aria-label="405K CVEs and Nuclei">
+              <rect x="412" y="106" width="246" height="66" rx="8" fill="#11161E" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" />
+              <text x="426" y="129" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10">CORPUS 02</text>
+              <text x="426" y="148" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="13.5" font-weight="600">405,000+ CVEs + KEV/EPSS</text>
+              <text x="426" y="163" fill="#647082" font-family="JetBrains Mono, monospace" font-size="10">Nuclei templates &amp; version fit</text>
+            </g>
+
+            <g class="arch-node" data-node="payloads" tabindex="0" role="button" aria-label="PayloadsAllTheThings and Bypasses">
+              <rect x="412" y="184" width="246" height="66" rx="8" fill="#11161E" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" />
+              <text x="426" y="207" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10">CORPUS 03</text>
+              <text x="426" y="226" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="13.5" font-weight="600">Payloads &amp; WAF Bypasses</text>
+              <text x="426" y="241" fill="#647082" font-family="JetBrains Mono, monospace" font-size="10">PayloadsAllTheThings + 60 classes</text>
+            </g>
+
+            <g class="arch-node" data-node="surface" tabindex="0" role="button" aria-label="Program Subdomain Surface">
+              <rect x="412" y="262" width="246" height="66" rx="8" fill="#11161E" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" />
+              <text x="426" y="285" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10">CORPUS 04</text>
+              <text x="426" y="304" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="13.5" font-weight="600">Program Attack Surface</text>
+              <text x="426" y="319" fill="#647082" font-family="JetBrains Mono, monospace" font-size="10">Chaos public subdomain dataset</text>
+            </g>
+
+            <g class="arch-node" data-node="output" tabindex="0" role="button" aria-label="Scoped Recon and PoC Report">
+              <rect x="14" y="268" width="150" height="72" rx="8" fill="#11161E" stroke="rgba(52,211,153,0.35)" stroke-width="1.1" />
+              <text x="28" y="290" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="10">OUTPUT</text>
+              <text x="28" y="310" fill="#F3F5F8" font-family="Inter, sans-serif" font-size="13" font-weight="600">Scoped Recon &amp; PoC</text>
+              <text x="28" y="326" fill="#647082" font-family="JetBrains Mono, monospace" font-size="10">Triage-ready report</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside class="inspector" id="arch-inspector" aria-live="polite">
+          <div>
+            <div class="insp-kicker" id="insp-kicker">CLIENT LAYER</div>
+            <h3 class="insp-title" id="insp-title">Your AI Agent (Claude Code / Cursor)</h3>
+            <p class="insp-body" id="insp-body"></p>
+            <div class="tool-chips" id="insp-tools"></div>
+          </div>
+          <div class="insp-example" id="insp-example"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="section-top">
+        <div>
+          <div class="sec-index">02 / Local Install</div>
+          <h2>Spin Up HexBrain Locally in 3 Commands</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Everything runs off a single SQLite file (<code>data/hexbrain.db</code>) using Node's built-in SQLite module — no Docker, Postgres, or external API key required for local use.
+      </p>
+
+      <div class="prereq-bar">
+        <span class="prereq-pill"><strong>Runtime:</strong> Node.js 22.5+ (built-in SQLite)</span>
+        <span class="prereq-pill"><strong>Package Manager:</strong> pnpm 10+</span>
+        <span class="prereq-pill"><strong>Local Endpoint:</strong> http://localhost:3210/api/mcp</span>
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-lang">bash — quickstart (verified from hackerspider1/hexbrainai.com)</span>
+          <button class="copy-btn" type="button" data-copy-target="install-code">Copy</button>
+        </div>
+        <pre class="code-body" id="install-code"><span class="c-comment"># 1. Clone the official repository</span>
+<span class="c-cmd">git clone</span> https://github.com/hackerspider1/hexbrainai.com.git
+<span class="c-cmd">cd</span> hexbrainai.com
+
+<span class="c-comment"># 2. Install dependencies &amp; import ~15,000 public HackerOne reports (takes a few seconds)</span>
+<span class="c-cmd">pnpm install</span>
+<span class="c-cmd">pnpm ingest:import</span>
+
+<span class="c-comment"># 3. Start HexBrain locally (Web UI + MCP server at /api/mcp)</span>
+<span class="c-cmd">pnpm dev --port 3210</span></pre>
+      </div>
+
+      <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:10px;">
+        <strong style="color:var(--text);">Optional full-corpus enrichment:</strong> Run these verified ingest scripts anytime to populate full write-ups, WAF bypasses, PayloadsAllTheThings, CISA KEV/EPSS CVEs, and Chaos subdomains locally:
+      </p>
+      <div class="enrich-grid">
+        <div class="enrich-item">
+          <span class="enrich-cmd">pnpm ingest:payloads</span>
+          <span class="enrich-desc">Imports PayloadsAllTheThings for 60+ bug classes and filter-bypass variants.</span>
+        </div>
+        <div class="enrich-item">
+          <span class="enrich-cmd">pnpm ingest:cves</span>
+          <span class="enrich-desc">Imports nuclei-templates CVE checks, CISA KEV exploited list, and EPSS scores.</span>
+        </div>
+        <div class="enrich-item">
+          <span class="enrich-cmd">pnpm ingest:details --max 20000 &amp;&amp; pnpm ingest:index</span>
+          <span class="enrich-desc">Fetches full public HackerOne write-ups (resumable) and indexes bypass passages.</span>
+        </div>
+        <div class="enrich-item">
+          <span class="enrich-cmd">pnpm ingest:subdomains &amp;&amp; pnpm ingest:status</span>
+          <span class="enrich-desc">Downloads Chaos public subdomains per program and prints stored dataset counts.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mcp">
+      <div class="section-top">
+        <div>
+          <div class="sec-index">03 / MCP Connection</div>
+          <h2>Connect HexBrain MCP to Your Agent</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        HexBrain serves a stateless <strong>Streamable HTTP</strong> MCP endpoint at <code>/api/mcp</code>. Against your local copy (<code>localhost:3210</code>), no API key is needed unless you enable Google sign-in.
+      </p>
+
+      <div class="mcp-controls">
+        <div class="tab-group" role="tablist" aria-label="MCP client selector">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-client="claude-code">Claude Code</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-client="cursor">Cursor</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-client="claude-desktop">Claude Desktop / JSON</button>
+        </div>
+
+        <div class="mode-toggle" role="group" aria-label="Endpoint mode">
+          <button class="mode-btn active" type="button" data-mode="local">Local (No Key)</button>
+          <button class="mode-btn" type="button" data-mode="hosted">Hosted (hexbrainai.com)</button>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-lang" id="mcp-filename">terminal — Claude Code CLI</span>
+          <button class="copy-btn" type="button" data-copy-target="mcp-code">Copy</button>
+        </div>
+        <pre class="code-body" id="mcp-code"></pre>
+      </div>
+
+      <div class="mcp-note" id="mcp-note"></div>
+
+      <details class="tools-drawer">
+        <summary>
+          <span>Inspect all 11 verified HexBrain MCP tools</span>
+          <span class="drawer-badge">READ-ONLY · /api/mcp &#9662;</span>
+        </summary>
+        <div class="tools-grid">
+          <div class="tool-row"><div class="tool-name">hexbrain_list_classes</div><div class="tool-desc">Lists vulnerability classes and HackerOne weaknesses with report counts.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_search_reports</div><div class="tool-desc">Full-text search filtered by class, weakness, program, severity, bounty, and status.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_get_report</div><div class="tool-desc">Fetches one disclosed HackerOne report in full, including its write-up.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_plan_tests</div><div class="tool-desc">Describe a feature; returns bug classes real reports found in similar features.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_get_attack_surface</div><div class="tool-desc">Known subdomains for a program from Chaos, filterable by domain or substring.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_find_cves</div><div class="tool-desc">CVEs matching target technologies with CISA KEV status, EPSS score, and nuclei check.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_get_cve</div><div class="tool-desc">Full details for a single CVE alongside its detection request.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_find_bypasses</div><div class="tool-desc">How researchers bypassed WAFs, filters, CSP, 2FA, or prior fixes with passages.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_find_payloads</div><div class="tool-desc">PayloadsAllTheThings techniques and filter-bypass variants across 60+ bug classes.</div></div>
+          <div class="tool-row"><div class="tool-name">hexbrain_get_testing_playbook</div><div class="tool-desc">Top reports for a bug class with reproduction steps, requests, and common chains.</div></div>
+          <div class="tool-row" style="grid-column: 1 / -1; border-right: none;"><div class="tool-name">hexbrain_get_program_history</div><div class="tool-desc">What has been reported on a program, what it paid, what closes as informative/N/A, and under-tested classes.</div></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="section" id="agent-md">
+      <div class="section-top">
+        <div>
+          <div class="sec-index">04 / Agent Instructions</div>
+          <h2>Drop-In <code>AGENT.md</code> System Prompt</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Save this file in your workspace root (or paste into <code>CLAUDE.md</code> / Cursor Rules). It forces your AI agent to verify authorized scope first, ground every test plan in HexBrain's real disclosed reports, and produce clean HackerOne triage write-ups.
+      </p>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-lang">AGENT.md — Scoped Bug Bounty Research Agent</span>
+          <div class="code-actions">
+            <button class="copy-btn" type="button" data-copy-target="agent-md-code">Copy</button>
+            <button class="copy-btn amber-btn" type="button" id="download-agent-btn">Download AGENT.md</button>
+          </div>
+        </div>
+        <pre class="code-body wrap-code agent-scroll" id="agent-md-code"># AGENT.md — Local Bug Bounty Research Agent (HexBrain MCP)
+
+## 0. Hard Authorization &amp; Scope Gate
+- NEVER run active tests, send requests, or recommend attacking any host unless the user explicitly confirms it is inside an authorized bug bounty program or written penetration test scope.
+- Treat Chaos subdomains returned by `hexbrain_get_attack_surface` as historical reconnaissance leads ONLY — never as proof of scope. Always remind the researcher to verify each host against the program's live policy page.
+- Never fabricate vulnerability findings, HTTP responses, or bounty estimates.
+
+## 1. Research-First Workflow (Mandatory MCP Order)
+When the user gives you an authorized program, feature, or tech stack, execute this exact sequence before suggesting test cases:
+
+1. **Program Baseline**
+   - Call `hexbrain_get_program_history` for the program (if listed).
+   - Identify: (a) highest-paying bug classes, (b) classes frequently closed as Informative / N/A / Duplicate, and (c) rarely reported high-impact classes.
+   - Call `hexbrain_get_attack_surface` filtered by high-signal terms (`api`, `auth`, `admin`, `staging`, `dev`, `internal`, `oauth`, `graphql`).
+
+2. **Feature-to-Vulnerability Mapping**
+   - Call `hexbrain_plan_tests` with a concrete description of the target feature (e.g., "webhook delivery", "multi-tenant role invites", "PDF export").
+   - Call `hexbrain_get_testing_playbook` for the top 2–3 candidate bug classes.
+   - Read at least 1–2 full write-ups via `hexbrain_get_report` so your test plan mirrors real accepted submissions.
+
+3. **Stack CVE &amp; Defense Bypass Check**
+   - If versions or technologies are known, call `hexbrain_find_cves` and prioritize CISA KEV (exploited in the wild) and high-EPSS entries. Pull full detection checks with `hexbrain_get_cve`.
+   - When the researcher hits a WAF, sanitizer, CSP, or 2FA check, call `hexbrain_find_bypasses` and `hexbrain_find_payloads` to retrieve documented bypass passages and filter variants.
+
+## 2. Output Format for Test Plans
+Deliver a tight, actionable dossier:
+- **In-Scope Verification Checklist** (assets to confirm against live policy)
+- **Top 3 Hypotheses** (ranked by signal vs. duplicate risk, citing real HackerOne report IDs from HexBrain)
+- **Minimal Verification Steps** (safe, non-destructive proof steps — e.g., reading your own second test account's resource for IDOR, DNS callback for blind SSRF)
+- **Stop Conditions** (when to pivot if a control is properly enforced)
+
+## 3. HackerOne Report Drafting Standard
+When asked to write up a confirmed finding:
+- Structure: `Summary` -&gt; `Severity &amp; CWE` -&gt; `Affected Asset &amp; Endpoint` -&gt; `Steps to Reproduce` (minimal, deterministic HTTP requests) -&gt; `Security Impact` -&gt; `Remediation`.
+- Cite comparable disclosed reports from `hexbrain_search_reports` only to calibrate severity justification — never inflate impact.</pre>
+      </div>
+    </section>
+
+    <section class="section" id="workbench">
+      <div class="section-top">
+        <div>
+          <div class="sec-index">05 / Interactive Workbench</div>
+          <h2>6 Ready-to-Run Bug-Hunting Prompts</h2>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Enter an authorized target program and tech stack below (or click a preset) to live-interpolate all 6 HexBrain MCP workflows, then copy straight into Claude Code or Cursor.
+      </p>
+
+      <div class="wb-inputs">
+        <div class="field-box">
+          <label for="wb-target">Authorized Program / Target</label>
+          <input id="wb-target" type="text" placeholder="e.g. Acme Fintech (in-scope program)" value="Acme Fintech (authorized scope)" />
+        </div>
+        <div class="field-box">
+          <label for="wb-stack">Tech Stack / Feature Under Test</label>
+          <input id="wb-stack" type="text" placeholder="e.g. Node.js REST API, GraphQL, OAuth2, AWS S3" value="Node.js API, OAuth2 SSO, webhook delivery, AWS S3" />
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label">Presets:</span>
+        <button class="preset-chip" type="button" data-p-target="Acme Fintech (authorized scope)" data-p-stack="Node.js API, OAuth2 SSO, webhook delivery, AWS S3">Fintech Node.js API</button>
+        <button class="preset-chip" type="button" data-p-target="Shopify (authorized public program)" data-p-stack="Multi-tenant GraphQL API, staff permissions, app webhooks">Multi-Tenant SaaS</button>
+        <button class="preset-chip" type="button" data-p-target="CloudDocs Portal (authorized scope)" data-p-stack="Next.js, Nginx 1.24, headless Chrome PDF export, JWT auth">Next.js + PDF Export</button>
+      </div>
+
+      <div class="workflow-grid" id="workflow-grid">
+        <button class="wf-card active" type="button" data-wf="history">
+          <div class="wf-num">WORKFLOW 01</div>
+          <div class="wf-title">Target Stack History</div>
+          <div class="wf-sub">Map past payouts, noisy N/A classes, and high-signal subdomains.</div>
+        </button>
+        <button class="wf-card" type="button" data-wf="idor">
+          <div class="wf-num">WORKFLOW 02</div>
+          <div class="wf-title">IDOR &amp; Access Control</div>
+          <div class="wf-sub">Pull multi-tenant authz playbooks and real accepted write-ups.</div>
+        </button>
+        <button class="wf-card" type="button" data-wf="ssrf">
+          <div class="wf-num">WORKFLOW 03</div>
+          <div class="wf-title">SSRF &amp; Cloud Metadata</div>
+          <div class="wf-sub">Combine webhook/PDF SSRF playbooks with documented filter bypasses.</div>
+        </button>
+        <button class="wf-card" type="button" data-wf="auth">
+          <div class="wf-num">WORKFLOW 04</div>
+          <div class="wf-title">Auth / OAuth / JWT Bypass</div>
+          <div class="wf-sub">Search disclosed OAuth redirect, token confusion, and 2FA bypasses.</div>
+        </button>
+        <button class="wf-card" type="button" data-wf="cve">
+          <div class="wf-num">WORKFLOW 05</div>
+          <div class="wf-title">Exploited CVE Triage</div>
+          <div class="wf-sub">Filter stack technologies by CISA KEV, high EPSS, and nuclei checks.</div>
+        </button>
+        <button class="wf-card" type="button" data-wf="report">
+          <div class="wf-num">WORKFLOW 06</div>
+          <div class="wf-title">HackerOne Report Writer</div>
+          <div class="wf-sub">Turn verified PoC notes into a clean, triage-ready submission.</div>
+        </button>
+      </div>
+
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-lang" id="wb-header">prompt — Workflow 01: Target Stack History</span>
+          <button class="copy-btn amber-btn" type="button" data-copy-target="wb-prompt">Copy Prompt</button>
+        </div>
+        <pre class="code-body wrap-code" id="wb-prompt"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-wrap">
+      <div class="disclaimer">
+        <strong>Authorized Research Only.</strong> This playbook is strictly for educational use and authorized, in-scope bug bounty or penetration testing engagements. Always verify live program scope before testing any asset. HexBrain is an independent open-source project by <a href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">@hackerspider1</a>, not affiliated with HackerOne.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">Official HexBrain Repo &#8599;</a>
+        <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">@MAXdeg0</a>
+        <a href="https://youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://t.me/max_lab_1" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="mailto:collab@maxdeg0.xyz">collab@maxdeg0.xyz</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const el = document.getElementById(btn.dataset.copyTarget);
+        if (!el) return;
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(el.innerText);
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('copied');
+          }, 1800);
+        } catch {
+          btn.textContent = 'Select & Copy';
+          setTimeout(() => { btn.textContent = orig; }, 1800);
+        }
+      });
+    });
+
+    const ARCH_DATA = {
+      agent: {
+        kicker: 'CLIENT LAYER',
+        title: 'Your AI Agent (Claude Code / Cursor)',
+        body: "Acts as the reasoning loop. Driven by your drop-in AGENT.md, it verifies authorized scope first, breaks a target feature into hypotheses, and calls HexBrain's read-only MCP tools instead of guessing payloads from stale training weights.",
+        tools: ['Streamable HTTP Client', 'AGENT.md', 'Read-Only MCP'],
+        example: '<strong>Agent loop:</strong> Target feature -&gt; call hexbrain_plan_tests -&gt; read top write-up -&gt; pull bypasses -&gt; verify safely in scope.',
+        edges: ['edge-agent-mcp']
+      },
+      mcp: {
+        kicker: 'TRANSPORT LAYER',
+        title: 'HexBrain Local MCP Server (/api/mcp)',
+        body: 'Stateless Streamable HTTP JSON-RPC endpoint running inside Next.js on localhost:3210. Exposes 11 read-only tools plus built-in MCP prompts (like hunt_program) backed directly by data/hexbrain.db with zero external API keys needed locally.',
+        tools: ['POST /api/mcp', 'GET /api/v1/openapi.json', 'SQLite FTS'],
+        example: '<strong>CLI wire-up:</strong> claude mcp add --transport http hexbrain http://localhost:3210/api/mcp',
+        edges: ['edge-agent-mcp', 'edge-mcp-h1', 'edge-mcp-cve', 'edge-mcp-pay', 'edge-mcp-sub', 'edge-out']
+      },
+      reports: {
+        kicker: 'KNOWLEDGE CORPUS 01',
+        title: '15,316 Disclosed HackerOne Reports',
+        body: 'Full-text searchable archive of publicly disclosed HackerOne submissions across 430 programs, grouped by vulnerability class, CWE weakness, severity, bounty payout, and closure status (valid, informative, N/A, duplicate).',
+        tools: ['hexbrain_search_reports', 'hexbrain_get_report', 'hexbrain_get_program_history', 'hexbrain_get_testing_playbook', 'hexbrain_plan_tests', 'hexbrain_list_classes'],
+        example: '<strong>Example call:</strong> hexbrain_get_testing_playbook({ topic: "IDOR", program: "Shopify" })',
+        edges: ['edge-agent-mcp', 'edge-mcp-h1']
+      },
+      cves: {
+        kicker: 'KNOWLEDGE CORPUS 02',
+        title: '405,000+ CVEs + CISA KEV & EPSS',
+        body: 'Combines cve.now product/version metadata, CISA Known Exploited Vulnerabilities (KEV), EPSS exploitation likelihood scores, and nuclei-templates detection requests so your agent prioritizes real-world exploitable CVEs first.',
+        tools: ['hexbrain_find_cves', 'hexbrain_get_cve'],
+        example: '<strong>Example call:</strong> hexbrain_find_cves({ tech: "nginx 1.24" }) -&gt; KEV flag + EPSS + nuclei check',
+        edges: ['edge-agent-mcp', 'edge-mcp-cve']
+      },
+      payloads: {
+        kicker: 'KNOWLEDGE CORPUS 03',
+        title: 'PayloadsAllTheThings & Bypass Index',
+        body: 'Indexes both the MIT-licensed PayloadsAllTheThings collection across 60+ bug classes and real passages extracted from HackerOne write-ups showing how researchers bypassed WAFs, CSPs, sanitizers, 2FA, and incomplete fixes.',
+        tools: ['hexbrain_find_bypasses', 'hexbrain_find_payloads'],
+        example: '<strong>Example call:</strong> hexbrain_find_bypasses({ defence: "WAF", topic: "SSRF" })',
+        edges: ['edge-agent-mcp', 'edge-mcp-pay']
+      },
+      surface: {
+        kicker: 'KNOWLEDGE CORPUS 04',
+        title: 'Program Subdomain Attack Surface',
+        body: 'Stores compressed Chaos public subdomain lists per program in data/subdomains. Lets your agent filter for high-value prefixes like admin, staging, dev, api, oauth, or internal before you verify live scope.',
+        tools: ['hexbrain_get_attack_surface'],
+        example: '<strong>Example call:</strong> hexbrain_get_attack_surface({ program: "Shopify", contains: "api" })',
+        edges: ['edge-agent-mcp', 'edge-mcp-sub']
+      },
+      output: {
+        kicker: 'ACTIONABLE DELIVERABLE',
+        title: 'Scoped Recon Plan & HackerOne PoC Report',
+        body: 'Your agent synthesizes historical program signal, real write-up chains, and safe verification steps into a prioritized testing checklist — and drafts a clean, evidence-backed HackerOne submission once you confirm a bug.',
+        tools: ['Scope Checklist', 'Minimal PoC', 'CWE & Impact Calibration'],
+        example: '<strong>Output:</strong> Ranked hypotheses with real HackerOne report IDs + non-destructive verification steps.',
+        edges: ['edge-agent-mcp', 'edge-out']
+      }
+    };
+
+    const inspKicker = document.getElementById('insp-kicker');
+    const inspTitle = document.getElementById('insp-title');
+    const inspBody = document.getElementById('insp-body');
+    const inspTools = document.getElementById('insp-tools');
+    const inspExample = document.getElementById('insp-example');
+
+    function selectArchNode(key) {
+      const d = ARCH_DATA[key];
+      if (!d) return;
+      document.querySelectorAll('.arch-node').forEach(n => n.classList.toggle('active', n.dataset.node === key));
+      document.querySelectorAll('.arch-edge').forEach(e => e.classList.toggle('active', d.edges.includes(e.id)));
+      inspKicker.textContent = d.kicker;
+      inspTitle.textContent = d.title;
+      inspBody.textContent = d.body;
+      inspTools.innerHTML = d.tools.map(t => '<span class="tool-chip">' + t + '</span>').join('');
+      inspExample.innerHTML = d.example;
+    }
+
+    document.querySelectorAll('.arch-node').forEach((node) => {
+      node.addEventListener('click', () => selectArchNode(node.dataset.node));
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectArchNode(node.dataset.node); }
+      });
+    });
+    selectArchNode('agent');
+
+    let currentClient = 'claude-code';
+    let currentMode = 'local';
+    const NL = String.fromCharCode(10);
+
+    const MCP_CONFIGS = {
+      'claude-code': {
+        local: {
+          label: 'terminal — Claude Code CLI (Local, no API key needed)',
+          code: 'claude mcp add --transport http hexbrain http://localhost:3210/api/mcp',
+          note: '<strong>Verify connection:</strong> Run <code>claude mcp list</code> and confirm <code>hexbrain</code> is connected. Make sure <code>pnpm dev --port 3210</code> is running in another terminal.'
+        },
+        hosted: {
+          label: 'terminal — Claude Code CLI (Hosted hexbrainai.com)',
+          code: 'claude mcp add --transport http hexbrain https://hexbrainai.com/api/mcp \\' + NL + '  --header "Authorization: Bearer <YOUR_HEXBRAIN_KEY>"',
+          note: '<strong>API Key:</strong> Sign in on <code>https://hexbrainai.com/account</code> to generate a Bearer key (rate limit: 90 req/min, 5,000/day per account).'
+        }
+      },
+      'cursor': {
+        local: {
+          label: '.cursor/mcp.json — Cursor (Local Streamable HTTP)',
+          code: JSON.stringify({ mcpServers: { hexbrain: { url: "http://localhost:3210/api/mcp" } } }, null, 2),
+          note: '<strong>Where to save:</strong> Place in <code>.cursor/mcp.json</code> inside your bug-bounty workspace (or global <code>~/.cursor/mcp.json</code>), then reload MCP servers in Cursor Settings.'
+        },
+        hosted: {
+          label: '.cursor/mcp.json — Cursor (Hosted hexbrainai.com)',
+          code: JSON.stringify({ mcpServers: { hexbrain: { url: "https://hexbrainai.com/api/mcp", headers: { Authorization: "Bearer <YOUR_HEXBRAIN_KEY>" } } } }, null, 2),
+          note: '<strong>Hosted endpoint:</strong> Replace <code>&lt;YOUR_HEXBRAIN_KEY&gt;</code> with a key created on <code>hexbrainai.com/account</code>.'
+        }
+      },
+      'claude-desktop': {
+        local: {
+          label: 'claude_desktop_config.json — Local Streamable HTTP via mcp-remote',
+          code: JSON.stringify({ mcpServers: { hexbrain: { command: "npx", args: ["-y", "mcp-remote", "http://localhost:3210/api/mcp"] } } }, null, 2),
+          note: '<strong>Why mcp-remote?</strong> HexBrain exposes Streamable HTTP at <code>/api/mcp</code>. If your desktop client only accepts stdio servers in JSON, <code>mcp-remote</code> bridges it cleanly to <code>localhost:3210/api/mcp</code>. Clients with native HTTP MCP connectors can connect directly to the URL.'
+        },
+        hosted: {
+          label: 'claude_desktop_config.json — Hosted hexbrainai.com via mcp-remote',
+          code: JSON.stringify({ mcpServers: { hexbrain: { command: "npx", args: ["-y", "mcp-remote", "https://hexbrainai.com/api/mcp", "--header", "Authorization:Bearer <YOUR_HEXBRAIN_KEY>"] } } }, null, 2),
+          note: '<strong>REST Alternative:</strong> Any tool or GPT Action can also call <code>GET/POST https://hexbrainai.com/api/v1/&lt;tool&gt;</code> using the schema at <code>/api/v1/openapi.json</code>.'
+        }
+      }
+    };
+
+    const mcpFilename = document.getElementById('mcp-filename');
+    const mcpCode = document.getElementById('mcp-code');
+    const mcpNote = document.getElementById('mcp-note');
+
+    function renderMcp() {
+      const cfg = MCP_CONFIGS[currentClient][currentMode];
+      mcpFilename.textContent = cfg.label;
+      mcpCode.textContent = cfg.code;
+      mcpNote.innerHTML = cfg.note;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentClient = btn.dataset.client;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        renderMcp();
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderMcp();
+      });
+    });
+    renderMcp();
+
+    document.getElementById('download-agent-btn').addEventListener('click', () => {
+      const text = document.getElementById('agent-md-code').innerText;
+      const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'AGENT.md';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    const targetInput = document.getElementById('wb-target');
+    const stackInput = document.getElementById('wb-stack');
+    const wbHeader = document.getElementById('wb-header');
+    const wbPrompt = document.getElementById('wb-prompt');
+    let activeWf = 'history';
+
+    const WORKFLOWS = {
+      history: {
+        title: 'Workflow 01: Target Stack History',
+        build: (t, s) => [
+          'Use the HexBrain MCP server to build an authorized reconnaissance brief for ' + t + ' (stack/features: ' + s + ').',
+          '',
+          '1. Call hexbrain_get_program_history for "' + t + '" (or the closest matching program). Summarize:',
+          '   - Which vulnerability classes paid the highest bounties',
+          '   - Which classes frequently close as Informative, N/A, or Duplicate',
+          '   - High-impact classes that are rarely reported',
+          '2. Call hexbrain_get_attack_surface and filter for high-signal hostnames (api, auth, admin, staging, dev, internal, oauth). Flag every hostname as "must verify against live program scope".',
+          '3. Call hexbrain_plan_tests for "' + s + '" and give me a ranked 5-step starting plan with real HackerOne report IDs to study first.'
+        ].join(NL)
+      },
+      idor: {
+        title: 'Workflow 02: IDOR & Access Control',
+        build: (t, s) => [
+          'I am running an authorized bug bounty test on ' + t + ' focusing on broken access control and IDOR across: ' + s + '.',
+          '',
+          '1. Call hexbrain_get_testing_playbook with topic "IDOR" (and "Improper Access Control").',
+          '2. Call hexbrain_search_reports for multi-tenant, role-invite, UUID/GraphQL object-level authorization bugs relevant to "' + s + '".',
+          '3. Read the top 2 write-ups in full using hexbrain_get_report.',
+          '4. Build a safe two-account verification checklist (Account A = owner, Account B = low-priv/other tenant) listing exact endpoints, HTTP methods, and parameter mutations to test without touching other users\' data.'
+        ].join(NL)
+      },
+      ssrf: {
+        title: 'Workflow 03: SSRF & Cloud Metadata',
+        build: (t, s) => [
+          'I am testing an authorized target (' + t + ') with features that fetch remote URLs or render external input: ' + s + '.',
+          '',
+          '1. Call hexbrain_get_testing_playbook for "SSRF" and fetch 2 real disclosed write-ups with hexbrain_get_report.',
+          '2. Call hexbrain_find_bypasses for SSRF URL-parser, redirect, DNS rebinding, and IPv6/decimal filter bypasses.',
+          '3. Call hexbrain_find_payloads for SSRF and extract safe, non-destructive detection checks (out-of-band callback verification first, before checking cloud metadata protections).',
+          '4. Give me a structured test sequence ordered from safest OOB confirmation to filter-bypass edge cases.'
+        ].join(NL)
+      },
+      auth: {
+        title: 'Workflow 04: Auth / OAuth / JWT Bypass',
+        build: (t, s) => [
+          'Build a focused authentication and session-security test plan for authorized target ' + t + ' (' + s + ') using HexBrain MCP.',
+          '',
+          '1. Call hexbrain_plan_tests for "' + s + '" focusing on OAuth2 redirect_uri validation, state/PKCE flaws, JWT signature/claim confusion, and account takeover chains.',
+          '2. Call hexbrain_find_bypasses for 2FA, OAuth, and authentication filters to retrieve real bypass passages from disclosed reports.',
+          '3. Pull 2 high-severity write-ups via hexbrain_get_report and map their exact verification steps onto my test accounts.'
+        ].join(NL)
+      },
+      cve: {
+        title: 'Workflow 05: Exploited CVE Triage',
+        build: (t, s) => [
+          'Run a prioritized CVE triage for authorized target ' + t + ' running: ' + s + '.',
+          '',
+          '1. Call hexbrain_find_cves for each technology/version mentioned in "' + s + '".',
+          '2. Rank results strictly by: (a) CISA KEV exploited-in-the-wild status, (b) highest EPSS probability, and (c) clean version fit.',
+          '3. For the top 3 candidates, call hexbrain_get_cve to pull the full description and safe nuclei detection request.',
+          '4. Output a triage table with CVE ID, KEV/EPSS status, version range, and a non-destructive confirmation check.'
+        ].join(NL)
+      },
+      report: {
+        title: 'Workflow 06: HackerOne Report Writer',
+        build: (t, s) => [
+          'Draft a clean, triage-ready HackerOne submission for a confirmed in-scope finding on ' + t + ' (' + s + ').',
+          '',
+          'Before drafting:',
+          '1. Call hexbrain_search_reports for comparable disclosed bugs in the same weakness class to calibrate CWE classification and realistic severity justification.',
+          '2. Ask me for my verified reproduction notes / HTTP request-response pair if not yet pasted, then format the report with:',
+          '   - Concise Title & CWE',
+          '   - Executive Summary (3 sentences max)',
+          '   - Affected Asset & Exact Endpoint',
+          '   - Deterministic Steps to Reproduce (minimal PoC)',
+          '   - Real Security Impact (no exaggeration)',
+          '   - Concrete Remediation'
+        ].join(NL)
+      }
+    };
+
+    function renderWorkbench() {
+      const t = (targetInput.value || '').trim() || '[Authorized Program]';
+      const s = (stackInput.value || '').trim() || '[Target Tech Stack / Feature]';
+      const wf = WORKFLOWS[activeWf];
+      wbHeader.textContent = 'prompt — ' + wf.title;
+      wbPrompt.textContent = wf.build(t, s);
+    }
+
+    document.querySelectorAll('.wf-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        activeWf = card.dataset.wf;
+        document.querySelectorAll('.wf-card').forEach(c => c.classList.toggle('active', c === card));
+        renderWorkbench();
+      });
+    });
+
+    document.querySelectorAll('.preset-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        targetInput.value = chip.dataset.pTarget;
+        stackInput.value = chip.dataset.pStack;
+        renderWorkbench();
+      });
+    });
+
+    targetInput.addEventListener('input', renderWorkbench);
+    stackInput.addEventListener('input', renderWorkbench);
+    renderWorkbench();
+  </script>
+</body>
+</html>

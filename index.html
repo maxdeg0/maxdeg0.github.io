@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAXdeg0 — Security Research &amp; AI Agent Playbooks</title>
+  <meta name="description" content="Independent offensive security research, local AI bug-bounty agent playbooks, and engineering dossiers by @MAXdeg0 (MAXI)." />
+  <meta property="og:title" content="MAXdeg0 — Security Research & AI Agent Playbooks" />
+  <meta property="og:description" content="Build your own local Bug Bounty AI Agent and explore hands-on security engineering playbooks by @MAXdeg0." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://maxdeg0.xyz/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080A0D'/%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='none' stroke='%23F59E0B' stroke-opacity='0.5'/%3E%3Cpath d='M8 22V10h3.2l4.8 7.4L20.8 10H24v12h-2.8v-7.2L16.8 21h-1.6l-4.4-6.2V22H8z' fill='%23F3F5F8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080A0D;
+      --surface: #0E1217;
+      --surface-2: #141A22;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F3F5F8;
+      --text-secondary: #9AA5B4;
+      --text-muted: #647082;
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --cyan: #22D3EE;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+
+    .grid-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 35%, transparent 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 58px;
+      background: rgba(8, 10, 13, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-nav a:hover { color: var(--text); }
+
+    .nav-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--surface-2);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 72px 24px 96px;
+    }
+
+    .hero { max-width: 760px; margin-bottom: 56px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 52px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      max-width: 620px;
+      line-height: 1.65;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-label span { color: var(--amber); margin-right: 8px; }
+
+    .featured-card {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      margin-bottom: 64px;
+      transition: border-color 0.2s ease;
+    }
+
+    .featured-card:hover { border-color: rgba(245, 158, 11, 0.38); }
+
+    .featured-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .featured-title {
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .featured-desc {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 7px;
+      background: var(--amber);
+      color: #080A0D;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
+
+    .spec-panel {
+      background: #0A0D11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .spec-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .spec-v {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .spec-v.cyan { color: var(--cyan); }
+    .spec-v.amber { color: var(--amber); }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .channel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .channel-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+    .channel-k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .channel-v { font-size: 14.5px; font-weight: 600; color: var(--text); word-break: break-word; }
+    .channel-note { font-size: 12.5px; color: var(--text-secondary); }
+    .copied-tag { color: var(--cyan); font-size: 10.5px; }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 26px 24px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    @media (max-width: 860px) {
+      .featured-card { grid-template-columns: 1fr; padding: 24px; }
+      .channels-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      main { padding: 48px 18px 72px; }
+      .topbar-inner { padding: 0 18px; }
+      .topbar-nav a:not(.nav-pill) { display: none; }
+      .channels-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">M</span>
+        <span>MAXdeg0</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+        <a href="https://youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a class="nav-pill" href="/hexbrain/">/hexbrain &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">MAXI · Security Research Dossiers</div>
+      <h1>Hands-on offensive security &amp; local AI agent playbooks.</h1>
+      <p class="hero-sub">
+        Field-tested guides, local MCP setups, and real-world vulnerability research published by <strong>@MAXdeg0</strong>. Direct repos, verified commands, zero paywalls or follow-gates.
+      </p>
+    </section>
+
+    <div class="section-head">
+      <div class="section-label"><span>01</span>Flagship Playbook</div>
+      <div class="section-label">maxdeg0.xyz/hexbrain</div>
+    </div>
+
+    <article class="featured-card">
+      <div>
+        <div class="featured-tag">NEW PLAYBOOK · LOCAL MCP AGENT</div>
+        <h2 class="featured-title">Build Your Own Local Bug Bounty AI Agent</h2>
+        <p class="featured-desc">
+          Turn Claude Code, Cursor, or Claude Desktop into a scoped bug-bounty research agent backed by <strong>15,316 disclosed HackerOne reports</strong>, <strong>405,000+ CVEs</strong>, and <strong>PayloadsAllTheThings</strong> using HexBrain's local SQLite + Streamable HTTP MCP server.
+        </p>
+        <div class="cta-row">
+          <a class="btn-primary" href="/hexbrain/">Open Full Playbook &rarr;</a>
+          <a class="btn-ghost" href="https://github.com/hackerspider1/hexbrainai.com" target="_blank" rel="noopener noreferrer">hackerspider1/hexbrainai.com &#8599;</a>
+        </div>
+      </div>
+
+      <div class="spec-panel" aria-label="Playbook specifications">
+        <div class="spec-row">
+          <span class="spec-k">Disclosed Reports</span>
+          <span class="spec-v amber">15,316 HackerOne</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k">CVE Intelligence</span>
+          <span class="spec-v">405,000+ (KEV + EPSS)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k">MCP Transport</span>
+          <span class="spec-v cyan">HTTP /api/mcp (11 tools)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k">Includes</span>
+          <span class="spec-v">AGENT.md + 6 Workflows</span>
+        </div>
+      </div>
+    </article>
+
+    <div class="section-head">
+      <div class="section-label"><span>02</span>Channels &amp; Contact</div>
+      <div class="section-label">Direct Links</div>
+    </div>
+
+    <section class="channels-grid" aria-label="Channels and contact">
+      <a class="channel-card" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
+        <span class="channel-k">X / Twitter <span>&#8599;</span></span>
+        <span class="channel-v">@MAXdeg0</span>
+        <span class="channel-note">Daily security tools &amp; AI drops</span>
+      </a>
+
+      <a class="channel-card" href="https://youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">
+        <span class="channel-k">YouTube <span>&#8599;</span></span>
+        <span class="channel-v">@Maxdeg0_12</span>
+        <span class="channel-note">MAXI 4K security documentaries</span>
+      </a>
+
+      <a class="channel-card" href="https://t.me/max_lab_1" target="_blank" rel="noopener noreferrer">
+        <span class="channel-k">Telegram <span>&#8599;</span></span>
+        <span class="channel-v">t.me/max_lab_1</span>
+        <span class="channel-note">Lab notes &amp; research links</span>
+      </a>
+
+      <button class="channel-card" type="button" id="copy-email-btn" data-email="collab@maxdeg0.xyz">
+        <span class="channel-k">Collaborations <span class="copied-tag" id="email-status">COPY</span></span>
+        <span class="channel-v">collab@maxdeg0.xyz</span>
+        <span class="channel-note">Sponsorships &amp; inquiries</span>
+      </button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>maxdeg0.xyz · Independent Security Research</span>
+      <span>For authorized &amp; in-scope security testing only.</span>
+    </div>
+  </footer>
+
+  <script>
+    const emailBtn = document.getElementById('copy-email-btn');
+    const emailStatus = document.getElementById('email-status');
+    emailBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(emailBtn.dataset.email);
+        emailStatus.textContent = 'COPIED';
+        setTimeout(() => { emailStatus.textContent = 'COPY'; }, 1800);
+      } catch {
+        window.location.href = 'mailto:collab@maxdeg0.xyz';
+      }
+    });
+  </script>
+</body>
+</html>
