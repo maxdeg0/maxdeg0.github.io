@@ -647,43 +647,103 @@
     });
   });
 
-  /* 11. 4-Step Follow Unlock Gate (persisted in localStorage) */
-  const GATE_KEY = 'maxdeg0_sapper_gate_v1';
-  const ALL_STEPS = ['x1', 'x2', 'yt', 'tg'];
+  /* 11. Strict 4-Step Follow Gate Modal (locks on ANY click/touch until all 4 steps complete) */
+  const UNLOCK_KEY = 'maxdeg0_sapper_unlocked_v2';
+  const STEPS_KEY  = 'maxdeg0_sapper_steps_v2';
+  const REQUIRED   = ['x', 'x2', 'yt', 'tg'];
+  const LABELS     = { x: 'Follow \u2197', x2: 'Follow \u2197', yt: 'Subscribe \u2197', tg: 'Join \u2197' };
+
+  const fgBackdrop = $('#fg-backdrop');
+  const fgCountEl  = $('#fg-count');
+  const fgFillEl   = $('#fg-fill');
+  const fgLockPill = $('#fg-lock-pill');
+  const fgStepEls  = $$('[data-fg-step]');
+
   let doneSteps = [];
   try {
-    const saved = JSON.parse(localStorage.getItem(GATE_KEY) || '[]');
-    if (Array.isArray(saved)) doneSteps = saved.filter(s => ALL_STEPS.includes(s));
+    const saved = JSON.parse(localStorage.getItem(STEPS_KEY) || '[]');
+    if (Array.isArray(saved)) doneSteps = saved.filter(s => REQUIRED.includes(s));
   } catch {}
 
-  function renderGate() {
-    ALL_STEPS.forEach(k => {
-      const card = $('[data-step="' + k + '"]');
-      const done = doneSteps.includes(k);
-      if (!card) return;
-      card.classList.toggle('done', done);
-      const st = card.querySelector('.g-st');
-      const act = card.querySelector('.g-act');
-      if (st) st.textContent = done ? 'DONE' : 'PENDING';
-      if (act && done) act.textContent = 'Completed ✓';
-    });
-    const count = doneSteps.length;
-    $('#gate-count').textContent = count + ' / 4';
-    const rem = 4 - count;
-    const hint = $('#gate-hint');
-    if (hint) hint.textContent = rem === 0 ? 'Unlocked!' : (rem + ' step' + (rem === 1 ? '' : 's') + ' remaining');
-    $('#unlock-vault').classList.toggle('open', count >= 4);
+  function isUnlocked() {
+    try {
+      if (localStorage.getItem(UNLOCK_KEY) === '1') return true;
+    } catch {}
+    return REQUIRED.every(k => doneSteps.includes(k));
   }
 
-  $$('[data-gate]').forEach(link => {
-    link.addEventListener('click', () => {
-      const k = link.dataset.gate;
-      if (!doneSteps.includes(k)) {
-        doneSteps.push(k);
-        try { localStorage.setItem(GATE_KEY, JSON.stringify(doneSteps)); } catch {}
-        renderGate();
+  function openGateModal() {
+    if (!fgBackdrop || isUnlocked()) return;
+    fgBackdrop.classList.add('open');
+    fgBackdrop.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('fg-locked');
+  }
+
+  function closeGateModal() {
+    if (!fgBackdrop) return;
+    fgBackdrop.classList.remove('open');
+    fgBackdrop.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('fg-locked');
+  }
+
+  function renderGateModal() {
+    const unlocked = isUnlocked();
+    const count = unlocked ? REQUIRED.length : doneSteps.length;
+    if (fgCountEl) fgCountEl.textContent = count + ' / ' + REQUIRED.length + ' completed';
+    if (fgFillEl) fgFillEl.style.width = ((count / REQUIRED.length) * 100) + '%';
+    if (fgLockPill) fgLockPill.textContent = unlocked ? 'UNLOCKED' : 'LOCKED';
+    if (fgBackdrop) fgBackdrop.classList.toggle('unlocked', unlocked);
+
+    fgStepEls.forEach(el => {
+      const k = el.getAttribute('data-fg-step');
+      const done = unlocked || doneSteps.includes(k);
+      el.classList.toggle('done', done);
+      const act = el.querySelector('[data-fg-act]');
+      if (act) act.textContent = done ? '\u2713 Done' : (LABELS[k] || 'Open \u2197');
+    });
+  }
+
+  fgStepEls.forEach(el => {
+    el.addEventListener('click', (e) => {
+      const k = el.getAttribute('data-fg-step');
+      if (doneSteps.includes(k)) {
+        e.preventDefault();
+        return;
+      }
+      doneSteps.push(k);
+      try { localStorage.setItem(STEPS_KEY, JSON.stringify(doneSteps)); } catch {}
+      if (REQUIRED.every(req => doneSteps.includes(req))) {
+        try { localStorage.setItem(UNLOCK_KEY, '1'); } catch {}
+        renderGateModal();
+        setTimeout(() => closeGateModal(), 380);
+      } else {
+        renderGateModal();
       }
     });
   });
-  renderGate();
+
+  function interceptLockedInteraction(e) {
+    if (isUnlocked()) return;
+    const target = e.target;
+    if (target && target.closest && target.closest('#fg-modal')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    openGateModal();
+  }
+
+  // Capture-phase lock on ANY click, pointerdown, or touchstart outside #fg-modal
+  document.addEventListener('click', interceptLockedInteraction, true);
+  document.addEventListener('pointerdown', interceptLockedInteraction, true);
+  document.addEventListener('touchstart', interceptLockedInteraction, { capture: true, passive: false });
+
+  // Prevent Escape key from dismissing while locked
+  document.addEventListener('keydown', (e) => {
+    if (!isUnlocked() && fgBackdrop && fgBackdrop.classList.contains('open') && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  renderGateModal();
 })();
