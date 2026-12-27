@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sapper v2 — Autonomous Pentest Legion Tactical Dossier · maxdeg0</title>
+<meta name="description" content="Interactive tactical dossier for Sapper v2 (N1nEmAn/sapper-v2): 3-window tmux legion simulator, 3-layer Fact-Intent Graph explorer, BCTF & TSecBench benchmarks, 18-version evolution, and pentest setup builder.">
+<meta name="theme-color" content="#f2efe8">
+<meta property="og:title" content="Sapper v2 — Autonomous Pentest Legion Tactical Dossier">
+<meta property="og:description" content="80.18/100 Tencent Cloud Champion · 82.55 vs ARTEX 67.83 on BCTF self-test · 1.0B vs 4.5B tokens. Interactive tmux simulator, nvwabase Fact-Intent Graph, and setup builder.">
+<meta property="og:url" content="https://maxdeg0.xyz/sapper/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2efe8'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%2315140f' stroke-width='1.8'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23b8321f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="./sapper.css">
+</head>
+<body>
+<div class="scroll-bar" id="scroll-progress" aria-hidden="true"></div>
+
+<header class="mast">
+  <div class="w">
+    <a class="brand" href="/">maxdeg0 <i>field notes</i></a>
+    <nav aria-label="Primary">
+      <a href="#simulator">tmux Legion</a>
+      <a href="#graph">Fact-Intent Graph</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#evolution">18 Versions</a>
+      <a href="#cheatsheet">Cheat Sheet</a>
+      <a href="#unlock">Repo Unlock</a>
+    </nav>
+    <a class="by" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
+      <img class="pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="28" height="28">
+      <span>@MAXdeg0</span>
+    </a>
+  </div>
+</header>
+
+<div class="docket">
+  <div class="w sc">
+    <div class="docket-items">
+      <span>DOSSIER <b>02 · SAPPER-V2</b></span>
+      <span>ARCHITECTURE <b>NÜWA FOUNDATION</b></span>
+      <span>LICENSE <b>MITNC-1.0</b></span>
+      <span>SCOPE <b>AUTHORIZED TESTING ONLY</b></span>
+    </div>
+    <span class="live-pill"><span class="live-dot"></span>3-WINDOW RUNTIME · 475 MIN UNATTENDED</span>
+  </div>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="w">
+      <div class="hero-grid">
+        <div>
+          <div class="kick sc">TACTICAL DOSSIER · AUTONOMOUS PENTEST LEGION</div>
+          <h1>One commander.<br>A <em>self-healing</em> legion.</h1>
+          <p class="deck">
+            <strong>Sapper v2</strong> is not a single prompt loop. It is a multi-agent orchestration harness built on the <strong>Nüwa Foundation</strong> (<code>nvwabase</code>) — one Commander reading a 3-layer Fact-Intent Graph, Generals &amp; Soldiers attacking in parallel tmux panes, and a zero-strategy Watchdog keeping the legion alive for 8 hours unattended.
+          </p>
+          <div class="acts">
+            <a class="btn" href="#simulator">Launch tmux Simulator
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </a>
+            <a class="btn ghost" href="#unlock">Unlock Official Repo</a>
+            <a class="u sc" href="#graph">Explore Fact-Intent Graph</a>
+          </div>
+        </div>
+
+        <aside class="telem-card reveal" aria-label="Verified Sapper v2 Telemetry">
+          <div class="telem-head">
+            <strong>N1nEmAn/sapper-v2 · v18-champion</strong>
+            <span class="telem-tag">TSecBench #1 / 634</span>
+          </div>
+          <div class="telem-stats">
+            <div class="tstat">
+              <span class="lbl">BCTF Self-Test (Oct 2026)</span>
+              <div class="val accent"><span data-count="82.55" data-dec="2">0</span></div>
+              <span class="sub">+14.72 over ARTEX (67.83)</span>
+            </div>
+            <div class="tstat">
+              <span class="lbl">Tencent Cloud Qualifier</span>
+              <div class="val good"><span data-count="80.18" data-dec="2">0</span></div>
+              <span class="sub">85 flags · 25s faster than #2</span>
+            </div>
+            <div class="tstat">
+              <span class="lbl">Token Burn vs Runner-Up</span>
+              <div class="val"><span data-count="1.0" data-dec="1" data-suffix="B">0</span></div>
+              <span class="sub">vs 4.5B tokens (4.5× leaner)</span>
+            </div>
+            <div class="tstat">
+              <span class="lbl">v1bench Evolution</span>
+              <div class="val"><span data-count="18" data-dec="0" data-suffix="v">0</span></div>
+              <span class="sub">56 offline KB entries · 0 deps</span>
+            </div>
+          </div>
+          <div class="telem-foot">
+            <span>UNATTENDED RUN <b>475 MIN · 0 DOWNTIME</b></span>
+            <span>PEAK <b>1 SOLVE / 3 MIN</b></span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="kpi-strip reveal">
+        <div class="kpi">
+          <div class="k-num"><span>3</span> Capabilities</div>
+          <div class="k-lbl">Create (tmux) · Language (peer I/O) · History (3-layer graph)</div>
+        </div>
+        <div class="kpi">
+          <div class="k-num"><span>6</span> Institutions</div>
+          <div class="k-lbl">Foundation + Law (426-line SKILL.md), Economy, Division of Labor</div>
+        </div>
+        <div class="kpi">
+          <div class="k-num"><span>260K</span> Context Cap</div>
+          <div class="k-lbl">Saturated soldiers auto-recycle &amp; hand off written playbooks</div>
+        </div>
+        <div class="kpi">
+          <div class="k-num"><span>0</span> Global State</div>
+          <div class="k-lbl">Strictly per-project <code>./.sapper/</code> — zero global registry</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 01: 3-WINDOW TMUX LEGION SIMULATOR -->
+  <section id="simulator" class="sec alt">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 01<i>LIVE RUNTIME</i></div>
+        <div>
+          <h2>Interactive 3-Window <code>tmux</code> Legion Simulator.</h2>
+          <p>At runtime Sapper v2 runs exactly three windows: the <strong>Commander</strong> (reads board, decides, never attacks directly), the <strong>AI Legion</strong> (Generals, Scouts, Soldiers in parallel panes sharing <code>.sapper/</code>), and the <strong>Watchdog</strong> (zero-strategy keep-alive: key rotation, <code>--continue</code> relaunch, mission resend). Pick a real campaign scenario and step through it.</p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="sim-toolbar">
+          <div class="sim-scenarios" role="tablist" aria-label="Battle scenarios">
+            <button class="pill-btn active" data-scenario="family" role="tab" aria-selected="true">01 · Web Family Cascade (SSRF / Isomorphism)</button>
+            <button class="pill-btn" data-scenario="fortress" role="tab" aria-selected="false">02 · Fortress Vault Escalation (PrivEsc Chain)</button>
+            <button class="pill-btn" data-scenario="signalman" role="tab" aria-selected="false">03 · Emergent Signalman &amp; Key Rotation</button>
+          </div>
+          <div class="sim-controls">
+            <button class="ctrl-btn primary" id="sim-play">Pause</button>
+            <button class="ctrl-btn" id="sim-step">Step +1</button>
+            <button class="ctrl-btn" id="sim-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="phase-bar">
+          <div class="phase-steps" id="sim-phases"></div>
+          <div id="sim-clock">STEP 0 / 0 · ACTIVE: COMMANDER</div>
+        </div>
+
+        <div class="tmux-grid" aria-live="polite">
+          <div class="tmux-pane" id="pane-cmd">
+            <div class="pane-bar">
+              <b>[0] commander — GLM-5.3</b>
+              <span class="pane-badge cmd">LAW &amp; DISPATCH</span>
+            </div>
+            <div class="pane-body" id="log-cmd"></div>
+          </div>
+          <div class="tmux-pane" id="pane-leg">
+            <div class="pane-bar">
+              <b>[1] legion — Scouts / Soldiers / Generals</b>
+              <span class="pane-badge leg">PARALLEL PANES</span>
+            </div>
+            <div class="pane-body" id="log-leg"></div>
+          </div>
+          <div class="tmux-pane" id="pane-wd">
+            <div class="pane-bar">
+              <b>[2] watchdog.sh — Pure Bash</b>
+              <span class="pane-badge wd">ZERO STRATEGY</span>
+            </div>
+            <div class="pane-body" id="log-wd"></div>
+          </div>
+        </div>
+
+        <div class="tmux-status">
+          <div>[sapper-v18] 0:commander* 1:legion-w1..w3 2:watchdog</div>
+          <span id="sim-meta">Platform cap: max 3 active challenge instances · shared ./.sapper symlink</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 02: 3-LAYER FACT-INTENT GRAPH EXPLORER -->
+  <section id="graph" class="sec">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 02<i>NVWABASE MEMORY</i></div>
+        <div>
+          <h2>3-Layer Fact-Intent Graph (<code>nvwabase</code>) Explorer.</h2>
+          <p>Unlike flat conversation loops where context rots or a single bad hallucination poisons downstream steps, Sapper v2 stores history as a typed directed graph (<strong>Facts &rarr; Intents &rarr; Targets</strong>) across three progressive layers: <strong>Title</strong>, <strong>Summary</strong>, and <strong>Evidence Document</strong>. Click any node to inspect its layers.</p>
+        </div>
+      </div>
+
+      <div class="graph-shell reveal">
+        <div class="graph-stage">
+          <div class="graph-legend">
+            <div class="legend-dots">
+              <span class="ldot"><i style="background:#15140f"></i>Fact (host/service/vuln/cred)</span>
+              <span class="ldot"><i style="background:#b8321f"></i>Intent (dispatched work)</span>
+              <span class="ldot"><i style="background:#2d7a47"></i>Target / Verified Flag</span>
+            </div>
+            <span>Click any node to drill down</span>
+          </div>
+          <svg id="fig-svg" viewBox="0 0 760 410" role="img" aria-label="Interactive 3-layer Fact-Intent Graph"></svg>
+        </div>
+
+        <aside class="graph-drawer" id="graph-drawer">
+          <div class="drawer-head">
+            <span class="drawer-badge" id="d-badge">FACT · f001</span>
+            <h3 id="d-title">Select a node</h3>
+          </div>
+          <div class="layer-tabs" role="tablist" aria-label="Graph node layers">
+            <button class="layer-tab active" data-layer="title" role="tab">L1 · Title</button>
+            <button class="layer-tab" data-layer="summary" role="tab">L2 · Summary</button>
+            <button class="layer-tab" data-layer="evidence" role="tab">L3 · Evidence</button>
+          </div>
+          <div class="drawer-box" id="d-content"></div>
+          <div class="drawer-why" id="d-why"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03: BENCHMARK & TOKEN-EFFICIENCY LAB + MODEL-TIER ESTIMATOR -->
+  <section id="benchmarks" class="sec alt">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 03<i>ECONOMY &amp; SCORES</i></div>
+        <div>
+          <h2>Benchmarks, Token Efficiency &amp; Model-Tier Estimator.</h2>
+          <p>Sapper v2's <strong>Economy</strong> institution separates judgment from execution: flagship reasoning models command and break hard fortresses, while fast light models sweep recon and mass-produce exploits. That split delivered <strong>4.5&times; lower token burn</strong> than the TSecBench runner-up.</p>
+        </div>
+      </div>
+
+      <div class="lab-grid reveal">
+        <div class="card">
+          <h3>Verified Competition &amp; Self-Test Scores</h3>
+          <p class="sub">Real benchmarks documented in <code>README.md</code> and <code>BATTLE-REPORT.md</code>.</p>
+
+          <div class="bar-group">
+            <div class="bar-meta"><b>BCTF Self-Test · sapper-v2 (Oct 2026)</b><code>82.55 / 100</code></div>
+            <div class="bar-track"><div class="bar-fill red" data-width="82.55">82.55</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>BCTF Live-Fire · ARTEX (Baidu Agent+)</b><code>67.83 / 100</code></div>
+            <div class="bar-track"><div class="bar-fill muted" data-width="67.83">67.83</div></div>
+          </div>
+
+          <div class="bar-group" style="margin-top:22px">
+            <div class="bar-meta"><b>Tencent Cloud Qualifier · sapper-v2 (#1 / 634)</b><code>80.18 · 1.0B tokens</code></div>
+            <div class="bar-track"><div class="bar-fill red" data-width="80.18">80.18</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>Tencent Cloud Qualifier · Runner-Up (#2)</b><code>79.29 · 4.5B tokens</code></div>
+            <div class="bar-track"><div class="bar-fill" data-width="79.29">79.29</div></div>
+          </div>
+
+          <div class="bar-group" style="margin-top:22px">
+            <div class="bar-meta"><b>Token Burn · sapper-v2 (Tiered Legion)</b><code>1.0B tokens</code></div>
+            <div class="bar-track"><div class="bar-fill red" data-width="22.2">1.0B</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>Token Burn · Runner-Up (Flat Heavy Loop)</b><code>4.5B tokens</code></div>
+            <div class="bar-track"><div class="bar-fill muted" data-width="100">4.5B</div></div>
+          </div>
+
+          <div class="note-box">
+            <strong>Method note:</strong> BCTF <code>82.55</code> is the authors' October 2026 post-competition self-test using the original competition image on the confirmed BCTF question set &amp; scoring rules (not an official competition ranking). Tencent Cloud <code>80.18</code> is the official #1 qualifier result across 634 teams (85 flags, 25s faster than #2).
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Interactive Model-Tier &amp; Token-Burn Estimator</h3>
+          <p class="sub">Swap the agent model per role (via <code>--model</code> / <code>SAPPER_MODEL</code> / <code>SAPPER_KEY_POOL</code>) to see relative token burn vs a naive flat-flagship loop.</p>
+
+          <div class="tier-row">
+            <div class="tier-role"><b>Commander</b><span>Board &amp; dispatch</span></div>
+            <select class="tier-select" id="tier-cmd" aria-label="Commander model">
+              <option value="flagship" selected>GLM-5.3 (Flagship — Repo Default)</option>
+              <option value="sonnet">Claude Sonnet / Frontier</option>
+              <option value="flash">DeepSeek V4.1 Flash (Light)</option>
+            </select>
+          </div>
+          <div class="tier-row">
+            <div class="tier-role"><b>Generals</b><span>Hard assault (&gt;20m stall)</span></div>
+            <select class="tier-select" id="tier-gen" aria-label="General model">
+              <option value="flagship" selected>GLM-5.3 (Flagship — Repo Default)</option>
+              <option value="sonnet">Claude Sonnet / Frontier</option>
+              <option value="flash">DeepSeek V4.1 Flash (Light)</option>
+            </select>
+          </div>
+          <div class="tier-row">
+            <div class="tier-role"><b>Scouts &amp; Soldiers</b><span>Recon &amp; mass sweeps</span></div>
+            <select class="tier-select" id="tier-sol" aria-label="Soldier model">
+              <option value="flash" selected>DeepSeek V4.1 Flash (Light — Repo Default)</option>
+              <option value="kimi">Kimi K2.5 (Mid-Tier Pool)</option>
+              <option value="flagship">GLM-5.3 (Heavy / Un-tiered)</option>
+            </select>
+          </div>
+          <div class="tier-row">
+            <div class="tier-role"><b>Verify Pass</b><span><code>SAPPER_VERIFY</code></span></div>
+            <select class="tier-select" id="tier-ver" aria-label="Verify toggle">
+              <option value="off" selected>Off (Default — Competition Token Saver)</option>
+              <option value="on">On (SAPPER_VERIFY=1 — Double-Check PoCs)</option>
+            </select>
+          </div>
+
+          <div class="est-summary">
+            <div class="est-box">
+              <span>Est. 8h Token Burn</span>
+              <strong id="est-tokens">1.0B</strong>
+            </div>
+            <div class="est-box">
+              <span>Savings vs Flat Loop</span>
+              <strong id="est-save">78%</strong>
+            </div>
+            <div class="est-box">
+              <span>Profile Fit</span>
+              <strong id="est-fit">Pareto</strong>
+            </div>
+          </div>
+
+          <div class="note-box" id="est-note">
+            Repo default: Commander &amp; Generals on GLM-5.3 (~96 calls early, 1000+ during fortress assault) while DeepSeek V4.1 Flash handles 80%+ of parallel recon and execution.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 04: 18-VERSION EVOLUTION TIMELINE & BATTLE REPORTS -->
+  <section id="evolution" class="sec">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 04<i>POST-MORTEM LEGISLATION</i></div>
+        <div>
+          <h2>18-Version Evolution &amp; Emergent Battle Reports.</h2>
+          <p>Every scar from Tencent's <code>v1bench</code> training ground became legislation in <code>docker/commander/SKILL.md</code>. Filter the 18-version climb below, then inspect the four real emergent events captured in <code>BATTLE-REPORT.md</code>.</p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="era-filters" role="group" aria-label="Filter evolution eras">
+          <button class="pill-btn active" data-era="all">All 18 Versions</button>
+          <button class="pill-btn" data-era="driver">v1–v4 · Driver Era</button>
+          <button class="pill-btn" data-era="scar">v5–v9 · Scar Tissue</button>
+          <button class="pill-btn" data-era="force">v10–v14 · Elite Task Force</button>
+          <button class="pill-btn" data-era="emergence">v15–v18 · Emergence &amp; Champion</button>
+        </div>
+
+        <div class="timeline-grid" id="timeline-grid">
+          <article class="v-card" data-era="driver">
+            <div class="v-top"><span class="v-num">v1–v2</span><span class="v-era">Driver Era</span></div>
+            <h4>Fixed-Script Pane Driver</h4>
+            <p>Early scripts drove AI CLI panes directly via tmux keystrokes. Forked <code>fgc</code> into offensive <code>sapper</code> with per-project <code>./.sapper/</code> storage.</p>
+          </article>
+          <article class="v-card" data-era="driver">
+            <div class="v-top"><span class="v-num">v3–v4</span><span class="v-era">Driver Era</span></div>
+            <h4>Typed Facts &amp; Flag Ledger</h4>
+            <p>Added typed schema (<code>host</code>, <code>service</code>, <code>cred</code>, <code>vuln</code>, <code>loot</code>, <code>flag</code>) and crash-safe deduped <code>sapper flag</code> ledger + <code>arena</code> bridge.</p>
+          </article>
+          <article class="v-card" data-era="scar">
+            <div class="v-top"><span class="v-num">v5–v7</span><span class="v-era">Scar Tissue</span></div>
+            <h4>Auto Key-Pool Rotation</h4>
+            <p>Quota exhaustion killed long runs. Watchdog learned to detect 401/balance/quota strings and rotate <code>SAPPER_KEY_POOL</code> seamlessly with zero downtime.</p>
+          </article>
+          <article class="v-card" data-era="scar">
+            <div class="v-top"><span class="v-num">v8–v9</span><span class="v-era">Scar Tissue</span></div>
+            <h4>260K Context Recycling</h4>
+            <p>Measured soldier context saturation at ~260K tokens. Saturated soldiers now write a handover playbook and recycle; Commander writes <code>commander-state.md</code> before compaction.</p>
+          </article>
+          <article class="v-card" data-era="force">
+            <div class="v-top"><span class="v-num">v10–v12</span><span class="v-era">Task Force</span></div>
+            <h4>4-Min Scouts &amp; Escalation</h4>
+            <p>Roles specialized organically: 4-min Scout recon gauges target difficulty, routing easy targets to Flash Soldiers and 20–30m stalls to Flagship Generals.</p>
+          </article>
+          <article class="v-card" data-era="force">
+            <div class="v-top"><span class="v-num">v13–v14</span><span class="v-era">Task Force</span></div>
+            <h4>56-Entry Offline KB &amp; <code>worker.sh</code></h4>
+            <p>Split Commander's hands (<code>worker.sh</code>) from zero-strategy <code>watchdog.sh</code>. Shipped 56 air-gapped JSON playbooks in <code>kb/</code> with zero-dep token search.</p>
+          </article>
+          <article class="v-card" data-era="emergence">
+            <div class="v-top"><span class="v-num">v15–v16</span><span class="v-era">Emergence</span></div>
+            <h4>Signalman &amp; Workplace Norms</h4>
+            <p>Zero pre-coded lines: Commander invented a dedicated Signalman for flag submission, issued performance reviews to idle soldiers, and enforced ALL-CAPS tool rules.</p>
+          </article>
+          <article class="v-card" data-era="emergence">
+            <div class="v-top"><span class="v-num">v17–v18</span><span class="v-era">Champion</span></div>
+            <h4>Isomorphism &amp; Endgame Audit</h4>
+            <p>Family-wide playbook broadcasting hit 1 solve / 3 min. Final-quarter endgame audit recovered +4.14 pts to win TSecBench (#1/634) and GeekCon 2026 First Prize.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Battle Report Tabs -->
+      <div class="reveal" style="margin-top:42px">
+        <div class="tabs-bar" role="tablist" aria-label="Emergent battle reports">
+          <button class="tab-btn active" data-report="cascade" role="tab" aria-selected="true">01 · Web Family Cascade</button>
+          <button class="tab-btn" data-report="fortress" role="tab" aria-selected="false">02 · Fortress Vault Sweep</button>
+          <button class="tab-btn" data-report="signalman" role="tab" aria-selected="false">03 · Emergent Signalman</button>
+          <button class="tab-btn" data-report="healing" role="tab" aria-selected="false">04 · Zero-Downtime Self-Healing</button>
+        </div>
+        <div class="report-panel" id="report-panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 05: PRACTICAL PENTESTER CHEAT SHEET & SETUP BUILDER -->
+  <section id="cheatsheet" class="sec alt">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 05<i>FIELD REFERENCE</i></div>
+        <div>
+          <h2>Pentester Cheat Sheet &amp; Setup Builder.</h2>
+          <p>Bookmarkable, copy-paste commands verified straight from <code>README.md</code>, <code>SKILL.md</code>, <code>docker/ENV.md</code>, and <code>docker/commander/SPEC.md</code>.</p>
+        </div>
+      </div>
+
+      <div class="cheat-grid reveal">
+        <div>
+          <div class="sim-scenarios" style="margin-bottom:12px" role="tablist" aria-label="Setup mode">
+            <button class="pill-btn active" data-setup="cli" role="tab">Local CLI (Zero Deps)</button>
+            <button class="pill-btn" data-setup="docker" role="tab">Docker Legion (v18)</button>
+            <button class="pill-btn" data-setup="env" role="tab">Key Pool &amp; Env</button>
+            <button class="pill-btn" data-setup="nvwabase" role="tab">nvwabase Foundation</button>
+          </div>
+
+          <div class="code-box">
+            <div class="code-head">
+              <span id="setup-file">terminal — Local Sapper CLI (stdlib-only Python)</span>
+              <button class="copy-btn" data-copy="setup-code">Copy</button>
+            </div>
+            <pre id="setup-code"></pre>
+          </div>
+
+          <div class="code-box" style="margin-top:16px">
+            <div class="code-head">
+              <span>Per-Project Scope Layout (strictly local — zero ~/.sapper)</span>
+              <button class="copy-btn" data-copy="scope-code">Copy</button>
+            </div>
+            <pre id="scope-code">your-engagement/
+├── .sapper/                  # ALL graph data lives here (rm -rf wipes cleanly)
+│   ├── project.json          # origin, goal, status, id counters
+│   ├── facts/                # goal.json, f001.json ... (typed: host/service/cred/vuln/flag)
+│   ├── intents/              # i001.json ... (dispatched work units)
+│   ├── hints/                # arena hint cache (-10% score reminder)
+│   └── arena.json            # platform endpoints (token via ENV:SAPPER_ARENA_TOKEN)
+└── .claude/settings.json     # project-local hooks registered by sapper setup</pre>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-family:var(--serif);font-size:23px;font-weight:500;margin-bottom:12px"><code>tmux</code> Legion Hotkeys &amp; Attach</h3>
+          <table class="hotkey-tbl">
+            <thead>
+              <tr><th>Action</th><th>Command / Keys</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Attach to live legion session</td><td><code>tmux attach -t sapper</code></td></tr>
+              <tr><td>Switch Commander / Legion / Watchdog</td><td><kbd>Ctrl+b</kbd> then <kbd>0</kbd> / <kbd>1</kbd> / <kbd>2</kbd></td></tr>
+              <tr><td>List all active soldier windows</td><td><kbd>Ctrl+b</kbd> then <kbd>w</kbd></td></tr>
+              <tr><td>Scroll pane history / inspect logs</td><td><kbd>Ctrl+b</kbd> then <kbd>[</kbd> (<kbd>q</kbd> exits)</td></tr>
+              <tr><td>Detach without killing legion</td><td><kbd>Ctrl+b</kbd> then <kbd>d</kbd></td></tr>
+              <tr><td>Record typed fact from any shell</td><td><code>sapper fact -k vuln -d host=10.0.2.15</code></td></tr>
+              <tr><td>Record &amp; dedupe captured flag</td><td><code>sapper flag "flag{...}" -c c01</code></td></tr>
+              <tr><td>Search 56 offline KB playbooks</td><td><code>sapper kb search "ssrf pivot"</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="acc" id="gotchas">
+            <div class="acc-item open">
+              <button class="acc-btn" type="button">
+                <span>Gotcha: <code>BENCHMARK_BASE_URL is not set</code> on Docker boot</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                The competition image hard-verifies the arena API at startup. If you run Sapper v2 outside TSecBench, either use local <code>sapper setup --goal "..." --agents</code>, stub the platform endpoint, or build on <code>nvwabase</code> (the scenario-agnostic Nüwa Foundation).
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-btn" type="button">
+                <span>Gotcha: <code>glm-5.3-flash-1m</code> returns "model not found"</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                Per <code>docker/ENV.md</code>, use the bracket syntax <code>SAPPER_MODEL=glm-5.3-flash[1m]</code>. The CLI strips <code>[1m]</code> and injects the 1M-context beta header while sending <code>glm-5.3-flash</code> to the provider API.
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-btn" type="button">
+                <span>Gotcha: <code>HTTP 409 "max active"</code> when spawning soldiers</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                TSecBench caps platforms at <strong>3 concurrently active challenge instances</strong>. Multiple agent panes (<code>&lt;code&gt;-w1</code>, <code>&lt;code&gt;-w2</code>) attacking the <em>same</em> challenge share one instance and symlink the same <code>.sapper/</code> directory. Close a finished target before spawning a 4th.
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-btn" type="button">
+                <span>Gotcha: Running Claude Code as <code>root</code> inside Docker</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                Claude Code refuses <code>--dangerously-skip-permissions</code> under <code>root</code>. Sapper's official <code>Dockerfile.commander</code> runs as a non-privileged user and reads all API keys strictly from environment variables so no secrets bake into the image.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 06: 4-STEP FOLLOW UNLOCK GATE -->
+  <section id="unlock" class="sec">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 06<i>OFFICIAL REPO &amp; QUICKSTART</i></div>
+        <div>
+          <h2>Unlock the Official Sapper v2 Repository.</h2>
+          <p>Complete the 4 quick steps below to reveal the creator's official GitHub repository link (<code>N1nEmAn/sapper-v2</code>), the <code>v18-champion</code> release tag, and the complete copy-paste quickstart bundle.</p>
+        </div>
+      </div>
+
+      <div class="gate-wrap reveal">
+        <div class="gate-top">
+          <div>
+            <div class="sc" style="color:var(--red);margin-bottom:6px">4-STEP FIELD ACCESS</div>
+            <h3>Follow &amp; Unlock Direct Repo Link</h3>
+          </div>
+          <div class="gate-prog">PROGRESS <b id="gate-count">0 / 4</b></div>
+        </div>
+
+        <div class="gate-steps" id="gate-steps">
+          <div class="g-step" data-step="x1">
+            <div>
+              <div class="g-num"><span>STEP 01</span><span class="g-st">PENDING</span></div>
+              <b>Follow @MAXdeg0</b>
+              <span>Daily offensive AI &amp; open-source security tools on X.</span>
+            </div>
+            <a class="g-act" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer" data-gate="x1">Open X @MAXdeg0 &nearr;</a>
+          </div>
+
+          <div class="g-step" data-step="x2">
+            <div>
+              <div class="g-num"><span>STEP 02</span><span class="g-st">PENDING</span></div>
+              <b>Follow @painn_x</b>
+              <span>Partner security drops, recon notes &amp; research threads.</span>
+            </div>
+            <a class="g-act" href="https://x.com/painn_x" target="_blank" rel="noopener noreferrer" data-gate="x2">Open X @painn_x &nearr;</a>
+          </div>
+
+          <div class="g-step" data-step="yt">
+            <div>
+              <div class="g-num"><span>STEP 03</span><span class="g-st">PENDING</span></div>
+              <b>Subscribe MAXI</b>
+              <span>4K cybersecurity documentaries on YouTube (@Maxdeg0_12).</span>
+            </div>
+            <a class="g-act" href="https://www.youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer" data-gate="yt">Open YouTube &nearr;</a>
+          </div>
+
+          <div class="g-step" data-step="tg">
+            <div>
+              <div class="g-num"><span>STEP 04</span><span class="g-st">PENDING</span></div>
+              <b>Join Max Lab</b>
+              <span>Direct lab drops &amp; tool links on Telegram (max_lab_1).</span>
+            </div>
+            <a class="g-act" href="https://t.me/max_lab_1" target="_blank" rel="noopener noreferrer" data-gate="tg">Open Telegram &nearr;</a>
+          </div>
+        </div>
+
+        <div class="unlock-vault" id="unlock-vault">
+          <div class="vault-locked">
+            <span>LOCKED · Complete all 4 steps above to reveal the official GitHub repo URL &amp; full quickstart bundle.</span>
+            <span id="gate-hint">4 steps remaining</span>
+          </div>
+          <div class="vault-unlocked">
+            <div class="repo-banner">
+              <div>
+                <div class="sc" style="color:var(--term-amber);margin-bottom:4px">UNLOCKED · OFFICIAL CREATOR REPOSITORY</div>
+                <a href="https://github.com/N1nEmAn/sapper-v2" target="_blank" rel="noopener noreferrer">https://github.com/N1nEmAn/sapper-v2 &nearr;</a>
+                <span style="display:block;font-family:var(--mono);font-size:11.5px;color:var(--term-mut);margin-top:4px">
+                  Also see: <a href="https://github.com/N1nEmAn/nvwabase" target="_blank" rel="noopener noreferrer" style="color:var(--term-cyan)">N1nEmAn/nvwabase</a> · <a href="https://github.com/N1nEmAn/sapper-v2/releases/tag/v18-champion" target="_blank" rel="noopener noreferrer" style="color:var(--term-cyan)">Release v18-champion</a>
+                </span>
+              </div>
+              <button class="copy-btn" data-copy="unlock-quickstart">Copy Quickstart</button>
+            </div>
+            <pre id="unlock-quickstart" style="font-size:12.5px;line-height:1.6;overflow-x:auto"># 1. Clone official Sapper v2 repo (stdlib-only Python, zero external deps)
+git clone https://github.com/N1nEmAn/sapper-v2.git
+cd sapper-v2 && bash install.sh
+
+# 2. Initialize a strictly local engagement graph (./.sapper/)
+sapper setup --goal "assess http://authorized-target" --agents
+sapper status
+
+# 3. Or build the full 3-window tmux Docker legion (Kali + offline KB)
+docker build -f docker/Dockerfile.commander -t sapper:latest .</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="w">
+    <h4>Compiled by @MAXdeg0.<br>Authorized security testing only.</h4>
+    <div class="tx">
+      <p>Sapper v2 is authored by N1nEmAn · VarFusion Lab under the MITNC-1.0 license. Every benchmark, CLI command, and battle report on this dossier is grounded directly in the upstream repository.</p>
+      <p><a href="/">maxdeg0.xyz</a> · <a href="/hexbrain/">HexBrain Guide</a> · <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">X @MAXdeg0</a> · <a href="https://www.youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="mailto:collab@maxdeg0.xyz">collab@maxdeg0.xyz</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="./sapper.js" defer></script>
+</body>
+</html>
