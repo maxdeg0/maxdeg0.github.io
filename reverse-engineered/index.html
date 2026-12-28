@@ -2,472 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Awesome Reverse-Engineered — 17,597 Open-Source Tools &amp; MCP Index · maxdeg0</title>
-<meta name="description" content="Don't reverse engineer it twice. Interactive guide to 17,597 open-source tools built by reverse engineering closed apps, APIs, devices, protocols, and AI products — with MCP server &amp; agent skill.">
-<meta property="og:title" content="Awesome Reverse-Engineered · maxdeg0 field notes">
-<meta property="og:description" content="17,597 open-source tools across 20 categories, 12.8M combined GitHub stars, 128 resurrected products, plus an MCP server and agent skill.">
-<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Awesome Reverse-Engineered — 17,597 Open-Source Tools &amp; MCP Dossier · maxdeg0</title>
+<meta name="description" content="Interactive field dossier for Awesome Reverse-Engineered (alexgaoth/awesome-reverse-engineered): 17,597 open-source tools across 20 categories, 12.8M combined stars, 128 resurrected products, MCP server &amp; agent skill.">
+<meta name="theme-color" content="#f2efe8">
+<meta property="og:title" content="Awesome Reverse-Engineered — 17,597 Open-Source Tools Dossier">
+<meta property="og:description" content="Don't reverse engineer it twice. 17,597 verified repos · 12.8M combined GitHub stars · 128 resurrected products · MCP server &amp; agent skill.">
 <meta property="og:url" content="https://maxdeg0.xyz/reverse-engineered/">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#080a0e">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2efe8'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%2315140f' stroke-width='1.8'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23b8321f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="./style.css">
 <style>
-:root{
-  --bg:#080a0e;
-  --bg2:#0d1117;
-  --panel:#111620;
-  --panel2:#161c28;
-  --line:#1f2937;
-  --line2:#2b3648;
-  --ink:#eef2f7;
-  --ink2:#a8b3c4;
-  --mut:#6c788a;
-  --amber:#ffb000;
-  --amber-dim:rgba(255,176,0,.14);
-  --cyan:#22d3ee;
-  --cyan-dim:rgba(34,211,238,.12);
-  --green:#10b981;
-  --green-dim:rgba(16,185,129,.14);
-  --red:#f43f5e;
-  --red-dim:rgba(244,63,94,.14);
-  --sans:"Space Grotesk",system-ui,-apple-system,sans-serif;
-  --serif:"Newsreader",Georgia,serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
-  --ease:cubic-bezier(.22,1,.36,1);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--bg);color:var(--ink)}
-body{
-  font-family:var(--sans);
-  background:var(--bg);
-  color:var(--ink);
-  line-height:1.55;
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.w{max-width:1180px;margin:0 auto;padding:0 24px}
-.mono{font-family:var(--mono)}
-.sc{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-
-/* Scroll progress */
-.scroll-bar{
-  position:fixed;top:0;left:0;height:2px;width:0;z-index:100;
-  background:linear-gradient(90deg,var(--amber),var(--cyan));
-  box-shadow:0 0 12px rgba(255,176,0,.6);
-  transition:width .08s linear;
-}
-
-/* Header */
-.mast{
-  position:sticky;top:0;z-index:60;
-  background:rgba(8,10,14,.84);
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
-}
-.mast .w{display:flex;align-items:center;justify-content:space-between;height:58px;gap:16px}
-.brand{font-weight:700;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.brand i{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--amber);font-size:16px}
-.mast nav{display:flex;align-items:center;gap:22px;font-size:13.5px;color:var(--ink2)}
-.mast nav a{position:relative;padding:4px 0;transition:color .2s}
-.mast nav a:hover{color:var(--ink)}
-.mast nav a:after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
-  background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease);
-}
-.mast nav a:hover:after{transform:scaleX(1)}
-.by{
-  display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;
-  border:1px solid var(--line2);border-radius:999px;font-size:12.5px;font-family:var(--mono);
-  color:var(--ink2);transition:border-color .2s,color .2s;white-space:nowrap;
-}
-.by:hover{border-color:var(--amber);color:var(--ink)}
-.pfp{width:24px;height:24px;border-radius:50%;object-fit:cover;display:block}
-@media(max-width:860px){.mast nav{display:none}}
-
-/* Docket strip */
-.docket{
-  border-bottom:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(17,22,32,.7),rgba(8,10,14,.9));
-}
-.docket .w{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding-top:9px;padding-bottom:9px;flex-wrap:wrap;color:var(--mut);
-}
-.docket-items{display:flex;align-items:center;gap:14px;flex-wrap:wrap}@media(max-width:720px){.docket-items span:nth-child(n+3){display:none}}
-.docket-items b{color:var(--ink2);font-weight:500;margin-left:5px}
-.live-pill{
-  display:inline-flex;align-items:center;gap:7px;color:var(--amber);
-  background:var(--amber-dim);border:1px solid rgba(255,176,0,.3);
-  padding:3px 10px;border-radius:999px;font-size:10.5px;
-}
-.live-dot{
-  width:6px;height:6px;border-radius:50%;background:var(--amber);
-  box-shadow:0 0 8px var(--amber);animation:pulse 1.8s infinite;
-}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
-
-/* Hero */
-.hero{
-  position:relative;overflow:hidden;
-  border-bottom:1px solid var(--line);
-  padding:68px 0 64px;
-  background:radial-gradient(ellipse 80% 60% at 65% 20%,rgba(255,176,0,.08),transparent 60%),
-             radial-gradient(ellipse 60% 50% at 20% 80%,rgba(34,211,238,.06),transparent 60%),
-             var(--bg);
-}
-#hero-canvas{
-  position:absolute;inset:0;width:100%;height:100%;
-  pointer-events:none;opacity:.85;
-}
-@media(max-width:720px){#hero-canvas{opacity:.38}}
-.hero .w{position:relative;z-index:2}
-.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:42px;align-items:center}
-@media(max-width:940px){.hero-grid{grid-template-columns:1fr;gap:32px}}
-.kick{
-  display:inline-flex;align-items:center;gap:10px;color:var(--amber);
-  margin-bottom:16px;
-}
-.kick:before{content:"";width:22px;height:1px;background:var(--amber)}
-.hero h1{
-  font-size:clamp(36px,5.2vw,62px);
-  line-height:1.03;letter-spacing:-.03em;font-weight:700;
-  max-width:14ch;
-}
-.hero h1 em{
-  font-family:var(--serif);font-style:italic;font-weight:400;color:var(--amber);
-}
-.hero-sub{
-  margin-top:20px;font-size:17px;line-height:1.62;color:var(--ink2);max-width:54ch;
-}
-.hero-sub b{color:var(--ink);font-weight:600}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn{
-  display:inline-flex;align-items:center;gap:9px;
-  padding:12px 20px;border-radius:6px;font-size:14px;font-weight:600;
-  transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s,border-color .2s;
-}
-.btn:hover{transform:translateY(-1px)}
-.btn-primary{
-  background:var(--amber);color:#080a0e;
-  box-shadow:0 8px 26px rgba(255,176,0,.22);
-}
-.btn-primary:hover{background:#ffc033;box-shadow:0 12px 30px rgba(255,176,0,.32)}
-.btn-ghost{
-  border:1px solid var(--line2);background:rgba(17,22,32,.78);color:var(--ink);
-}
-.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
-.btn-cyan{
-  border:1px solid rgba(34,211,238,.35);background:var(--cyan-dim);color:var(--cyan);
-}
-.btn-cyan:hover{border-color:var(--cyan);background:rgba(34,211,238,.2)}
-
-/* Hero telemetry panel */
-.hero-panel{
-  background:rgba(13,17,23,.86);
-  backdrop-filter:blur(12px);
-  border:1px solid var(--line2);
-  border-radius:10px;
-  overflow:hidden;
-  box-shadow:0 24px 64px rgba(0,0,0,.55);
-}
-.hp-head{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:11px 16px;border-bottom:1px solid var(--line);
-  background:rgba(22,28,40,.85);
-}
-.hp-dots{display:flex;gap:6px}
-.hp-dots span{width:9px;height:9px;border-radius:50%;background:var(--line2)}
-.hp-dots span:nth-child(1){background:#ef4444}
-.hp-dots span:nth-child(2){background:#f59e0b}
-.hp-dots span:nth-child(3){background:#10b981}
-.hp-body{padding:18px}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat-card{
-  background:rgba(8,10,14,.7);border:1px solid var(--line);border-radius:8px;
-  padding:14px;position:relative;overflow:hidden;
-}
-.stat-card:before{
-  content:"";position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--amber),transparent);opacity:.6;
-}
-.stat-card.c-cyan:before{background:linear-gradient(90deg,var(--cyan),transparent)}
-.stat-card.c-green:before{background:linear-gradient(90deg,var(--green),transparent)}
-.stat-card.c-red:before{background:linear-gradient(90deg,var(--red),transparent)}
-.stat-val{
-  font-family:var(--mono);font-size:28px;font-weight:600;line-height:1.1;
-  font-variant-numeric:tabular-nums;color:var(--ink);
-}
-.stat-lbl{margin-top:5px;font-size:12px;color:var(--mut)}
-.health-strip{
-  margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
-}
-.health-bar{
-  display:flex;height:7px;border-radius:99px;overflow:hidden;gap:2px;margin:8px 0 10px;
-}
-.hb-act{background:var(--green);flex:9899}
-.hb-slow{background:var(--amber);flex:2399}
-.hb-dorm{background:#f97316;flex:3579}
-.hb-arch{background:#64748b;flex:1267}
-.health-legend{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;
-  font-family:var(--mono);font-size:11px;color:var(--ink2);
-}
-.health-legend span{display:flex;align-items:center;gap:6px}
-.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
-.install-pill{
-  margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:#07090d;border:1px solid var(--line2);border-radius:7px;padding:10px 12px;
-  font-family:var(--mono);font-size:12px;color:var(--cyan);
-}
-.install-pill code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cp-mini{
-  flex:none;padding:4px 10px;border-radius:4px;font-family:var(--mono);font-size:11px;
-  background:var(--panel2);border:1px solid var(--line2);color:var(--ink);
-  transition:background .15s,border-color .15s,color .15s;
-}
-.cp-mini:hover,.cp-mini.ok{background:var(--amber);border-color:var(--amber);color:#080a0e}
-
-/* Section base */
-section.sec{padding:76px 0;border-bottom:1px solid var(--line);position:relative}
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:34px}
-.sec-head h2{font-size:clamp(26px,3.5vw,38px);line-height:1.12;letter-spacing:-.025em;font-weight:700;margin-top:8px}
-.sec-head p{color:var(--ink2);max-width:52ch;font-size:15.5px}
-
-/* Reveal animation */
-.reveal{opacity:0;transform:translateY(20px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-
-/* Explorer */
-.exp-controls{
-  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-  margin-bottom:18px;
-}
-.search-wrap{
-  position:relative;flex:1;min-width:250px;max-width:440px;
-}
-.search-wrap input{
-  width:100%;padding:11px 14px 11px 38px;
-  background:var(--panel);border:1px solid var(--line2);border-radius:7px;
-  color:var(--ink);font-family:var(--mono);font-size:13px;outline:none;
-  transition:border-color .2s,box-shadow .2s;
-}
-.search-wrap input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,0,.12)}
-.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mut)}
-.exp-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sort-group{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--panel)}
-.sort-group button{
-  padding:8px 13px;font-family:var(--mono);font-size:11.5px;color:var(--ink2);
-  transition:background .15s,color .15s;
-}
-.sort-group button.on{background:var(--amber);color:#080a0e;font-weight:600}
-.count-badge{
-  font-family:var(--mono);font-size:12px;color:var(--cyan);
-  background:var(--cyan-dim);border:1px solid rgba(34,211,238,.25);
-  padding:7px 12px;border-radius:6px;font-variant-numeric:tabular-nums;
-}
-.pill-bar{
-  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;
-}
-.pill{
-  padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:500;
-  border:1px solid var(--line2);background:var(--panel);color:var(--ink2);
-  transition:all .18s var(--ease);
-}
-.pill:hover{border-color:var(--amber);color:var(--ink)}
-.pill.on{background:var(--amber);border-color:var(--amber);color:#080a0e;font-weight:600}
-.pill .cnt{font-family:var(--mono);font-size:11px;opacity:.75;margin-left:5px}
-
-.tool-grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
-}
-@media(max-width:980px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.tool-grid{grid-template-columns:1fr}}
-
-.tool-card{
-  background:var(--panel);border:1px solid var(--line);border-radius:9px;
-  padding:17px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
-  transition:transform .22s var(--ease),border-color .22s,box-shadow .22s;
-  animation:cardIn .35s var(--ease) both;
-}
-@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.tool-card:hover{
-  transform:translateY(-3px);border-color:rgba(255,176,0,.55);
-  box-shadow:0 14px 32px rgba(0,0,0,.45);
-}
-.tc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.tc-name{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink);word-break:break-word}
-.tc-stars{
-  flex:none;font-family:var(--mono);font-size:12px;color:var(--amber);
-  background:var(--amber-dim);padding:3px 8px;border-radius:5px;font-variant-numeric:tabular-nums;
-}
-.tc-desc{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:7px}
-.tc-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding-top:11px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--mut);
-}
-.tc-tags{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-.tc-cat{
-  color:var(--cyan);background:var(--cyan-dim);padding:2px 7px;border-radius:4px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;
-}
-.tc-link{color:var(--ink);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.tc-link:hover{color:var(--amber)}
-
-/* Category Distribution Bars */
-.cat-panel{
-  margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;
-}
-.cat-panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.cat-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px}
-@media(max-width:780px){.cat-bars{grid-template-columns:1fr}}
-.cbar{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.cbar-name{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cbar-name:hover{color:var(--amber)}
-.cbar-num{font-family:var(--mono);font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
-.cbar-track{grid-column:1/-1;height:5px;background:#090c11;border-radius:99px;overflow:hidden}
-.cbar-fill{
-  height:100%;width:0;border-radius:99px;
-  background:linear-gradient(90deg,var(--amber),var(--cyan));
-  transition:width 1s var(--ease);
-}
-
-/* MCP Architecture Flow */
-.arch-wrap{
-  background:var(--panel);border:1px solid var(--line2);border-radius:12px;
-  padding:26px;overflow:hidden;position:relative;
-}
-.arch-nodes{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative;z-index:2;
-}
-@media(max-width:900px){.arch-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.arch-nodes{grid-template-columns:1fr}}
-.anode{
-  background:rgba(8,10,14,.85);border:1px solid var(--line2);border-radius:9px;
-  padding:16px;text-align:left;position:relative;
-  transition:border-color .22s,transform .22s var(--ease),box-shadow .22s;
-}
-.anode:hover,.anode.on{
-  border-color:var(--amber);transform:translateY(-2px);
-  box-shadow:0 0 0 1px rgba(255,176,0,.3),0 14px 30px rgba(0,0,0,.45);
-}
-.anode-step{font-family:var(--mono);font-size:11px;color:var(--amber);margin-bottom:6px;display:flex;justify-content:space-between}
-.anode h3{font-size:15.5px;font-weight:700;margin-bottom:6px}
-.anode p{font-size:13px;color:var(--ink2);line-height:1.45}
-.signal-rail{
-  margin:22px 0;height:28px;position:relative;display:flex;align-items:center;
-}
-.signal-svg{width:100%;height:28px;display:block}
-.arch-detail{
-  display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:stretch;
-}
-@media(max-width:860px){.arch-detail{grid-template-columns:1fr}}
-.arch-box{
-  background:#07090d;border:1px solid var(--line);border-radius:8px;padding:16px;
-}
-.arch-box pre{
-  font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#cbd5e1;
-  overflow-x:auto;white-space:pre;margin-top:10px;
-}
-.cmd-list{display:flex;flex-direction:column;gap:10px;margin-top:22px}
-.cmd-row{
-  display:flex;align-items:stretch;justify-content:space-between;
-  background:#07090d;border:1px solid var(--line2);border-radius:7px;overflow:hidden;
-}
-.cmd-meta{padding:11px 14px;min-width:0;flex:1}
-.cmd-label{font-family:var(--mono);font-size:10.5px;color:var(--amber);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
-.cmd-code{
-  font-family:var(--mono);font-size:12.5px;color:var(--ink);
-  white-space:pre-wrap;word-break:break-all;
-}
-.cmd-cp{
-  flex:none;padding:0 16px;border-left:1px solid var(--line2);
-  font-family:var(--mono);font-size:12px;color:var(--ink2);background:var(--panel2);
-  transition:background .15s,color .15s;
-}
-.cmd-cp:hover,.cmd-cp.ok{background:var(--amber);color:#080a0e;font-weight:600}
-
-/* Interactive Live-Typing Terminal */
-.term-shell{
-  background:#070a0f;border:1px solid var(--line2);border-radius:11px;overflow:hidden;
-  box-shadow:0 28px 70px rgba(0,0,0,.55);
-}
-.term-top{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:11px 16px;background:#10151f;border-bottom:1px solid var(--line);
-}
-.term-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.term-tab{
-  padding:6px 12px;border-radius:5px;font-family:var(--mono);font-size:12px;color:var(--ink2);
-  border:1px solid transparent;transition:all .15s;
-}
-.term-tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
-.term-tab.on{background:var(--amber-dim);border-color:rgba(255,176,0,.45);color:var(--amber)}
-.term-actions{display:flex;gap:8px}
-.term-screen{
-  padding:20px 22px;min-height:300px;font-family:var(--mono);font-size:13px;line-height:1.68;
-  color:#d8e2ef;overflow-x:auto;
-}
-.t-prompt{color:var(--green);font-weight:600}
-.t-path{color:#60a5fa;font-weight:600}
-.t-cmd{color:#fff}
-.t-amb{color:var(--amber)}
-.t-cyn{color:var(--cyan)}
-.t-grn{color:var(--green)}
-.t-dim{color:var(--mut)}
-.cursor{
-  display:inline-block;width:8px;height:15px;background:var(--amber);
-  vertical-align:-2px;margin-left:2px;animation:blink .9s steps(1) infinite;
-}
-@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
-
-/* Resurrected */
-.res-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media(max-width:1000px){.res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.res-grid{grid-template-columns:1fr}}
-.res-card{
-  background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
-  transition:border-color .2s,transform .2s var(--ease);
-}
-.res-card:hover{border-color:var(--green);transform:translateY(-2px)}
-.res-kill{
-  font-family:var(--mono);font-size:11px;color:var(--red);
-  background:var(--red-dim);padding:3px 8px;border-radius:4px;display:inline-block;
-}
-.res-prod{font-size:15.5px;font-weight:700;margin-top:9px}
-.res-rev{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding-top:10px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--green);
-}
-
-/* Curation & Scope */
-.pipe-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
-@media(max-width:860px){.pipe-grid{grid-template-columns:1fr}}
-.pipe-card{
-  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;
-}
-.pipe-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
-.pipe-table td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.pipe-table td:first-child{
-  font-family:var(--mono);color:var(--amber);font-weight:600;width:88px;padding-right:14px;
-  font-variant-numeric:tabular-nums;
-}
-.pipe-table tr:last-child td{border-bottom:0}
-.scope-list{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink2)}
-.scope-list li{padding-left:18px;position:relative}
-.scope-list li:before{content:"▸";position:absolute;left:0;color:var(--amber)}
-.scope-list.out li:before{content:"✕";color:var(--red)}
-
-/* Footer */
-footer{padding:44px 0 56px;color:var(--mut);font-size:13.5px}
-footer .w{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-footer a{color:var(--ink2);border-bottom:1px solid var(--line2);padding-bottom:1px}
-footer a:hover{color:var(--amber);border-color:var(--amber)}
+.finder-list{margin-top:14px;border-top:1px solid var(--rule);max-height:310px;overflow-y:auto}
+.finder-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--rule);font-size:13.5px}
+.finder-row a{font-weight:600;color:var(--ink);border-bottom:1px solid transparent}
+.finder-row a:hover{color:var(--red);border-bottom-color:var(--red)}
+.finder-meta{font-family:var(--mono);font-size:11.5px;color:var(--mut);white-space:nowrap}
+.finder-desc{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.45}
+.finder-input{width:100%;padding:9px 11px;border:1px solid var(--ink);background:var(--paper);font-family:var(--mono);font-size:12.5px;color:var(--ink);margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -477,14 +32,15 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
   <div class="w">
     <a class="brand" href="/">maxdeg0 <i>field notes</i></a>
     <nav aria-label="Primary">
-      <a href="#explorer">17,597 Tools</a>
-      <a href="#mcp">MCP &amp; Skill</a>
-      <a href="#terminal">Live Terminal</a>
-      <a href="#resurrected">Resurrected</a>
-      <a href="#pipeline">Curation</a>
+      <a href="#simulator">CLI Simulator</a>
+      <a href="#graph">Index Pipeline</a>
+      <a href="#benchmarks">Categories &amp; Tools</a>
+      <a href="#evolution">Resurrected</a>
+      <a href="#cheatsheet">MCP &amp; Setup</a>
+      <a href="#repo">Official Repo</a>
     </nav>
     <a class="by" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
-      <img class="pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="24" height="24">
+      <img class="pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="28" height="28">
       <span>@MAXdeg0</span>
     </a>
   </div>
@@ -495,10 +51,10 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
     <div class="docket-items">
       <span>DOSSIER <b>03 · REVERSE-ENGINEERED</b></span>
       <span>CURATOR <b>@ALEXGAOTH</b></span>
-      <span>LICENSE <b>MIT + CC0-1.0 DATA</b></span>
-      <span>REFRESH <b>NIGHTLY GITHUB ACTION</b></span>
+      <span>LICENSE <b>MIT + CC0-1.0</b></span>
+      <span>SCOPE <b>INTEROPERABILITY &amp; RESEARCH</b></span>
     </div>
-    <span class="live-pill"><span class="live-dot"></span>17,597 INDEXED · 12.8M COMBINED ★</span>
+    <span class="live-pill"><span class="live-dot"></span>17,597 PROJECTS · NIGHTLY REFRESH</span>
   </div>
 </div>
 
@@ -509,842 +65,554 @@ footer a:hover{color:var(--amber);border-color:var(--amber)}
     <div class="w">
       <div class="hero-grid">
         <div>
-          <div class="kick sc">DISASSEMBLY INDEX · INTEROPERABILITY ARCHIVE</div>
-          <h1>Don't reverse engineer it <em>twice.</em></h1>
-          <p class="hero-sub">
-            <b>17,597 open-source tools</b> built by reverse engineering closed apps, APIs, IoT hardware, protocols, file formats, games, and AI products — searchable on the web or wired directly into your AI agent via <b>MCP &amp; Agent Skills</b>.
+          <div class="kick sc">DISASSEMBLY DOSSIER · INTEROPERABILITY ARCHIVE</div>
+          <h1>Don&rsquo;t reverse<br>engineer it <em>twice.</em></h1>
+          <p class="deck">
+            <strong>Awesome Reverse-Engineered</strong> indexes <strong>17,597 open-source tools</strong> that exist because someone already decoded a closed app, API, IoT device, car, protocol, file format, game, or AI product &mdash; searchable on the web or wired straight into Claude Code &amp; Cursor via <code>MCP</code> and <code>npx skills</code>.
           </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/alexgaoth/awesome-reverse-engineered" target="_blank" rel="noopener noreferrer">
-              Official GitHub Repo →
+          <div class="acts">
+            <a class="btn" href="#simulator">Launch Index Simulator
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
             </a>
-            <a class="btn btn-cyan" href="https://alexgaoth.github.io/awesome-reverse-engineered/" target="_blank" rel="noopener noreferrer">
-              Open 17,597-Tool Search
-            </a>
-            <a class="btn btn-ghost" href="#mcp">
-              Wire to Claude / Cursor
-            </a>
+            <a class="btn ghost" href="#repo">Official Repo &amp; Quickstart</a>
+            <a class="lnk" href="#graph">Explore Index Pipeline</a>
           </div>
         </div>
 
-        <div class="hero-panel">
-          <div class="hp-head">
-            <div class="hp-dots"><span></span><span></span><span></span></div>
-            <span class="sc" style="color:var(--mut)">DATA/ENTRIES.JSON · VERIFIED</span>
+        <aside class="telem-card reveal" aria-label="Verified Awesome Reverse-Engineered Telemetry">
+          <div class="telem-head">
+            <strong>alexgaoth/awesome-reverse-engineered</strong>
+            <span class="telem-tag">17,597 Verified</span>
           </div>
-          <div class="hp-body">
-            <div class="stat-grid">
-              <div class="stat-card">
-                <div class="stat-val" data-count="17597">17,597</div>
-                <div class="stat-lbl">Verified open-source tools</div>
-              </div>
-              <div class="stat-card c-cyan">
-                <div class="stat-val" data-count="12.8" data-suffix="M" data-decimals="1">12.8M</div>
-                <div class="stat-lbl">Combined GitHub stars</div>
-              </div>
-              <div class="stat-card c-green">
-                <div class="stat-val" data-count="20">20</div>
-                <div class="stat-lbl">Hardware &amp; protocol domains</div>
-              </div>
-              <div class="stat-card c-red">
-                <div class="stat-val" data-count="128">128</div>
-                <div class="stat-lbl">Killed products resurrected</div>
-              </div>
+          <div class="telem-stats">
+            <div class="tstat">
+              <span class="lbl">Indexed Open-Source Repos</span>
+              <div class="val accent"><span data-count="17597" data-dec="0">17,597</span></div>
+              <span class="sub">12.8M combined GitHub stars</span>
             </div>
-
-            <div class="health-strip">
-              <div class="sc" style="color:var(--mut);display:flex;justify-content:space-between">
-                <span>REPO HEALTH DISTRIBUTION</span>
-                <span style="color:var(--green)">9,899 ACTIVE</span>
-              </div>
-              <div class="health-bar" aria-label="Health distribution">
-                <div class="hb-act" title="9,899 Active"></div>
-                <div class="hb-slow" title="2,399 Slowing"></div>
-                <div class="hb-dorm" title="3,579 Dormant"></div>
-                <div class="hb-arch" title="1,267 Archived"></div>
-              </div>
-              <div class="health-legend">
-                <span><i class="dot" style="background:var(--green)"></i>9,899 Active (&lt;12m)</span>
-                <span><i class="dot" style="background:var(--amber)"></i>2,399 Slowing (1–3y)</span>
-                <span><i class="dot" style="background:#f97316"></i>3,579 Dormant (&gt;3y)</span>
-                <span><i class="dot" style="background:#64748b"></i>1,267 Archived</span>
-              </div>
+            <div class="tstat">
+              <span class="lbl">Active Repos (&lt;12 Months)</span>
+              <div class="val good"><span data-count="9899" data-dec="0">9,899</span></div>
+              <span class="sub">2,399 slowing &middot; 3,579 dormant</span>
             </div>
-
-            <div class="install-pill">
-              <code>$ npx skills add alexgaoth/awesome-reverse-engineered</code>
-              <button class="cp-mini" data-copy="npx skills add alexgaoth/awesome-reverse-engineered">Copy</button>
+            <div class="tstat">
+              <span class="lbl">Killed Products Resurrected</span>
+              <div class="val"><span data-count="128" data-dec="0">128</span></div>
+              <span class="sub">Hardware &amp; clouds kept alive</span>
+            </div>
+            <div class="tstat">
+              <span class="lbl">Curated Domains</span>
+              <div class="val"><span data-count="20" data-dec="0">20</span></div>
+              <span class="sub">Python 4,000 &middot; C++ 2,627 &middot; C 2,505</span>
             </div>
           </div>
+          <div class="telem-foot">
+            <span>NIGHTLY REFRESH <b>GITHUB ACTION</b></span>
+            <span>ARCHIVED FLAGGED <b>1,267</b></span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="kpi-strip reveal">
+        <div class="kpi">
+          <div class="k-num"><span>3,420</span> Searches</div>
+          <div class="k-lbl">Research sweeps across GitHub, Hacker News, Reddit &amp; the web</div>
+        </div>
+        <div class="kpi">
+          <div class="k-num"><span>351</span> Lists</div>
+          <div class="k-lbl">Existing reverse-engineering awesome-lists &amp; collections imported</div>
+        </div>
+        <div class="kpi">
+          <div class="k-num"><span>202</span> Filtered</div>
+          <div class="k-lbl">Exploits, jailbreaks, DRM &amp; cheats dropped by interoperability filter</div>
+        </div>
+        <div class="kpi">
+          <div class="k-num"><span>0</span> External Deps</div>
+          <div class="k-lbl">Standalone <code>re_index.py</code> runs on Python standard library alone</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- EXPLORER -->
-  <section class="sec" id="explorer">
+  <!-- SECTION 01: 3-PANE AGENT & INDEX SIMULATOR -->
+  <section id="simulator" class="sec alt">
     <div class="w">
-      <div class="sec-head reveal">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 01<i>LIVE WORKFLOW</i></div>
         <div>
-          <div class="kick sc">INTERACTIVE CATALOG EXPLORER</div>
-          <h2>Flagship reverse-engineered tools</h2>
-        </div>
-        <p>Filter real projects from the official index by domain or search by vendor, protocol, or language. Every star count and repository link comes straight from <span class="mono">alexgaoth/awesome-reverse-engineered</span>.</p>
-      </div>
-
-      <div class="exp-controls reveal">
-        <div class="search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="tool-search" type="search" placeholder="Search rea, yt-dlp, openpilot, Ghidra, Rust, Python..." aria-label="Search tools">
-        </div>
-        <div class="exp-meta">
-          <div class="sort-group" role="group" aria-label="Sort tools">
-            <button class="on" data-sort="stars">Most Starred</button>
-            <button data-sort="hot">Hot This Week</button>
-            <button data-sort="name">A–Z</button>
-          </div>
-          <div class="count-badge" id="tool-count">24 shown</div>
+          <h2>Interactive 3-Pane Agent &amp; Index Simulator.</h2>
+          <p>Before your AI agent wastes tokens packet-capturing or disassembling a proprietary product, it queries <strong>Awesome Reverse-Engineered</strong> via <code>reverse-engineered-mcp</code> or <code>re_index.py</code>, ranks candidates by stars, commit health, and license, reads the README, and clones the best maintained repo into <code>vendor/</code>.</p>
         </div>
       </div>
 
-      <div class="pill-bar reveal" id="cat-pills"></div>
-      <div class="tool-grid" id="tool-grid"></div>
-
-      <div class="cat-panel reveal" id="cat-bars-panel">
-        <div class="cat-panel-head">
-          <div>
-            <div class="sc" style="color:var(--amber)">ALL 20 CATEGORIES · 17,597 PROJECTS</div>
-            <div style="font-size:14px;color:var(--ink2);margin-top:4px">Top languages: Python (4,000) · C++ (2,627) · C (2,505) · JavaScript (1,048) · C# (945)</div>
+      <div class="reveal">
+        <div class="sim-toolbar">
+          <div class="sim-scenarios" role="tablist" aria-label="Workflow scenarios">
+            <button class="pill-btn active" data-scenario="iot" role="tab" aria-selected="true">01 &middot; Local IoT Control (Tuya LAN)</button>
+            <button class="pill-btn" data-scenario="mcp" role="tab" aria-selected="false">02 &middot; Claude Code MCP Lookup (AI &amp; Protocols)</button>
+            <button class="pill-btn" data-scenario="revive" role="tab" aria-selected="false">03 &middot; Resurrecting Bricked Hardware (Nest / Car Thing)</button>
           </div>
-          <a class="btn btn-ghost" style="padding:8px 14px;font-size:12.5px" href="https://alexgaoth.github.io/awesome-reverse-engineered/" target="_blank" rel="noopener noreferrer">Browse all 17,597 →</a>
-        </div>
-        <div class="cat-bars" id="cat-bars"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MCP & SKILL ARCHITECTURE -->
-  <section class="sec" id="mcp">
-    <div class="w">
-      <div class="sec-head reveal">
-        <div>
-          <div class="kick sc">AGENT INTEGRATION · MCP &amp; SKILLS</div>
-          <h2>Give your AI agent the whole index</h2>
-        </div>
-        <p>When Claude Code, Cursor, or any MCP client needs to talk to a smart plug, car, chat app, or proprietary file format with no official API, it queries the 17,597-tool catalog before writing a single line of reverse-engineering code.</p>
-      </div>
-
-      <div class="arch-wrap reveal">
-        <div class="arch-nodes" id="arch-nodes">
-          <button class="anode on" data-stage="0">
-            <div class="anode-step"><span>01 · PROMPT</span><span>AGENT</span></div>
-            <h3>Task hits closed API</h3>
-            <p>Agent needs to control a device or read a closed format (e.g. Tuya local Wi-Fi, proprietary binary).</p>
-          </button>
-          <button class="anode" data-stage="1">
-            <div class="anode-step"><span>02 · QUERY</span><span>MCP / SKILL</span></div>
-            <h3>Index lookup</h3>
-            <p>Calls <span class="mono">reverse-engineered-mcp</span> or <span class="mono">re_index.py</span> over the 17,597-project dataset.</p>
-          </button>
-          <button class="anode" data-stage="2">
-            <div class="anode-step"><span>03 · RANK</span><span>FILTER</span></div>
-            <h3>Stars, health &amp; license</h3>
-            <p>Ranks candidates by GitHub stars, recent commit activity (🟢/🟡/🔴), and open-source license.</p>
-          </button>
-          <button class="anode" data-stage="3">
-            <div class="anode-step"><span>04 · ACT</span><span>CLONE</span></div>
-            <h3>Inspect &amp; vendor</h3>
-            <p>Fetches the README excerpt and shallow-clones the best maintained repo into <span class="mono">vendor/</span>.</p>
-          </button>
-        </div>
-
-        <div class="signal-rail" aria-hidden="true">
-          <svg class="signal-svg" viewBox="0 0 1000 28" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="busGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#ffb000" stop-opacity="0.25"/>
-                <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.65"/>
-                <stop offset="100%" stop-color="#10b981" stop-opacity="0.4"/>
-              </linearGradient>
-            </defs>
-            <line x1="20" y1="14" x2="980" y2="14" stroke="url(#busGrad)" stroke-width="2" stroke-dasharray="6 6"/>
-            <circle cx="125" cy="14" r="4" fill="#ffb000"/>
-            <circle cx="375" cy="14" r="4" fill="#22d3ee"/>
-            <circle cx="625" cy="14" r="4" fill="#22d3ee"/>
-            <circle cx="875" cy="14" r="4" fill="#10b981"/>
-            <circle r="5" cy="14" fill="#ffb000">
-              <animate attributeName="cx" values="20;980" dur="3.2s" repeatCount="indefinite"/>
-              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="3.2s" repeatCount="indefinite"/>
-            </circle>
-            <circle r="4" cy="14" fill="#22d3ee">
-              <animate attributeName="cx" values="20;980" dur="3.2s" begin="1.6s" repeatCount="indefinite"/>
-              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="3.2s" begin="1.6s" repeatCount="indefinite"/>
-            </circle>
-          </svg>
-        </div>
-
-        <div class="arch-detail">
-          <div class="arch-box">
-            <div class="sc" style="color:var(--cyan)" id="stage-title">STAGE 01 · AGENT INTENT</div>
-            <pre id="stage-payload"></pre>
-          </div>
-          <div class="arch-box">
-            <div class="sc" style="color:var(--amber)">WHY THIS MATTERS</div>
-            <p id="stage-note" style="margin-top:10px;font-size:14px;color:var(--ink2);line-height:1.6"></p>
+          <div class="sim-controls">
+            <button class="ctrl-btn primary" id="sim-play">Pause</button>
+            <button class="ctrl-btn" id="sim-step">Step +1</button>
+            <button class="ctrl-btn" id="sim-reset">Reset</button>
           </div>
         </div>
 
-        <div class="cmd-list">
-          <div class="cmd-row">
-            <div class="cmd-meta">
-              <div class="cmd-label">1. Universal Agent Skill (Recommended)</div>
-              <div class="cmd-code">npx skills add alexgaoth/awesome-reverse-engineered</div>
+        <div class="phase-bar">
+          <div class="phase-steps" id="sim-phases"></div>
+          <div id="sim-clock">STEP 0 / 0 &middot; ACTIVE: AGENT</div>
+        </div>
+
+        <div class="tmux-grid" aria-live="polite">
+          <div class="tmux-pane" id="pane-cmd">
+            <div class="pane-bar">
+              <b>[0] agent &mdash; Claude Code / Cursor</b>
+              <span class="pane-badge cmd">SKILL &amp; MCP</span>
             </div>
-            <button class="cmd-cp" data-copy="npx skills add alexgaoth/awesome-reverse-engineered">Copy</button>
+            <div class="pane-body" id="log-cmd"></div>
           </div>
-          <div class="cmd-row">
-            <div class="cmd-meta">
-              <div class="cmd-label">2. Claude Code Plugin</div>
-              <div class="cmd-code">/plugin install reverse-engineered --marketplace alexgaoth/awesome-reverse-engineered</div>
+          <div class="tmux-pane" id="pane-leg">
+            <div class="pane-bar">
+              <b>[1] index &mdash; re_index.py / data/entries.json</b>
+              <span class="pane-badge leg">17,597 REPOS</span>
             </div>
-            <button class="cmd-cp" data-copy="/plugin install reverse-engineered --marketplace alexgaoth/awesome-reverse-engineered">Copy</button>
+            <div class="pane-body" id="log-leg"></div>
           </div>
-          <div class="cmd-row">
-            <div class="cmd-meta">
-              <div class="cmd-label">3. MCP Server (Claude Code CLI)</div>
-              <div class="cmd-code">claude mcp add reverse-engineered -- uvx --from "git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp" reverse-engineered-mcp</div>
+          <div class="tmux-pane" id="pane-wd">
+            <div class="pane-bar">
+              <b>[2] refresh.yml &mdash; Nightly Verifier</b>
+              <span class="pane-badge wd">HEALTH CHECK</span>
             </div>
-            <button class="cmd-cp" data-copy='claude mcp add reverse-engineered -- uvx --from "git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp" reverse-engineered-mcp'>Copy</button>
+            <div class="pane-body" id="log-wd"></div>
           </div>
-          <div class="cmd-row">
-            <div class="cmd-meta">
-              <div class="cmd-label">4. MCP JSON (Claude Desktop / Cursor / Any MCP Client)</div>
-              <div class="cmd-code">{"mcpServers": {"reverse-engineered": {"command": "uvx", "args": ["--from", "git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp", "reverse-engineered-mcp"]}}}</div>
-            </div>
-            <button class="cmd-cp" data-copy='{"mcpServers": {"reverse-engineered": {"command": "uvx", "args": ["--from", "git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp", "reverse-engineered-mcp"]}}}'>Copy</button>
-          </div>
-          <div class="cmd-row">
-            <div class="cmd-meta">
-              <div class="cmd-label">5. Standalone Shell CLI (Python stdlib only — zero deps)</div>
-              <div class="cmd-code">curl -sL https://raw.githubusercontent.com/alexgaoth/awesome-reverse-engineered/main/plugin/skills/find-reverse-engineered/scripts/re_index.py -o re_index.py</div>
-            </div>
-            <button class="cmd-cp" data-copy="curl -sL https://raw.githubusercontent.com/alexgaoth/awesome-reverse-engineered/main/plugin/skills/find-reverse-engineered/scripts/re_index.py -o re_index.py">Copy</button>
-          </div>
+        </div>
+
+        <div class="tmux-status">
+          <div>[are-index] 0:agent* 1:re_index.py 2:nightly-refresh</div>
+          <span id="sim-meta">Dataset: data/entries.json (CC0 1.0) &middot; 17,597 repos &middot; 12.8M combined stars</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- LIVE TERMINAL -->
-  <section class="sec" id="terminal">
+  <!-- SECTION 02: CURATION & MCP PIPELINE GRAPH EXPLORER -->
+  <section id="graph" class="sec">
     <div class="w">
-      <div class="sec-head reveal">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 02<i>PIPELINE ARCHITECTURE</i></div>
         <div>
-          <div class="kick sc">INTERACTIVE QUICKSTART</div>
-          <h2>Watch the CLI &amp; MCP workflow</h2>
+          <h2>Index Curation &amp; Agent Delivery Pipeline.</h2>
+          <p>Every entry in <code>data/entries.json</code> passes through automated discovery, an interoperability scope filter, and live GitHub API verification before feeding the static search site, Markdown category tables, MCP server, and Agent Skill. Click any node to inspect its three detail layers.</p>
         </div>
-        <p>Click any tab below to replay the real commands from the repository README — searching the index, installing the skill, registering the MCP server, or inspecting a project.</p>
       </div>
 
-      <div class="term-shell reveal">
-        <div class="term-top">
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-            <div class="hp-dots"><span></span><span></span><span></span></div>
-            <div class="term-tabs" id="term-tabs">
-              <button class="term-tab on" data-term="search">Search Catalog</button>
-              <button class="term-tab" data-term="skill">Install Skill</button>
-              <button class="term-tab" data-term="mcp">Add MCP Server</button>
-              <button class="term-tab" data-term="info">Inspect &amp; Clone</button>
+      <div class="graph-shell reveal">
+        <div class="graph-stage">
+          <div class="graph-legend">
+            <div class="legend-dots">
+              <span class="ldot"><i style="background:#15140f"></i>Discovery &amp; Filter</span>
+              <span class="ldot"><i style="background:#b8321f"></i>Core Dataset / Nightly</span>
+              <span class="ldot"><i style="background:#2d7a47"></i>Delivery Surfaces</span>
+            </div>
+            <span>Click any node to drill down</span>
+          </div>
+          <svg id="fig-svg" viewBox="0 0 760 410" role="img" aria-label="Interactive Index Curation &amp; Delivery Graph"></svg>
+        </div>
+
+        <aside class="graph-drawer" id="graph-drawer">
+          <div class="drawer-head">
+            <span class="drawer-badge" id="d-badge">NODE &middot; n01</span>
+            <h3 id="d-title">Select a node</h3>
+          </div>
+          <div class="layer-tabs" role="tablist" aria-label="Pipeline node layers">
+            <button class="layer-tab active" data-layer="title" role="tab">L1 &middot; Role</button>
+            <button class="layer-tab" data-layer="summary" role="tab">L2 &middot; Numbers</button>
+            <button class="layer-tab" data-layer="evidence" role="tab">L3 &middot; Artifact</button>
+          </div>
+          <div class="drawer-box" id="d-content"></div>
+          <div class="drawer-why" id="d-why"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03: CATEGORY DISTRIBUTION & INTERACTIVE FLAGSHIP REPO FINDER -->
+  <section id="benchmarks" class="sec alt">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 03<i>CATEGORIES &amp; TOOLS</i></div>
+        <div>
+          <h2>Category Breakdown &amp; Flagship Repo Finder.</h2>
+          <p>From <strong>6,028 game decompilations</strong> and <strong>3,120 IoT/hardware libraries</strong> down to <strong>743 AI tools</strong> and <strong>528 automotive projects</strong>, the index spans 20 domains. Inspect the distribution on the left or filter flagship repos directly on the right.</p>
+        </div>
+      </div>
+
+      <div class="lab-grid reveal">
+        <div class="card">
+          <h3>Top Categories &amp; Repo Health</h3>
+          <p class="sub">Exact counts from <code>README.md</code> &mdash; 17,597 verified projects across 20 categories.</p>
+
+          <div class="bar-group">
+            <div class="bar-meta"><b>Game Decompilations &amp; Reimplementations</b><code>6,028 repos</code></div>
+            <div class="bar-track"><div class="bar-fill red" data-width="100">6,028</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>Devices, IoT &amp; Hardware</b><code>3,120 repos</code></div>
+            <div class="bar-track"><div class="bar-fill red" data-width="51.8">3,120</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>RE Tooling (rea, Ghidra, jadx, x64dbg)</b><code>1,172 repos</code></div>
+            <div class="bar-track"><div class="bar-fill" data-width="24">1,172</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>Unofficial Web/App API Clients (yt-dlp, MediaCrawler)</b><code>983 repos</code></div>
+            <div class="bar-track"><div class="bar-fill" data-width="20">983</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>Chinese &amp; Asian Platforms (lx-music, alist)</b><code>766 repos</code></div>
+            <div class="bar-track"><div class="bar-fill muted" data-width="16">766</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>AI Tools &amp; LLM Clients (claw-code, gpt4free)</b><code>743 repos</code></div>
+            <div class="bar-track"><div class="bar-fill muted" data-width="15.5">743</div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-meta"><b>Online Service Revivals &middot; Firmware &middot; Automotive</b><code>631 / 536 / 528</code></div>
+            <div class="bar-track"><div class="bar-fill muted" data-width="14">1,695</div></div>
+          </div>
+
+          <div class="note-box">
+            <strong>Health distribution:</strong> <code>9,899</code> active (&lt;12m), <code>2,399</code> slowing (1&ndash;3y), <code>3,579</code> dormant (&gt;3y), <code>1,267</code> archived by owner (flagged &#128452;&#65039;), <code>228</code> removed by nightly check after deletion.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Interactive Flagship Repo Finder</h3>
+          <p class="sub">Filter real top-starred &amp; hot-this-week projects from the upstream index by domain, language, or keyword.</p>
+
+          <input class="finder-input" id="f-query" type="search" placeholder="Filter rea, yt-dlp, openpilot, Ghidra, Rust..." aria-label="Search flagship repos">
+
+          <div class="tier-row">
+            <div class="tier-role"><b>Domain</b><span>Filter by category</span></div>
+            <select class="tier-select" id="f-cat" aria-label="Category filter">
+              <option value="all" selected>All Flagship Domains (24 repos)</option>
+              <option value="AI Tools & LLMs">AI Tools &amp; LLM Clients</option>
+              <option value="RE Tooling">RE Tooling</option>
+              <option value="Unofficial APIs">Unofficial Web/App APIs</option>
+              <option value="Protocols & Formats">Protocols &amp; File Formats</option>
+              <option value="Desktop & Auto">Desktop Reimpls &amp; Automotive</option>
+              <option value="Asian Platforms">Chinese &amp; Asian Platforms</option>
+            </select>
+          </div>
+          <div class="tier-row">
+            <div class="tier-role"><b>Sort</b><span>Rank order</span></div>
+            <select class="tier-select" id="f-sort" aria-label="Sort order">
+              <option value="stars" selected>Most Starred (Descending)</option>
+              <option value="hot">Hot This Week Only (7d commits)</option>
+              <option value="name">Alphabetical (A&ndash;Z)</option>
+            </select>
+          </div>
+
+          <div class="est-summary">
+            <div class="est-box">
+              <span>Matches Shown</span>
+              <strong id="f-count">24</strong>
+            </div>
+            <div class="est-box">
+              <span>Combined Stars</span>
+              <strong id="f-stars">2.3M</strong>
+            </div>
+            <div class="est-box">
+              <span>Full Web Index</span>
+              <strong>17,597</strong>
             </div>
           </div>
-          <div class="term-actions">
-            <button class="cp-mini" id="term-replay">Replay</button>
-            <button class="cp-mini" id="term-copy">Copy Cmd</button>
+
+          <div class="finder-list" id="finder-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 04: RESURRECTED HARDWARE & HOT THIS WEEK -->
+  <section id="evolution" class="sec">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 04<i>RESURRECTED &amp; HOT</i></div>
+        <div>
+          <h2>128 Killed Products Kept Alive &amp; Hot This Week.</h2>
+          <p>When vendors shut down cloud backends or brick paid hardware, open-source reverse engineering keeps those devices running. Filter the 8 featured revivals and this week&rsquo;s fastest-moving projects below.</p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="era-filters" role="group" aria-label="Filter highlights">
+          <button class="pill-btn active" data-era="all">All Highlights</button>
+          <button class="pill-btn" data-era="hardware">Resurrected Hardware</button>
+          <button class="pill-btn" data-era="service">Revived Services</button>
+          <button class="pill-btn" data-era="hot">Hot This Week</button>
+        </div>
+
+        <div class="timeline-grid" id="timeline-grid">
+          <article class="v-card" data-era="hardware">
+            <div class="v-top"><span class="v-num">Killed 2024</span><span class="v-era">Spotify</span></div>
+            <h4>Spotify Car Thing &rarr; <a href="https://github.com/ItsRiprod/DeskThing" target="_blank" rel="noopener noreferrer">DeskThing &nearr;</a></h4>
+            <p>Bricked by Spotify in 2024; reverse-engineered into a full local desktop controller and mini-app display via USB.</p>
+          </article>
+          <article class="v-card" data-era="hardware">
+            <div class="v-top"><span class="v-num">Killed 2025</span><span class="v-era">Google</span></div>
+            <h4>Nest Thermostat (1st/2nd gen) &rarr; <a href="https://github.com/codykociemba/NoLongerEvil-Thermostat" target="_blank" rel="noopener noreferrer">NoLongerEvil &nearr;</a></h4>
+            <p>Cloud support cut by Google in 2025; open-source replacement server restores local control without vendor servers.</p>
+          </article>
+          <article class="v-card" data-era="hardware">
+            <div class="v-top"><span class="v-num">Killed 2019</span><span class="v-era">Amazon</span></div>
+            <h4>Amazon Dash Button &rarr; <a href="https://github.com/hortinstein/node-dash-button" target="_blank" rel="noopener noreferrer">node-dash-button &nearr;</a></h4>
+            <p>ARP-probe reverse engineering turns discontinued Amazon Dash buttons into local Wi-Fi automation triggers.</p>
+          </article>
+          <article class="v-card" data-era="hardware">
+            <div class="v-top"><span class="v-num">Killed 2018</span><span class="v-era">Fitbit</span></div>
+            <h4>Pebble Smartwatch &rarr; <a href="https://github.com/pebble-dev/mobile-app" target="_blank" rel="noopener noreferrer">pebble-dev/mobile-app &nearr;</a></h4>
+            <p>Kept alive years after Fitbit&rsquo;s 2018 server shutdown through community-maintained Bluetooth protocols and mobile apps.</p>
+          </article>
+          <article class="v-card" data-era="hardware">
+            <div class="v-top"><span class="v-num">Killed 2025</span><span class="v-era">Neato / Vorwerk</span></div>
+            <h4>Neato Robot Vacuums &rarr; <a href="https://github.com/vacuula/fang" target="_blank" rel="noopener noreferrer">vacuula/fang &nearr;</a></h4>
+            <p>Reverse-engineered local control &amp; firmware tooling restoring Neato vacuums after the 2025 cloud shutdown.</p>
+          </article>
+          <article class="v-card" data-era="service">
+            <div class="v-top"><span class="v-num">Killed 2017 / 2024</span><span class="v-era">AOL &amp; VK</span></div>
+            <h4>AIM &amp; ICQ &rarr; <a href="https://github.com/mk6i/open-oscar-server" target="_blank" rel="noopener noreferrer">Open OSCAR Server &nearr;</a></h4>
+            <p>Clean-room OSCAR wire-protocol server bringing classic AOL Instant Messenger and ICQ clients back online.</p>
+          </article>
+          <article class="v-card" data-era="service">
+            <div class="v-top"><span class="v-num">Killed 2014</span><span class="v-era">Nintendo</span></div>
+            <h4>Nintendo WFC (DS &amp; Wii) &rarr; <a href="https://github.com/barronwaffles/dwc_network_server_emulator" target="_blank" rel="noopener noreferrer">DWC Emulator &nearr;</a></h4>
+            <p>Reimplemented Nintendo Wi-Fi Connection matchmaking &amp; login servers so DS and Wii games still play online.</p>
+          </article>
+          <article class="v-card" data-era="hot">
+            <div class="v-top"><span class="v-num">512,268 &#9733;</span><span class="v-era">Hot &middot; TypeScript</span></div>
+            <h4><a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer">morluto/rea &nearr;</a></h4>
+            <p>Agentic tool to reverse engineer apps from runtime behavior all the way down to native binaries. Active commits in last 7 days.</p>
+          </article>
+          <article class="v-card" data-era="hot">
+            <div class="v-top"><span class="v-num">194,042 &#9733;</span><span class="v-era">Hot &middot; Rust</span></div>
+            <h4><a href="https://github.com/ultraworkers/claw-code" target="_blank" rel="noopener noreferrer">ultraworkers/claw-code &nearr;</a></h4>
+            <p>Clean-room Rust/Python rewrite of the Claude Code agent harness. Top pick in AI Tools &amp; LLM Clients.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 05: MCP SETUP BUILDER, CLI CHEAT SHEET & SCOPE GOTCHAS -->
+  <section id="cheatsheet" class="sec alt">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 05<i>SETUP &amp; MCP</i></div>
+        <div>
+          <h2>Agent Skill, MCP Server &amp; CLI Cheat Sheet.</h2>
+          <p>Wire all 17,597 reverse-engineered tools into Claude Code, Cursor, Claude Desktop, or any shell in one command. Switch install modes below, copy verbatim commands, and review interoperability scope boundaries.</p>
+        </div>
+      </div>
+
+      <div class="cheat-grid reveal">
+        <div>
+          <div class="setup-tabs" role="tablist" aria-label="Install methods">
+            <button class="pill-btn active" data-setup="skill" role="tab">Agent Skill</button>
+            <button class="pill-btn" data-setup="plugin" role="tab">Claude Plugin</button>
+            <button class="pill-btn" data-setup="mcp" role="tab">MCP CLI</button>
+            <button class="pill-btn" data-setup="json" role="tab">MCP JSON</button>
+            <button class="pill-btn" data-setup="cli" role="tab">re_index.py</button>
+          </div>
+
+          <div class="code-box">
+            <div class="code-head">
+              <span id="setup-file">terminal &mdash; Universal Agent Skill (Recommended)</span>
+              <button class="copy-btn" data-copy="setup-code">Copy</button>
+            </div>
+            <pre id="setup-code"></pre>
+          </div>
+
+          <div class="code-box" style="margin-top:16px">
+            <div class="code-head">
+              <span>Repository Layout (MIT code + CC0 1.0 dataset)</span>
+              <button class="copy-btn" data-copy="scope-code">Copy</button>
+            </div>
+            <pre id="scope-code">awesome-reverse-engineered/
+├── data/
+│   ├── entries.json          # 17,597 verified repos (CC0 1.0, refreshed nightly)
+│   └── removed.json          # 228 deleted/private repos removed by nightly check
+├── categories/               # 20 Markdown category tables (auto-generated)
+├── mcp/                      # reverse-engineered-mcp stdio server (uvx)
+├── plugin/skills/find-reverse-engineered/
+│   └── scripts/re_index.py   # Zero-dependency Python stdlib CLI
+└── bench/                    # Interop-Bench: tests agents on generated protocols</pre>
           </div>
         </div>
-        <div class="term-screen" id="term-screen" aria-live="polite"></div>
-      </div>
-    </div>
-  </section>
 
-  <!-- RESURRECTED -->
-  <section class="sec" id="resurrected">
-    <div class="w">
-      <div class="sec-head reveal">
         <div>
-          <div class="kick sc">HARDWARE &amp; SERVICE PRESERVATION</div>
-          <h2>128 killed products kept alive</h2>
-        </div>
-        <p>When vendors shut down cloud servers or brick paid hardware, open-source reverse engineering keeps it running. Here are 8 featured revivals from the index.</p>
-      </div>
-
-      <div class="res-grid reveal" id="res-grid"></div>
-      <div style="margin-top:22px;text-align:right">
-        <a class="btn btn-ghost" href="https://alexgaoth.github.io/awesome-reverse-engineered/resurrected/" target="_blank" rel="noopener noreferrer">
-          See all 128 on the Resurrected page →
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PIPELINE & SCOPE -->
-  <section class="sec" id="pipeline">
-    <div class="w">
-      <div class="sec-head reveal">
-        <div>
-          <div class="kick sc">METHODOLOGY &amp; LEGAL SCOPE</div>
-          <h2>How the 17,597-project index is curated</h2>
-        </div>
-        <p>Every entry is verified against the GitHub API and refreshed nightly for stars, archival status, and dead links. Raw dataset lives in <span class="mono">data/entries.json</span> under CC0 1.0.</p>
-      </div>
-
-      <div class="pipe-grid reveal">
-        <div class="pipe-card">
-          <div class="sc" style="color:var(--amber)">FILTER &amp; VERIFICATION NUMBERS</div>
-          <table class="pipe-table">
-            <tr><td>3,420</td><td>Searches across GitHub, Hacker News, Reddit, and the web</td></tr>
-            <tr><td>351</td><td>Existing awesome-lists and collections imported</td></tr>
-            <tr><td>202</td><td>Repos dropped by the interoperability scope filter</td></tr>
-            <tr><td>17,597</td><td>Repos verified against the GitHub API (URL, stars, license)</td></tr>
-            <tr><td>1,267</td><td>Archived by owners — kept and flagged 🗄️ for historical reference</td></tr>
-            <tr><td>228</td><td>Removed by nightly check after deletion or private switch</td></tr>
+          <h3 style="font-family:var(--serif);font-size:23px;font-weight:500;margin-bottom:12px"><code>re_index.py</code> &amp; MCP Quick Reference</h3>
+          <table class="hotkey-tbl">
+            <thead>
+              <tr><th>Action</th><th>Command</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Install universal agent skill</td><td><code>npx skills add alexgaoth/awesome-reverse-engineered</code></td></tr>
+              <tr><td>Search index by vendor/protocol</td><td><code>python3 re_index.py search tuya local</code></td></tr>
+              <tr><td>Read entry metadata + README</td><td><code>python3 re_index.py info make-all/tuya-local</code></td></tr>
+              <tr><td>Shallow-clone into <code>vendor/</code></td><td><code>python3 re_index.py clone make-all/tuya-local</code></td></tr>
+              <tr><td>Install Claude Code plugin</td><td><code>/plugin install reverse-engineered --marketplace alexgaoth/awesome-reverse-engineered</code></td></tr>
+              <tr><td>Register MCP server via <code>uvx</code></td><td><code>claude mcp add reverse-engineered -- uvx ...</code></td></tr>
+              <tr><td>Open interactive web search</td><td><code>alexgaoth.github.io/awesome-reverse-engineered/</code></td></tr>
+              <tr><td>Browse all 128 killed &amp; revived</td><td><code>alexgaoth.github.io/awesome-reverse-engineered/resurrected/</code></td></tr>
+            </tbody>
           </table>
+
+          <div class="acc" id="gotchas">
+            <div class="acc-item open">
+              <button class="acc-btn" type="button">
+                <span>Scope: What is included vs left out on purpose?</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                <strong>Included:</strong> interoperability, preservation, and research &mdash; unofficial clients/SDKs, open drivers, local-control libraries, file-format parsers, protocol docs, and game decompilations (protected in many jurisdictions, e.g. 17 U.S.C. &sect;1201(f) and EU Software Directive Art. 6).<br><br>
+                <strong>Left out on purpose:</strong> exploits, jailbreaks, certificate-pinning bypasses, decryption tools, game cheats, DRM/paywall removal, CAPTCHA solvers, account bots, and credential tools.
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-btn" type="button">
+                <span>Why check health badges before depending on an unofficial API?</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                Unofficial clients break when vendors change their backend. Always check the nightly health tag: <strong>Active</strong> (pushed &lt;12m, 9,899 repos), <strong>Slowing</strong> (1&ndash;3y, 2,399), <strong>Dormant</strong> (&gt;3y, 3,579), or <strong>Archived</strong> (1,267).
+              </div>
+            </div>
+            <div class="acc-item">
+              <button class="acc-btn" type="button">
+                <span>What is Interop-Bench in <code>bench/</code>?</span>
+                <span class="plus">+</span>
+              </button>
+              <div class="acc-body">
+                <code>bench/</code> holds <strong>Interop-Bench</strong>, which tests whether AI agents can reverse-engineer generated protocols and binary file formats themselves and scores them by executing the generated code.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 06: OFFICIAL REPOSITORY & QUICKSTART -->
+  <section id="repo" class="sec">
+    <div class="w">
+      <div class="sh reveal">
+        <div class="no sc">SECTION 06<i>OFFICIAL REPOSITORY</i></div>
+        <div>
+          <h2>Official Repository &amp; Quickstart.</h2>
+          <p>Star or contribute directly to the official repository (<code>alexgaoth/awesome-reverse-engineered</code>), search all 17,597 entries on the web, or inspect all 128 resurrected products.</p>
+        </div>
+      </div>
+
+      <div class="repo-card reveal">
+        <div class="repo-top">
+          <div>
+            <div class="sc" style="color:var(--red);margin-bottom:6px">VERIFIED UPSTREAM SOURCES &middot; MIT + CC0-1.0 DATA</div>
+            <h3>alexgaoth / awesome-reverse-engineered</h3>
+            <p class="repo-sub">17,597 open-source interoperability &amp; preservation projects &mdash; refreshed nightly via GitHub Actions, with web search, MCP server, and stdlib Python CLI.</p>
+          </div>
+          <div class="repo-links">
+            <a class="btn" href="https://github.com/alexgaoth/awesome-reverse-engineered" target="_blank" rel="noopener noreferrer">Official GitHub Repo &nearr;</a>
+            <a class="btn ghost" href="https://alexgaoth.github.io/awesome-reverse-engineered/" target="_blank" rel="noopener noreferrer">17,597-Tool Web Search &nearr;</a>
+            <a class="btn ghost" href="https://alexgaoth.github.io/awesome-reverse-engineered/resurrected/" target="_blank" rel="noopener noreferrer">128 Resurrected Page &nearr;</a>
+          </div>
         </div>
 
-        <div class="pipe-card">
-          <div class="sc" style="color:var(--cyan)">INTEROPERABILITY SCOPE</div>
-          <ul class="scope-list">
-            <li>Unofficial API clients, SDKs, and clean-room reimplementations</li>
-            <li>Open hardware drivers, local-control IoT libraries, and firmware</li>
-            <li>File-format parsers, protocol docs, and game decompilations</li>
-            <li>Protected in many jurisdictions (e.g. 17 U.S.C. §1201(f), EU Software Directive Art. 6)</li>
-          </ul>
-          <div class="sc" style="color:var(--red);margin-top:20px">LEFT OUT ON PURPOSE</div>
-          <ul class="scope-list out">
-            <li>Exploits, jailbreaks, and certificate-pinning bypasses</li>
-            <li>DRM / paywall removal, decryption tools, and game cheats</li>
-            <li>CAPTCHA solvers, account bots, and credential tools</li>
-          </ul>
+        <div class="code-box">
+          <div class="code-head">
+            <span>quickstart &mdash; Wire to Your Agent or Run Standalone CLI</span>
+            <button class="copy-btn" data-copy="repo-quickstart">Copy Quickstart</button>
+          </div>
+          <pre id="repo-quickstart"># 1. Give your AI agent the whole 17,597-project index (recommended)
+npx skills add alexgaoth/awesome-reverse-engineered
+
+# 2. Or add the MCP server to Claude Code / Cursor
+claude mcp add reverse-engineered -- uvx --from "git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp" reverse-engineered-mcp
+
+# 3. Or run the zero-dependency Python CLI directly in any shell
+curl -sL https://raw.githubusercontent.com/alexgaoth/awesome-reverse-engineered/main/plugin/skills/find-reverse-engineered/scripts/re_index.py -o re_index.py
+python3 re_index.py search tuya local</pre>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
+<footer class="foot">
   <div class="w">
-    <div>
-      Field notes by <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">@MAXdeg0</a> ·
-      Official repo: <a href="https://github.com/alexgaoth/awesome-reverse-engineered" target="_blank" rel="noopener noreferrer">alexgaoth/awesome-reverse-engineered</a>
-    </div>
-    <div class="mono" style="font-size:12px">
-      <a href="https://alexgaoth.github.io/awesome-reverse-engineered/" target="_blank" rel="noopener noreferrer">Official Search</a> ·
-      <a href="/">All maxdeg0 Guides</a>
+    <h4>Compiled by @MAXdeg0.<br>Don&rsquo;t reverse engineer it twice.</h4>
+    <div class="tx">
+      <p>Awesome Reverse-Engineered is curated by @alexgaoth (MIT code + CC0 1.0 dataset). Every project count, category, star count, and CLI command on this dossier is grounded directly in the upstream repository.</p>
+      <p><a href="/">maxdeg0.xyz</a> &middot; <a href="/sapper/">Sapper v2 Dossier</a> &middot; <a href="/hexbrain/">HexBrain Guide</a> &middot; <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">X @MAXdeg0</a> &middot; <a href="https://www.youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer">YouTube</a> &middot; <a href="mailto:collab@maxdeg0.xyz">collab@maxdeg0.xyz</a></p>
     </div>
   </div>
 </footer>
 
-<script>
-/* ===== 1. HERO BINARY / PROTOCOL DECONSTRUCTION CANVAS ===== */
-(function(){
-  const canvas = document.getElementById('hero-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
-  const HEX = ['0x48','0x89','0xE5','0xDE','0xAD','0xBE','0xEF','0x7F','0x45','0x4C','0x46','MOV','XOR','JMP','SYN','ACK','0xFF','0x00','0x90','CALL'];
-  const TOOLS = ['yt-dlp','Ghidra','rea','claw-code','openpilot','ImHex','Sunshine','DeskThing','OpenWrt','mitmproxy','jadx','FFmpeg','vaultwarden','x64dbg'];
-  let nodes = [], packets = [];
+<!-- Click/Touch-triggered 4-step Follow Gate Modal (locks until all 4 steps complete) -->
+<div class="fg-backdrop" id="fg-backdrop" role="dialog" aria-modal="true" aria-labelledby="fg-title" aria-hidden="true">
+  <div class="fg-modal" id="fg-modal">
+    <div class="fg-bar">
+      <span class="fg-code">Access Gate &middot; Form 00-F</span>
+      <span class="fg-lock-pill" id="fg-lock-pill">LOCKED</span>
+    </div>
+    <div class="fg-head">
+      <img class="fg-pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="48" height="48">
+      <div class="fg-titles">
+        <h3 id="fg-title">Unlock the Reverse-Engineered Dossier</h3>
+        <p>Complete all 4 quick steps below to unlock the interactive simulator, flagship repo finder, MCP setup builder, and official repo links.</p>
+      </div>
+    </div>
+    <div class="fg-prog">
+      <div class="fg-prog-top">
+        <span>UNLOCK PROGRESS</span>
+        <strong id="fg-count">0 / 4 completed</strong>
+      </div>
+      <div class="fg-track"><div class="fg-fill" id="fg-fill"></div></div>
+    </div>
+    <div class="fg-steps" id="fg-steps">
+      <a class="fg-step" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer" data-fg-step="x">
+        <span class="fg-num">01</span>
+        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+        <span class="fg-meta"><b>Follow on X</b><span>@MAXdeg0</span></span>
+        <span class="fg-act" data-fg-act>Follow &nearr;</span>
+      </a>
+      <a class="fg-step" href="https://x.com/painn_x" target="_blank" rel="noopener noreferrer" data-fg-step="x2">
+        <span class="fg-num">02</span>
+        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+        <span class="fg-meta"><b>Follow on X</b><span>@painn_x</span></span>
+        <span class="fg-act" data-fg-act>Follow &nearr;</span>
+      </a>
+      <a class="fg-step" href="https://www.youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer" data-fg-step="yt">
+        <span class="fg-num">03</span>
+        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span>
+        <span class="fg-meta"><b>Subscribe on YouTube</b><span>MAXI (@Maxdeg0_12)</span></span>
+        <span class="fg-act" data-fg-act>Subscribe &nearr;</span>
+      </a>
+      <a class="fg-step" href="https://t.me/max_lab_1" target="_blank" rel="noopener noreferrer" data-fg-step="tg">
+        <span class="fg-num">04</span>
+        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
+        <span class="fg-meta"><b>Join on Telegram</b><span>max_lab_1</span></span>
+        <span class="fg-act" data-fg-act>Join &nearr;</span>
+      </a>
+    </div>
+    <div class="fg-foot">
+      <span class="fg-note" id="fg-note">Page stays locked until all 4 steps are completed.</span>
+      <span class="fg-status" id="fg-status">&#10003; Unlocked! Full access granted.</span>
+    </div>
+  </div>
+</div>
 
-  function resize(){
-    const rect = canvas.parentElement.getBoundingClientRect();
-    W = rect.width; H = rect.height;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    initEntities();
-  }
-
-  function initEntities(){
-    const count = Math.min(Math.max(Math.floor(W / 65), 14), 26);
-    nodes = [];
-    for (let i = 0; i < count; i++){
-      nodes.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.22,
-        hex: HEX[i % HEX.length] + ' ' + HEX[(i * 7 + 3) % HEX.length],
-        tool: TOOLS[i % TOOLS.length],
-        phase: Math.random() * Math.PI * 2,
-        isTool: i % 2 === 0
-      });
-    }
-    packets = [];
-    for (let i = 0; i < 12; i++){
-      packets.push({
-        y: (H / 13) * (i + 1),
-        x: Math.random() * W,
-        speed: 0.7 + Math.random() * 1.1,
-        len: 40 + Math.random() * 70,
-        color: i % 3 === 0 ? '#ffb000' : '#22d3ee'
-      });
-    }
-  }
-
-  window.addEventListener('mousemove', e => {
-    const r = canvas.getBoundingClientRect();
-    if (e.clientY >= r.top && e.clientY <= r.bottom){
-      tx = (e.clientX - r.left) / Math.max(W, 1);
-      ty = (e.clientY - r.top) / Math.max(H, 1);
-    }
-  }, { passive: true });
-
-  let t = 0;
-  function draw(){
-    t += 0.012;
-    mx += (tx - mx) * 0.06;
-    my += (ty - my) * 0.06;
-    ctx.clearRect(0, 0, W, H);
-
-    // Subtle horizontal PCB bus traces
-    ctx.lineWidth = 1;
-    for (const p of packets){
-      ctx.strokeStyle = 'rgba(34,211,238,0.12)';
-      ctx.beginPath();
-      ctx.moveTo(0, p.y);
-      ctx.lineTo(W, p.y);
-      ctx.stroke();
-
-      p.x += p.speed;
-      if (p.x - p.len > W) p.x = -p.len;
-      const g = ctx.createLinearGradient(p.x - p.len, p.y, p.x, p.y);
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(1, p.color);
-      ctx.strokeStyle = g;
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(p.x - p.len, p.y);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-
-    // Moving disassembly scanner beam
-    const scanX = ((t * 95) % (W + 260)) - 130;
-    const scanGrad = ctx.createLinearGradient(scanX - 90, 0, scanX + 90, 0);
-    scanGrad.addColorStop(0, 'rgba(255,176,0,0)');
-    scanGrad.addColorStop(0.5, 'rgba(255,176,0,0.09)');
-    scanGrad.addColorStop(1, 'rgba(255,176,0,0)');
-    ctx.fillStyle = scanGrad;
-    ctx.fillRect(scanX - 90, 0, 180, H);
-
-    // Connect nearby nodes
-    const ox = (mx - 0.5) * 18;
-    const oy = (my - 0.5) * 14;
-    for (let i = 0; i < nodes.length; i++){
-      const a = nodes[i];
-      a.x += a.vx; a.y += a.vy;
-      if (a.x < -40) a.x = W + 40;
-      if (a.x > W + 40) a.x = -40;
-      if (a.y < -30) a.y = H + 30;
-      if (a.y > H + 30) a.y = -30;
-
-      for (let j = i + 1; j < nodes.length; j++){
-        const b = nodes[j];
-        const dx = a.x - b.x, dy = a.y - b.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 175){
-          ctx.strokeStyle = 'rgba(34,211,238,' + ((1 - dist / 175) * 0.14).toFixed(3) + ')';
-          ctx.beginPath();
-          ctx.moveTo(a.x + ox, a.y + oy);
-          ctx.lineTo(b.x + ox, b.y + oy);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Draw nodes: raw hex dissolves into decoded tool name near scanner beam
-    ctx.font = '500 11px "IBM Plex Mono", monospace';
-    for (const n of nodes){
-      const px = n.x + ox, py = n.y + oy;
-      const dScan = Math.abs(px - scanX);
-      const decoded = dScan < 140;
-      ctx.fillStyle = decoded ? '#ffb000' : 'rgba(108,120,138,0.55)';
-      ctx.beginPath();
-      ctx.arc(px, py, decoded ? 3.2 : 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (decoded){
-        ctx.fillStyle = 'rgba(255,176,0,0.9)';
-        ctx.fillText(n.tool, px + 8, py + 4);
-      } else {
-        ctx.fillStyle = 'rgba(148,163,184,0.52)';
-        ctx.fillText(n.hex, px + 8, py + 4);
-      }
-    }
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  requestAnimationFrame(draw);
-})();
-
-/* ===== 2. DATA (100% VERBATIM FROM OFFICIAL REPO README) ===== */
-const TOOLS = [
-  { name:"rea", repo:"https://github.com/morluto/rea", desc:"Agentic tool to reverse engineer apps from behavior down to native binaries", stars:512268, lang:"TypeScript", cat:"RE Tooling", health:"active", hot:true },
-  { name:"yt-dlp", repo:"https://github.com/yt-dlp/yt-dlp", desc:"A feature-rich command-line audio/video downloader built on reverse-engineered extractors", stars:218770, lang:"Python", cat:"Unofficial APIs", health:"active", hot:true },
-  { name:"claw-code", repo:"https://github.com/ultraworkers/claw-code", desc:"Clean-room Rust/Python rewrite of the Claude Code agent harness after the source leak", stars:194042, lang:"Rust", cat:"AI Tools & LLMs", health:"active", hot:true },
-  { name:"system-prompts-and-models-of-ai-tools", repo:"https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools", desc:"Extracted system prompts and tool definitions for Cursor, Claude Code, Devin, Windsurf, Kiro, v0, Lovable and more", stars:145285, lang:"Docs", cat:"AI Tools & LLMs", health:"active", hot:false },
-  { name:"youtube-dl", repo:"https://github.com/ytdl-org/youtube-dl", desc:"Command-line program to download videos from YouTube.com and other video sites", stars:141884, lang:"Python", cat:"Unofficial APIs", health:"active", hot:false },
-  { name:"Ghidra", repo:"https://github.com/NationalSecurityAgency/ghidra", desc:"NSA's software reverse engineering framework with decompiler", stars:104125, lang:"Java", cat:"RE Tooling", health:"active", hot:true },
-  { name:"PhotoCraft", repo:"https://github.com/storytold/photocraft", desc:"Clean-room Photoshop-style photo editor written from scratch in pure Rust", stars:86253, lang:"Rust", cat:"Desktop Reimpls", health:"active", hot:true },
-  { name:"system_prompts_leaks", repo:"https://github.com/asgeirtj/system_prompts_leaks", desc:"Archive of extracted system prompts from ChatGPT, Claude, Gemini, Grok and others, per vendor with history", stars:75411, lang:"JavaScript", cat:"AI Tools & LLMs", health:"active", hot:true },
-  { name:"vaultwarden", repo:"https://github.com/dani-garcia/vaultwarden", desc:"Unofficial Bitwarden-compatible server written in Rust", stars:73382, lang:"Rust", cat:"Desktop Reimpls", health:"active", hot:true },
-  { name:"MediaCrawler", repo:"https://github.com/NanmiCoder/MediaCrawler", desc:"Crawler for Xiaohongshu, Douyin, Kuaishou, Bilibili and Weibo posts and comments", stars:71727, lang:"Python", cat:"Unofficial APIs", health:"archived", hot:false },
-  { name:"FFmpeg", repo:"https://github.com/FFmpeg/FFmpeg", desc:"Multimedia framework with many reverse-engineered proprietary codecs and containers", stars:70732, lang:"C", cat:"File Formats", health:"active", hot:true },
-  { name:"gpt4free", repo:"https://github.com/xtekky/gpt4free", desc:"Reverse-engineered third-party provider APIs giving free access to GPT-4 and other LLMs", stars:67271, lang:"Python", cat:"AI Tools & LLMs", health:"active", hot:true },
-  { name:"openpilot", repo:"https://github.com/commaai/openpilot", desc:"Open-source driver assistance system for 300+ car models", stars:66854, lang:"Python", cat:"Automotive", health:"active", hot:true },
-  { name:"CLIProxyAPI", repo:"https://github.com/router-for-me/CLIProxyAPI", desc:"Wraps Codex, Claude Code, Antigravity, Grok and Gemini CLI OAuth backends as OpenAI/Claude-compatible APIs", stars:61373, lang:"Go", cat:"AI Tools & LLMs", health:"active", hot:false },
-  { name:"lx-music-desktop", repo:"https://github.com/lyswhut/lx-music-desktop", desc:"LX Music: desktop music player aggregating Chinese music platform sources", stars:56844, lang:"TypeScript", cat:"Asian Platforms", health:"active", hot:false },
-  { name:"ImHex", repo:"https://github.com/WerWolv/ImHex", desc:"Hex editor for reverse engineers with a pattern language for binary formats", stars:56469, lang:"C++", cat:"File Formats", health:"active", hot:false },
-  { name:"CL4R1T4S", repo:"https://github.com/elder-plinius/CL4R1T4S", desc:"Leaked system prompts and tool specs for ChatGPT, Claude, Gemini, Grok, Perplexity, Cursor, Lovable, Replit and others", stars:54551, lang:"Docs", cat:"AI Tools & LLMs", health:"active", hot:false },
-  { name:"jadx", repo:"https://github.com/skylot/jadx", desc:"Dex to Java decompiler for Android apps", stars:52486, lang:"Java", cat:"RE Tooling", health:"active", hot:false },
-  { name:"Spotube", repo:"https://github.com/team-spotube/spotube", desc:"Cross-platform Spotify client that streams audio from other sources", stars:51591, lang:"Kotlin", cat:"Unofficial APIs", health:"active", hot:false },
-  { name:"x64dbg", repo:"https://github.com/x64dbg/x64dbg", desc:"Open source user-mode debugger for Windows", stars:50711, lang:"C++", cat:"RE Tooling", health:"active", hot:false },
-  { name:"alist", repo:"https://github.com/AlistGo/alist", desc:"File list and WebDAV server that mounts many cloud drives through their private APIs", stars:50580, lang:"Go", cat:"Asian Platforms", health:"active", hot:false },
-  { name:"sub2api", repo:"https://github.com/Wei-Shaw/sub2api", desc:"Relay that exposes Claude, OpenAI, Gemini and Grok subscriptions as unified APIs", stars:48212, lang:"Go", cat:"AI Tools & LLMs", health:"active", hot:false },
-  { name:"mitmproxy", repo:"https://github.com/mitmproxy/mitmproxy", desc:"Interactive TLS-capable intercepting HTTP proxy", stars:48130, lang:"Python", cat:"Protocols", health:"active", hot:false },
-  { name:"Sunshine", repo:"https://github.com/SunshineStream/Sunshine", desc:"Self-hosted game stream host that implements the NVIDIA GameStream protocol for Moonlight clients", stars:45525, lang:"C++", cat:"Protocols", health:"active", hot:false }
-];
-
-const CATEGORIES = [
-  { name:"Game Decompilations & Reimplementations", count:6028, slug:"game-decompilations-reimplementations.md" },
-  { name:"Devices, IoT & Hardware", count:3120, slug:"devices-iot-hardware.md" },
-  { name:"RE Tooling", count:1172, slug:"re-tooling.md" },
-  { name:"Unofficial Web/App API Clients", count:983, slug:"unofficial-web-app-api-clients.md" },
-  { name:"Chinese & Asian Platforms", count:766, slug:"chinese-asian-platforms.md" },
-  { name:"AI Tools & LLM Clients", count:743, slug:"ai-tools-llm-clients.md" },
-  { name:"Online Service Revivals", count:631, slug:"online-service-revivals.md" },
-  { name:"Firmware & Embedded", count:536, slug:"firmware-embedded.md" },
-  { name:"Automotive", count:528, slug:"automotive.md" },
-  { name:"File Formats", count:445, slug:"file-formats.md" },
-  { name:"Drivers & Low-level Hardware", count:441, slug:"drivers-low-level-hardware.md" },
-  { name:"Network & Wire Protocols", count:430, slug:"network-wire-protocols.md" },
-  { name:"Apple Ecosystem", count:346, slug:"apple-ecosystem.md" },
-  { name:"Messaging & Social Apps", count:310, slug:"messaging-social-apps.md" },
-  { name:"Industrial & Building Automation", count:292, slug:"industrial-building-automation.md" },
-  { name:"Desktop Software Reimplementations", count:238, slug:"desktop-software-reimplementations.md" },
-  { name:"Third-party Clients", count:209, slug:"third-party-clients.md" },
-  { name:"Collections & Awesome Lists", count:147, slug:"collections-awesome-lists.md" },
-  { name:"Alternative Frontends", count:121, slug:"alternative-frontends.md" },
-  { name:"Mobile Apps", count:111, slug:"mobile-apps.md" }
-];
-
-const RESURRECTED = [
-  { product:"Spotify Car Thing", killer:"Spotify", year:2024, reviver:"DeskThing", url:"https://github.com/ItsRiprod/DeskThing" },
-  { product:"Nest Learning Thermostat (1st & 2nd gen)", killer:"Google", year:2025, reviver:"NoLongerEvil Thermostat", url:"https://github.com/codykociemba/NoLongerEvil-Thermostat" },
-  { product:"Amazon Dash Button", killer:"Amazon", year:2019, reviver:"node-dash-button", url:"https://github.com/hortinstein/node-dash-button" },
-  { product:"AOL Instant Messenger (AIM)", killer:"AOL", year:2017, reviver:"Open OSCAR Server", url:"https://github.com/mk6i/open-oscar-server" },
-  { product:"Nintendo Wi-Fi Connection (DS & Wii)", killer:"Nintendo", year:2014, reviver:"DWC Server Emulator", url:"https://github.com/barronwaffles/dwc_network_server_emulator" },
-  { product:"ICQ", killer:"VK", year:2024, reviver:"Open OSCAR Server", url:"https://github.com/mk6i/open-oscar-server" },
-  { product:"Pebble Smartwatch", killer:"Fitbit", year:2018, reviver:"pebble-dev/mobile-app", url:"https://github.com/pebble-dev/mobile-app" },
-  { product:"Neato Robot Vacuums", killer:"Neato / Vorwerk", year:2025, reviver:"fang", url:"https://github.com/vacuula/fang" }
-];
-
-/* ===== 3. RENDER EXPLORER ===== */
-let activeCat = "All";
-let activeSort = "stars";
-let searchQuery = "";
-
-const catPillsEl = document.getElementById('cat-pills');
-const toolGridEl = document.getElementById('tool-grid');
-const toolCountEl = document.getElementById('tool-count');
-const searchEl = document.getElementById('tool-search');
-
-const uniqueCats = ["All", ...Array.from(new Set(TOOLS.map(t => t.cat)))];
-function renderPills(){
-  catPillsEl.innerHTML = uniqueCats.map(c => {
-    const cnt = c === "All" ? TOOLS.length : TOOLS.filter(t => t.cat === c).length;
-    return '<button class="pill' + (activeCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + '<span class="cnt">' + cnt + '</span></button>';
-  }).join('');
-}
-
-function fmtStars(n){ return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n); }
-
-function renderTools(){
-  const q = searchQuery.trim().toLowerCase();
-  let list = TOOLS.filter(t => {
-    if (activeCat !== "All" && t.cat !== activeCat) return false;
-    if (activeSort === "hot" && !t.hot) return false;
-    if (!q) return true;
-    return (t.name + ' ' + t.desc + ' ' + t.lang + ' ' + t.cat).toLowerCase().includes(q);
-  });
-  if (activeSort === "name") list.sort((a,b) => a.name.localeCompare(b.name));
-  else list.sort((a,b) => b.stars - a.stars);
-
-  toolCountEl.textContent = list.length + (list.length === 1 ? ' match' : ' matches');
-  if (!list.length){
-    toolGridEl.innerHTML = '<div style="grid-column:1/-1;padding:34px;text-align:center;color:var(--mut);border:1px dashed var(--line2);border-radius:9px">No flagship tools match that filter. Try the full 17,597-tool search at alexgaoth.github.io/awesome-reverse-engineered/</div>';
-    return;
-  }
-  toolGridEl.innerHTML = list.map((t, idx) => {
-    const hDot = t.health === 'active'
-      ? '<span title="Active (<12m)">🟢</span>'
-      : '<span title="Archived">🗄️</span>';
-    return '<article class="tool-card" style="animation-delay:' + Math.min(idx * 28, 280) + 'ms">' +
-      '<div><div class="tc-top"><a class="tc-name" href="' + t.repo + '" target="_blank" rel="noopener noreferrer">' + t.name + '</a>' +
-      '<span class="tc-stars">★ ' + fmtStars(t.stars) + '</span></div>' +
-      '<p class="tc-desc">' + t.desc + '</p></div>' +
-      '<div class="tc-foot"><div class="tc-tags"><span class="tc-cat">' + t.cat + '</span><span>' + hDot + ' ' + t.lang + '</span></div>' +
-      '<a class="tc-link" href="' + t.repo + '" target="_blank" rel="noopener noreferrer">Repo ↗</a></div></article>';
-  }).join('');
-}
-
-catPillsEl.addEventListener('click', e => {
-  const btn = e.target.closest('.pill');
-  if (!btn) return;
-  activeCat = btn.dataset.cat;
-  renderPills();
-  renderTools();
-});
-
-document.querySelectorAll('.sort-group button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.sort-group button').forEach(b => b.classList.remove('on'));
-    btn.classList.add('on');
-    activeSort = btn.dataset.sort;
-    renderTools();
-  });
-});
-
-searchEl.addEventListener('input', e => { searchQuery = e.target.value; renderTools(); });
-renderPills();
-renderTools();
-
-/* Category bars */
-const catBarsEl = document.getElementById('cat-bars');
-const maxCat = CATEGORIES[0].count;
-catBarsEl.innerHTML = CATEGORIES.map(c => {
-  const pct = Math.max((c.count / maxCat) * 100, 3).toFixed(1);
-  const url = 'https://github.com/alexgaoth/awesome-reverse-engineered/blob/main/categories/' + c.slug;
-  return '<div class="cbar"><a class="cbar-name" href="' + url + '" target="_blank" rel="noopener noreferrer">' + c.name + '</a>' +
-    '<span class="cbar-num">' + c.count.toLocaleString() + '</span>' +
-    '<div class="cbar-track"><div class="cbar-fill" data-w="' + pct + '%"></div></div></div>';
-}).join('');
-
-/* Resurrected grid */
-document.getElementById('res-grid').innerHTML = RESURRECTED.map(r =>
-  '<a class="res-card" href="' + r.url + '" target="_blank" rel="noopener noreferrer">' +
-  '<div><span class="res-kill">KILLED BY ' + r.killer.toUpperCase() + ' · ' + r.year + '</span>' +
-  '<div class="res-prod">' + r.product + '</div></div>' +
-  '<div class="res-rev"><span>↻ ' + r.reviver + '</span><span>↗</span></div></a>'
-).join('');
-
-/* ===== 4. MCP ARCHITECTURE STAGE INSPECTOR ===== */
-const STAGES = [
-  {
-    title: 'STAGE 01 · AGENT INTENT',
-    payload: [
-      'User prompt:',
-      '  "Control my Tuya smart plug over local LAN without cloud"',
-      '',
-      'Agent decision:',
-      '  Check awesome-reverse-engineered before',
-      '  packet-capturing or writing a custom client.'
-    ].join('\n'),
-    note: 'Most proprietary apps, IoT devices, and file formats have already been decoded by someone on GitHub — the problem is finding the maintained repo instead of a dead fork.'
-  },
-  {
-    title: 'STAGE 02 · MCP / SKILL QUERY',
-    payload: JSON.stringify({
-      tool: 'reverse-engineered-mcp::search',
-      arguments: { query: 'tuya local', limit: 5 }
-    }, null, 2),
-    note: 'Works identically via the universal Agent Skill (npx skills add), Claude Code plugin, uvx MCP server, or the zero-dependency Python CLI script re_index.py.'
-  },
-  {
-    title: 'STAGE 03 · RANKED INDEX RESPONSE',
-    payload: [
-      '1. make-all/tuya-local   [active 🟢 | MIT]',
-      '   Local support for Tuya devices in Home Assistant',
-      '2. jasonacox/tinytuya    [active 🟢 | MIT]',
-      '   Python module to interface with Tuya WiFi smart devices',
-      '3. rospogrigio/localtuya [slowing 🟡 | GPL-3.0]'
-    ].join('\n'),
-    note: 'Every entry in data/entries.json is refreshed nightly via GitHub Actions so your agent sees real star counts, license compatibility, and whether the repo is still active.'
-  },
-  {
-    title: 'STAGE 04 · INSPECT & VENDOR CLONE',
-    payload: [
-      '$ python3 re_index.py info make-all/tuya-local',
-      '$ python3 re_index.py clone make-all/tuya-local',
-      '',
-      '[ok] Shallow-cloned into ./vendor/tuya-local',
-      '[ok] Agent reads README + protocol implementation'
-    ].join('\n'),
-    note: 'Instead of burning tokens reverse-engineering from scratch, the agent pulls the battle-tested community implementation straight into vendor/ and integrates it.'
-  }
-];
-
-function setStage(i){
-  const s = STAGES[i];
-  document.querySelectorAll('.anode').forEach((n, idx) => n.classList.toggle('on', idx === i));
-  document.getElementById('stage-title').textContent = s.title;
-  document.getElementById('stage-payload').textContent = s.payload;
-  document.getElementById('stage-note').textContent = s.note;
-}
-document.getElementById('arch-nodes').addEventListener('click', e => {
-  const b = e.target.closest('.anode');
-  if (b) setStage(Number(b.dataset.stage));
-});
-setStage(0);
-
-/* ===== 5. INTERACTIVE LIVE-TYPING TERMINAL ===== */
-const TERM_SCENES = {
-  search: {
-    cmd: 'python3 re_index.py search tuya local',
-    out: [
-      '<span class="t-dim"># Querying 17,597 verified projects from data/entries.json...</span>',
-      '<span class="t-amb">RANK  PROJECT                    HEALTH  CATEGORY</span>',
-      '<span class="t-cyn">  1.</span>  make-all/tuya-local        <span class="t-grn">🟢 act</span>  Devices, IoT &amp; Hardware',
-      '<span class="t-cyn">  2.</span>  jasonacox/tinytuya         <span class="t-grn">🟢 act</span>  Devices, IoT &amp; Hardware',
-      '<span class="t-cyn">  3.</span>  codetheweb/tuyapi          <span class="t-grn">🟢 act</span>  Devices, IoT &amp; Hardware',
-      '<span class="t-dim">Tip: run re_index.py info &lt;owner/repo&gt; for README excerpt &amp; license.</span>'
-    ]
-  },
-  skill: {
-    cmd: 'npx skills add alexgaoth/awesome-reverse-engineered',
-    out: [
-      '<span class="t-dim">Fetching skill manifest from github:alexgaoth/awesome-reverse-engineered...</span>',
-      '<span class="t-grn">✓</span> Found skill: <span class="t-amb">find-reverse-engineered</span>',
-      '<span class="t-grn">✓</span> Installed helper: <span class="t-cyn">scripts/re_index.py</span> (Python stdlib only)',
-      '<span class="t-grn">✓</span> Indexed 17,597 projects across 20 categories (12.8M combined ★)',
-      '<span class="t-dim">Ready. Your agent will now search existing RE projects before building from scratch.</span>'
-    ]
-  },
-  mcp: {
-    cmd: 'claude mcp add reverse-engineered -- uvx --from "git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp" reverse-engineered-mcp',
-    out: [
-      '<span class="t-dim">Registering stdio MCP server "reverse-engineered"...</span>',
-      '<span class="t-grn">✓</span> Added MCP server <span class="t-amb">reverse-engineered</span> to Claude Code config',
-      '<span class="t-cyn">  command:</span> uvx --from git+https://github.com/alexgaoth/awesome-reverse-engineered#subdirectory=mcp reverse-engineered-mcp',
-      '<span class="t-grn">✓</span> Tools exposed: search_projects, get_project_info, list_categories',
-      '<span class="t-dim">Restart or open Claude Code / Cursor to query 17,597 reverse-engineered repos live.</span>'
-    ]
-  },
-  info: {
-    cmd: 'python3 re_index.py info make-all/tuya-local && python3 re_index.py clone make-all/tuya-local',
-    out: [
-      '<span class="t-amb">make-all/tuya-local</span> · <span class="t-grn">🟢 Active</span> · License: MIT',
-      '<span class="t-dim">URL:</span> https://github.com/make-all/tuya-local',
-      '<span class="t-dim">Summary:</span> Local support for Tuya devices in Home Assistant (no cloud polling)',
-      '<span class="t-cyn">Cloning shallow copy into vendor/tuya-local...</span>',
-      '<span class="t-grn">✓</span> Done. Ready for local inspection and integration.'
-    ]
-  }
-};
-
-let activeTerm = 'search';
-let termTimer = [];
-const termScreen = document.getElementById('term-screen');
-
-function clearTermTimers(){ termTimer.forEach(clearTimeout); termTimer = []; }
-
-function playTerm(key){
-  clearTermTimers();
-  activeTerm = key;
-  document.querySelectorAll('.term-tab').forEach(b => b.classList.toggle('on', b.dataset.term === key));
-  const scene = TERM_SCENES[key];
-  termScreen.innerHTML = '<div><span class="t-prompt">MAXdeg0@kali</span>:<span class="t-path">~</span>$ <span class="t-cmd" id="t-typed"></span><span class="cursor" id="t-cur"></span></div><div id="t-out" style="margin-top:10px"></div>';
-  const typedEl = document.getElementById('t-typed');
-  const outEl = document.getElementById('t-out');
-  const curEl = document.getElementById('t-cur');
-
-  const cmd = scene.cmd;
-  const step = Math.max(10, Math.min(26, Math.floor(1100 / cmd.length)));
-  for (let i = 0; i < cmd.length; i++){
-    termTimer.push(setTimeout(() => { typedEl.textContent += cmd[i]; }, i * step));
-  }
-  const doneAt = cmd.length * step + 180;
-  scene.out.forEach((line, idx) => {
-    termTimer.push(setTimeout(() => {
-      if (idx === 0 && curEl) curEl.style.display = 'none';
-      const div = document.createElement('div');
-      div.innerHTML = line;
-      div.style.opacity = '0';
-      div.style.transform = 'translateY(4px)';
-      div.style.transition = 'opacity .25s ease, transform .25s ease';
-      outEl.appendChild(div);
-      requestAnimationFrame(() => { div.style.opacity = '1'; div.style.transform = 'none'; });
-    }, doneAt + idx * 140));
-  });
-}
-
-document.getElementById('term-tabs').addEventListener('click', e => {
-  const b = e.target.closest('.term-tab');
-  if (b) playTerm(b.dataset.term);
-});
-document.getElementById('term-replay').addEventListener('click', () => playTerm(activeTerm));
-document.getElementById('term-copy').addEventListener('click', e => {
-  navigator.clipboard?.writeText(TERM_SCENES[activeTerm].cmd);
-  const b = e.currentTarget;
-  b.textContent = 'Copied'; b.classList.add('ok');
-  setTimeout(() => { b.textContent = 'Copy Cmd'; b.classList.remove('ok'); }, 1400);
-});
-
-/* ===== 6. COPY BUTTONS, COUNTERS, SCROLL REVEAL ===== */
-document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-copy]');
-  if (!btn) return;
-  navigator.clipboard?.writeText(btn.dataset.copy);
-  const orig = btn.textContent;
-  btn.textContent = 'Copied'; btn.classList.add('ok');
-  setTimeout(() => { btn.textContent = orig; btn.classList.remove('ok'); }, 1400);
-});
-
-// Animated hero stat counters
-document.querySelectorAll('[data-count]').forEach(el => {
-  const target = parseFloat(el.dataset.count);
-  const dec = Number(el.dataset.decimals || 0);
-  const suf = el.dataset.suffix || '';
-  const dur = 1100;
-  const start = performance.now();
-  function tick(now){
-    const p = Math.min((now - start) / dur, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-    const val = target * eased;
-    el.textContent = (dec ? val.toFixed(dec) : Math.round(val).toLocaleString()) + suf;
-    if (p < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-});
-
-// Scroll progress bar
-window.addEventListener('scroll', () => {
-  const h = document.documentElement;
-  const pct = (h.scrollTop / Math.max(h.scrollHeight - h.clientHeight, 1)) * 100;
-  document.getElementById('scroll-progress').style.width = pct.toFixed(2) + '%';
-}, { passive: true });
-
-// IntersectionObserver for reveals, category bars, and terminal auto-start
-let termStarted = false;
-const io = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (!en.isIntersecting) return;
-    en.target.classList.add('in');
-    if (en.target.id === 'cat-bars-panel'){
-      en.target.querySelectorAll('.cbar-fill').forEach(f => { f.style.width = f.dataset.w; });
-    }
-    if (en.target.classList.contains('term-shell') && !termStarted){
-      termStarted = true;
-      playTerm('search');
-    }
-    io.unobserve(en.target);
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-</script>
+<script src="./app.js" defer></script>
 </body>
 </html>
