@@ -1,694 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Decompile MCP — Turn Your AI Into a Full-Stack Reverse Engineer | Guide by @MAXdeg0</title>
-  <meta name="description" content="One MCP server plugging 60+ reverse engineering &amp; debugging tools (Ghidra, IDA, Binary Ninja, radare2, x64dbg, Cheat Engine, Frida), 230+ native binary parsers, and 6,000+ skills into Claude, Cursor, and Codex." />
-  <link rel="canonical" href="https://maxdeg0.xyz/decompile/" />
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="maxdeg0.xyz" />
-  <meta property="og:url" content="https://maxdeg0.xyz/decompile/" />
-  <meta property="og:title" content="Decompile MCP — 60+ Reverse Engineering Tools in One AI Connection" />
-  <meta property="og:description" content="Plug Ghidra, IDA, x64dbg, Cheat Engine, Frida, 230+ native binary parsers &amp; 6,000+ skills straight into Claude, Cursor, or Codex. Open-source MIT guide by @MAXdeg0." />
-  <meta property="og:image" content="https://maxdeg0.xyz/decompile/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Decompile MCP reverse engineering workbench guide by @MAXdeg0" />
-
-  <!-- Twitter / X Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:creator" content="@MAXdeg0" />
-  <meta name="twitter:site" content="@MAXdeg0" />
-  <meta name="twitter:title" content="Decompile MCP — 60+ Reverse Engineering Tools in One AI Connection" />
-  <meta name="twitter:description" content="Ghidra, IDA, Binary Ninja, x64dbg, Cheat Engine, Frida + 230+ native binary parsers &amp; 6,000+ skills in one MCP server. Guide by @MAXdeg0." />
-  <meta name="twitter:image" content="https://maxdeg0.xyz/decompile/og-image.png" />
-
-  <meta name="theme-color" content="#07090d" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decompile: a guide to the reverse-engineering MCP server</title>
+<meta name="description" content="What Decompile is, which reverse-engineering tools and file formats it supports, and how to install it for Claude Code, Cursor or Codex.">
+<link rel="canonical" href="https://maxdeg0.xyz/decompile/">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M6 5h11c7 0 10 4 10 11s-3 11-10 11H6zm4 4v14h7c4 0 6-2 6-7s-2-7-6-7z' fill='%23000'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="maxdeg0.xyz">
+<meta property="og:url" content="https://maxdeg0.xyz/decompile/">
+<meta property="og:title" content="Decompile: a guide to the reverse-engineering MCP server">
+<meta property="og:description" content="An unofficial guide to 1llu50ry's Decompile: supported tools, file formats, installation and example prompts.">
+<meta property="og:image" content="https://maxdeg0.xyz/decompile/og-image.png?v=bw">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decompile. An unofficial guide, in black text on a white page.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@MAXdeg0">
+<meta name="twitter:site" content="@MAXdeg0">
+<meta name="twitter:title" content="Decompile: a guide to the reverse-engineering MCP server">
+<meta name="twitter:description" content="An unofficial guide to 1llu50ry's Decompile: supported tools, file formats, installation and example prompts.">
+<meta name="twitter:image" content="https://maxdeg0.xyz/decompile/og-image.png?v=bw">
+<meta name="twitter:image:alt" content="Decompile. An unofficial guide, in black text on a white page.">
+<link rel="stylesheet" href="style.css?v=bw2">
 </head>
 <body>
-  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
-  <div class="bg-vignette" aria-hidden="true"></div>
+<div class="page">
+<header>
+  <div class="running"><span>DECOMPILE(1)</span><span>Unofficial guide</span><span>DECOMPILE(1)</span></div>
+</header>
 
-  <div class="page-shell">
-    <!-- Top Workbench Bar -->
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <a href="#top" class="brand">
-          <span class="brand-dot" aria-hidden="true"></span>
-          <span>DECOMPILE // MCP</span>
-          <span class="brand-ver">v5.0.0</span>
-        </a>
+<main>
+<section id="name">
+  <h1>Decompile</h1>
+  <p class="deck">A guide to the open-source server that connects AI assistants to reverse-engineering tools.</p>
+  <p>Decompile is an MCP server by <a href="https://github.com/1llu50ry">1llu50ry</a>. MCP (Model Context Protocol) is the standard way an AI assistant calls outside tools. Connect Decompile to Claude Code, Cursor, Codex or another supported assistant, and you can ask it in plain language to inspect a compiled program. It reads the file itself, or passes the job to a program such as Ghidra, IDA or radare2, and reports what it found along with the evidence and anything it could not determine.</p>
+  <p>Source code, issues and releases: <a class="repo" href="https://github.com/1llu50ry/Decompile">github.com/1llu50ry/Decompile</a>. The project is released under the MIT license.</p>
+</section>
 
-        <nav class="topnav" aria-label="Page sections">
-          <a href="#overview">Overview</a>
-          <a href="#backends">Backends</a>
-          <a href="#fallback">smart_decompile</a>
-          <a href="#mesh">Agent Mesh</a>
-          <a href="#install">Install</a>
-          <a href="#prompts">Prompts</a>
-          <a href="#faq">FAQ</a>
-        </nav>
+<nav aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#contents-of">What comes with it</a></li>
+    <li><a href="#backends">Supported tools and file formats</a></li>
+    <li><a href="#how">How it decompiles and shares work</a></li>
+    <li><a href="#install">Installation</a></li>
+    <li><a href="#prompts">Example prompts</a></li>
+    <li><a href="#faq">Questions</a></li>
+    <li><a href="#ethics">Responsible use</a></li>
+    <li><a href="#see-also">Further reading</a></li>
+  </ol>
+</nav>
 
-        <div class="topbar-actions">
-          <a class="star-pill" href="https://github.com/1llu50ry/Decompile" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <span id="liveStars">677</span>
-            <span style="color:var(--ink-3)">GitHub</span>
-          </a>
-        </div>
-      </div>
-    </header>
+<section id="contents-of">
+  <h2>1. What comes with it</h2>
+  <p>These figures are taken from the project's <a href="https://github.com/1llu50ry/Decompile#readme">README</a>.</p>
+  <table class="figures">
+    <tbody>
+      <tr><th scope="row">230+</th><td>MCP tools, many of them built in, so a lot of inspection needs no external program.</td></tr>
+      <tr><th scope="row">60+</th><td>Reverse-engineering and debugging backends available through one connection.</td></tr>
+      <tr><th scope="row">6,000+</th><td>Searchable skills: hand-written references and imported open-source techniques.</td></tr>
+      <tr><th scope="row">170+</th><td>Specialist agents, plus 160+ subagents.</td></tr>
+      <tr><th scope="row">3,000+</th><td>Prompts.</td></tr>
+      <tr><th scope="row">42</th><td>AI clients that the setup command can configure.</td></tr>
+    </tbody>
+  </table>
+  <p>The project began with a focus on games. Its documentation now covers game security and anti-cheat work, malware analysis, iOS and Android security, firmware, and capture-the-flag competitions. It also includes emulators for x86-64 and ARM64.</p>
+</section>
 
-    <main id="top">
-      <!-- HERO -->
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div class="hero-copy">
-            <div class="eyebrow">0x00 · Open-Source Reverse Engineering MCP</div>
-            <h1>
-              Turn Your AI Into a <span class="hl-amber">Full-Stack</span> <span class="hl-emerald">Reverse Engineer</span>.
-            </h1>
-            <p class="hero-lead">
-              <strong>Decompile</strong> collapses an entire reverse-engineering workstation into a single MCP connection. Plug <strong>60+ disassemblers &amp; debuggers</strong> (IDA, Ghidra, Binary Ninja, x64dbg, Cheat Engine, Frida), <strong>230+ zero-dependency binary parsers</strong>, and <strong>6,000+ skills</strong> straight into Claude, Cursor, or Codex.
-            </p>
+<section id="backends">
+  <h2>2. Supported tools and file formats</h2>
+  <h3>External backends</h3>
+  <p>This is a selection of the integrations listed in the README.</p>
+  <table>
+    <thead><tr><th scope="col">Use</th><th scope="col">Programs</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Disassembly and decompilation</th><td>Ghidra, IDA Pro, Binary Ninja, radare2, Hopper, Reko</td></tr>
+      <tr><th scope="row">Debugging</th><td>x64dbg, WinDbg, GDB, LLDB, pwndbg, GEF, ret-sync</td></tr>
+      <tr><th scope="row">Runtime inspection</th><td>Frida, Cheat Engine, ReClass.NET, Scylla, PCILeech/MemProcFS, Memflow</td></tr>
+      <tr><th scope="row">Managed and mobile code</th><td>JADX, dnSpyEx, dotPeek, ClrMD</td></tr>
+      <tr><th scope="row">Emulation and symbolic execution</th><td>angr, Unicorn, Capstone, Qiling, unidbg, QEMU trace</td></tr>
+      <tr><th scope="row">Forensics and malware analysis</th><td>Volatility 3, YARA</td></tr>
+      <tr><th scope="row">Binary comparison</th><td>BinDiff, Diaphora</td></tr>
+      <tr><th scope="row">Network traffic</th><td>Wireshark/tshark, mitmproxy, Burp</td></tr>
+    </tbody>
+  </table>
+  <p>Ask your assistant to call <code>list_re_backends</code> for the full catalog, or <code>pick_re_backend</code> to have it recommend a tool for a given task.</p>
 
-            <div class="hero-cta-row">
-              <a href="#install" class="btn-primary">
-                <span>One-Line Install</span>
-                <span aria-hidden="true">→</span>
-              </a>
-              <a href="https://github.com/1llu50ry/Decompile" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-                <span>Official Repo (1llu50ry)</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </div>
+  <h3>Files it reads on its own</h3>
+  <table>
+    <thead><tr><th scope="col">Format</th><th scope="col">What it reads</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Windows PE / PE+</th><td>Sections, imports, exports, entropy, Authenticode data, Rich Header and PDB debug identifiers.</td></tr>
+      <tr><th scope="row">Linux ELF</th><td>32-bit and 64-bit little-endian files: segments, sections, shared libraries and notes.</td></tr>
+      <tr><th scope="row">Apple Mach-O</th><td>Thin and fat binaries, load commands and linked libraries. Apple crash reports (IPS) are supported too.</td></tr>
+      <tr><th scope="row">Android, WebAssembly, .NET</th><td>DEX headers and class names, WebAssembly sections, .NET assemblies.</td></tr>
+      <tr><th scope="row">Games and consoles</th><td>Unity AssetBundles and unencrypted IL2CPP metadata, Unreal Engine 4/5 <code>.pak</code> files, Nintendo Switch NSO files.</td></tr>
+      <tr><th scope="row">Crash dumps and other files</th><td>Windows minidumps, ZIP archives, SQLite databases, Electron ASAR archives, GGUF model files, BEAM files, Go build information, PyInstaller contents and HAR network logs.</td></tr>
+    </tbody>
+  </table>
+  <p>Other built-in tools search for byte patterns, extract strings, measure entropy to detect packed or encrypted data, look for known cryptographic constants, and demangle C++ names.</p>
+</section>
 
-            <div class="hero-meta">
-              <a class="guide-by" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer">
-                <img src="/assets/pfp.jpg" alt="@MAXdeg0" width="24" height="24" />
-                <span>guide by <strong>@MAXdeg0</strong></span>
-              </a>
-              <span class="meta-sep">·</span>
-              <span>MIT License</span>
-              <span class="meta-sep">·</span>
-              <span>Node.js 24+</span>
-              <span class="meta-sep">·</span>
-              <span>No gate</span>
-            </div>
-          </div>
+<section id="how">
+  <h2>3. How it decompiles and shares work</h2>
+  <p>Decompile acts as a client to other tool servers. It connects to them, then makes their functions available to your assistant.</p>
+  <p>When you ask for a function to be decompiled with <code>smart_decompile</code>, it uses the first available decompiler in this order:</p>
+  <ol>
+    <li>IDA Pro</li>
+    <li>Ghidra</li>
+    <li>Binary Ninja</li>
+    <li>radare2</li>
+  </ol>
+  <p>It returns the first successful result and lists the alternatives. To compare decompilers instead, <code>hub_consensus_call</code> sends the same request to every matching backend and returns each result separately, so your assistant can point out where they disagree.</p>
 
-          <!-- Animated Decompilation Workbench -->
-          <div class="workbench" aria-label="Interactive assembly to C decompilation preview">
-            <div class="wb-header">
-              <div class="wb-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="wb-title" id="wbTitle">0x1400010A0 // sub_1400010A0 (x86-64 PE+)</div>
-              <div class="wb-status"><i></i><span id="wbBackend">IDA Pro · online</span></div>
-            </div>
+  <h3>Working with several agents</h3>
+  <p>The agent mesh is a shared workspace for Claude Code, Codex, Cursor, Copilot, Gemini CLI and custom clients. Each agent registers under its own name. Agents can send direct messages, post to channels, hand tasks to one another, vote on findings, write to a shared knowledge base and take named locks so they do not work on the same thing at once.</p>
+  <p>In the example from the documentation, Claude asks Codex to unpack <code>driver.sys</code>. Codex saves the entry point it found, and Claude and Cursor vote on the result with confidence values between 0 and 1. Everything is stored in <code>.agent-mesh/mesh.json</code>, which also serves as a record of what happened. For agents on different machines, run the server over HTTP and point each client at the same address.</p>
+</section>
 
-            <div class="wb-tabs" role="tablist">
-              <button class="wb-tab active" data-sample="0" role="tab" aria-selected="true">01 · Integrity Check</button>
-              <button class="wb-tab" data-sample="1" role="tab" aria-selected="false">02 · XOR Unpacker</button>
-              <button class="wb-tab" data-sample="2" role="tab" aria-selected="false">03 · IL2CPP Offset</button>
-              <button class="wb-mode-toggle" id="wbReplayBtn" title="Replay decompilation sweep">↻ Replay</button>
-            </div>
+<section id="install">
+  <h2>4. Installation</h2>
+  <p>The MCP server needs <a href="https://github.com/1llu50ry/Decompile/wiki/Installation#1-prepare-your-computer">Node.js 24 or later</a>. Run one of the following commands.</p>
 
-            <div class="wb-panes">
-              <div class="wb-pane">
-                <div class="wb-pane-label">
-                  <span class="tag-asm">DISASSEMBLY · x86-64</span>
-                  <span>.text</span>
-                </div>
-                <div id="asmLines"></div>
-              </div>
+  <h3>macOS and Linux</h3>
+  <div class="command">
+  <div class="command-bar"><span>macOS, Linux, FreeBSD, Termux</span><button type="button" class="copy" data-label="macOS, Linux, FreeBSD, Termux" hidden>Copy</button></div>
+  <pre><code>curl -fsSL https://raw.githubusercontent.com/1llu50ry/Decompile/main/install.sh | sh</code></pre>
+</div>
 
-              <div class="wb-pane">
-                <div class="wb-pane-label">
-                  <span class="tag-c">PSEUDOCODE · C99</span>
-                  <span id="cBadge">decompiling…</span>
-                </div>
-                <div id="cLines"></div>
-              </div>
-            </div>
+  <h3>Windows</h3>
+  <div class="command">
+  <div class="command-bar"><span>PowerShell</span><button type="button" class="copy" data-label="PowerShell" hidden>Copy</button></div>
+  <pre><code>irm https://raw.githubusercontent.com/1llu50ry/Decompile/main/install.ps1 | iex</code></pre>
+</div>
 
-            <div class="wb-footer">
-              <div class="wb-trace" id="wbTrace"><b>smart_decompile</b>(0x1400010A0) → IDA Pro [0.18s]</div>
-              <div class="wb-progress-track" aria-hidden="true">
-                <div class="wb-progress-bar" id="wbProgress"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+  <h3>Using npx</h3>
+  <div class="command">
+  <div class="command-bar"><span>Any operating system</span><button type="button" class="copy" data-label="Any operating system" hidden>Copy</button></div>
+  <pre><code>npx -y decompile@latest setup -i --npx</code></pre>
+</div>
 
-      <!-- ANIMATED TELEMETRY COUNTERS -->
-      <section class="stats-section" aria-label="Verified repository metrics">
-        <div class="wrap stats-grid">
-          <div class="stat-card reveal">
-            <div class="stat-val"><span class="count" data-target="230">0</span><span class="plus">+</span></div>
-            <div class="stat-label">Native MCP Tools</div>
-            <div class="stat-sub">Zero-dep TypeScript</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-val"><span class="count" data-target="60">0</span><span class="plus">+</span></div>
-            <div class="stat-label">RE / Debug Backends</div>
-            <div class="stat-sub">IDA · Ghidra · x64dbg</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-val"><span class="count" data-target="6000">0</span><span class="plus">+</span></div>
-            <div class="stat-label">Curated Skills</div>
-            <div class="stat-sub">Full-text BM25 search</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-val"><span class="count" data-target="170">0</span><span class="plus">+</span></div>
-            <div class="stat-label">Specialist Agents</div>
-            <div class="stat-sub">+ 160+ subagents</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-val"><span class="count" data-target="3000">0</span><span class="plus">+</span></div>
-            <div class="stat-label">Prompts</div>
-            <div class="stat-sub">Structured workflows</div>
-          </div>
-          <div class="stat-card reveal">
-            <div class="stat-val"><span class="count" data-target="42">0</span></div>
-            <div class="stat-label">Supported AI Clients</div>
-            <div class="stat-sub">Claude · Cursor · Codex</div>
-          </div>
-        </div>
-      </section>
+  <p>Each installer sets up the server and command-line tool, lets you choose which AI clients to configure, and downloads about 1.5 GB of reverse-engineering programs into <code>~/.decompile/tools</code>. These include Ghidra, Java 21, radare2, Frida, angr, Volatility 3 and YARA, and x64dbg on Windows. If you already have IDA, Binary Ninja or Cheat Engine, the installer adds bridge plugins to them. It does not download those programs.</p>
+  <p>The commands above run scripts directly from the repository. To read a script first, open <a href="https://github.com/1llu50ry/Decompile/blob/main/install.sh">install.sh</a> or <a href="https://github.com/1llu50ry/Decompile/blob/main/install.ps1">install.ps1</a>.</p>
+  <p>To install only the core, add <code>--minimal</code>, or <code>-Minimal</code> on Windows. You can add the other programs later with <code>decompile retools install</code>.</p>
 
-      <!-- 01: WHAT IT IS -->
-      <section id="overview" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x01 · What It Actually Does</span>
-              <h2>One Protocol. Zero Tool-Shuffling.</h2>
-              <p class="sec-desc">
-                Reverse engineering a modern binary usually means juggling five static tools, three debuggers, a hex editor, a memory scanner, and a dozen format parsers. Decompile puts all of them behind one MCP server so your AI returns tool-backed evidence instead of guesses.
-              </p>
-            </div>
-          </div>
+  <h3>Connect a specific assistant</h3>
+  <p>If you want to configure only one assistant, or run setup without installing the server permanently, use the release package directly. Restart the assistant afterward.</p>
+  <div class="command">
+  <div class="command-bar"><span>Claude Code</span><button type="button" class="copy" data-label="Claude Code" hidden>Copy</button></div>
+  <pre><code>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client claude_code</code></pre>
+</div>
+  <div class="command">
+  <div class="command-bar"><span>Cursor</span><button type="button" class="copy" data-label="Cursor" hidden>Copy</button></div>
+  <pre><code>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client cursor</code></pre>
+</div>
+  <div class="command">
+  <div class="command-bar"><span>Codex</span><button type="button" class="copy" data-label="Codex" hidden>Copy</button></div>
+  <pre><code>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client codex</code></pre>
+</div>
+  <p>To choose from the full list of supported assistants, use <code>-i</code>. To see what setup would change without writing anything, add <code>--dry-run</code>.</p>
+  <div class="command">
+  <div class="command-bar"><span>Choose assistants interactively</span><button type="button" class="copy" data-label="Choose assistants interactively" hidden>Copy</button></div>
+  <pre><code>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup -i</code></pre>
+</div>
 
-          <div class="pillars-grid">
-            <article class="pillar reveal">
-              <span class="pillar-code">NATIVE · 230+ TOOLS</span>
-              <h3>Works Out of the Box</h3>
-              <p>
-                Most inspection doesn't even need Ghidra or IDA open. Built-in TypeScript parsers inspect PE, ELF, Mach-O, DEX, WASM, Minidump, .NET/IL2CPP, Unity AssetBundles, UE4/5 .pak, ASAR, GGUF, and Go binaries — plus AoB scans, Shannon entropy, and crypto-constant detection.
-              </p>
-            </article>
+  <h3>Check the installation</h3>
+  <div class="command">
+  <div class="command-bar"><span>Terminal</span><button type="button" class="copy" data-label="Terminal" hidden>Copy</button></div>
+  <pre><code>decompile doctor
+decompile retools status
+decompile providers</code></pre>
+</div>
+</section>
 
-            <article class="pillar reveal">
-              <span class="pillar-code">MCP HUB · 60+ BACKENDS</span>
-              <h3>Drives Your Real Tools</h3>
-              <p>
-                Acts as an MCP client to external disassemblers, debuggers, and instrumentation servers. Launch, health-check, script, and chain IDA, Ghidra, Binary Ninja, radare2, x64dbg, WinDbg, Cheat Engine, and Frida from one prompt.
-              </p>
-            </article>
-
-            <article class="pillar reveal">
-              <span class="pillar-code">KNOWLEDGE · 6,000+ SKILLS</span>
-              <h3>Deep Domain Memory</h3>
-              <p>
-                Ships with 6,000+ hand-written and open-source reverse engineering skills, 170+ specialist agents, 160+ subagents, and native x86-64 + ARM64 emulators — all ranked locally with BM25 search.
-              </p>
-            </article>
-          </div>
-
-          <div class="verticals-strip reveal" aria-label="Supported reverse engineering disciplines">
-            <div class="vert-item">
-              <strong>Game Security &amp; AC</strong>
-              <span>UE4/5, Unity IL2CPP, Source 2, anti-cheat hardening</span>
-            </div>
-            <div class="vert-item">
-              <strong>Malware Analysis</strong>
-              <span>PE, Rich Header, Minidump, YARA, Volatility3, angr</span>
-            </div>
-            <div class="vert-item">
-              <strong>Mobile (iOS + Android)</strong>
-              <span>Mach-O arm64e, DEX/APK, Hopper, Frida, JADX</span>
-            </div>
-            <div class="vert-item">
-              <strong>Firmware &amp; IoT</strong>
-              <span>ELF, Qiling, Unicorn, angr, native ARM64 emulator</span>
-            </div>
-            <div class="vert-item">
-              <strong>CTF &amp; Exploit Dev</strong>
-              <span>pwndbg, GEF, AFL++, LibAFL, ROPgadget, ret-sync</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 02: INTERACTIVE BACKENDS & FILE FORMATS -->
-      <section id="backends" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x02 · Backends &amp; Native Parsers</span>
-              <h2>Everything It Plugs Into &amp; Parses</h2>
-              <p class="sec-desc">
-                Filter across connected RE/debug backends and zero-dependency native binary parsers shipped directly inside the server.
-              </p>
-            </div>
-          </div>
-
-          <div class="filter-bar reveal">
-            <div class="filter-pills" role="tablist" aria-label="Filter tools by category">
-              <button class="filter-pill active" data-filter="all">All</button>
-              <button class="filter-pill" data-filter="decompiler">Decompilers</button>
-              <button class="filter-pill" data-filter="debugger">Debuggers</button>
-              <button class="filter-pill" data-filter="dynamic">Dynamic &amp; Memory</button>
-              <button class="filter-pill" data-filter="parser">Native Parsers (Zero-Dep)</button>
-            </div>
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="toolSearch" type="search" placeholder="Filter (e.g. Ghidra, IL2CPP, Frida)…" aria-label="Filter backends and parsers" />
-            </div>
-          </div>
-
-          <div id="toolsMatrix" class="tools-matrix reveal"></div>
-        </div>
-      </section>
-
-      <!-- 03: SMART_DECOMPILE FALLBACK & CONSENSUS -->
-      <section id="fallback" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x03 · MCP Hub Routing</span>
-              <h2>How <code>smart_decompile</code> Fallback Works</h2>
-              <p class="sec-desc">
-                You never hardcode which disassembler is open. Click any backend below to simulate it going offline and watch <code>smart_decompile</code> reroute live — or switch to <code>hub_consensus_call</code> to cross-check outputs across every running decompiler.
-              </p>
-            </div>
-          </div>
-
-          <div class="hub-panel reveal">
-            <div class="hub-controls">
-              <div class="hub-mode-btns">
-                <button class="hub-btn active" data-hubmode="fallback">smart_decompile (Auto-Fallback)</button>
-                <button class="hub-btn" data-hubmode="consensus">hub_consensus_call (Multi-Backend Diff)</button>
-              </div>
-              <div class="hub-hint" id="hubHint">Click any backend on the right to toggle Online / Offline</div>
-            </div>
-
-            <div class="hub-diagram">
-              <div class="hub-node">
-                <div class="hub-node-title">AI Client</div>
-                <div class="hub-node-sub">Claude · Cursor · Codex</div>
-              </div>
-
-              <div class="hub-wire" aria-hidden="true"></div>
-
-              <div class="hub-node router">
-                <div class="hub-node-title" id="routerTool">smart_decompile()</div>
-                <div class="hub-node-sub" id="routerSub">MCP Hub · priority router</div>
-              </div>
-
-              <div class="hub-wire" aria-hidden="true"></div>
-
-              <div class="fallback-stack" id="fallbackStack">
-                <button class="fb-backend selected" data-backend="ida">
-                  <span class="fb-left"><span class="fb-prio">#1</span><span class="fb-name">IDA Pro (ida-pro-mcp / Hex-Rays)</span></span>
-                  <span class="fb-state state-active">ACTIVE</span>
-                </button>
-                <button class="fb-backend" data-backend="ghidra">
-                  <span class="fb-left"><span class="fb-prio">#2</span><span class="fb-name">Ghidra (GhydraMCP / pyghidra)</span></span>
-                  <span class="fb-state state-standby">STANDBY</span>
-                </button>
-                <button class="fb-backend" data-backend="binja">
-                  <span class="fb-left"><span class="fb-prio">#3</span><span class="fb-name">Binary Ninja MCP</span></span>
-                  <span class="fb-state state-standby">STANDBY</span>
-                </button>
-                <button class="fb-backend" data-backend="r2">
-                  <span class="fb-left"><span class="fb-prio">#4</span><span class="fb-name">radare2 MCP</span></span>
-                  <span class="fb-state state-standby">STANDBY</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="hub-log" id="hubLog">
-              <span>Route: <code>IDA Pro</code> selected (first live decompiler). Alternatives ready: Ghidra, Binary Ninja, radare2.</span>
-              <span style="color:var(--ink-3)">0x401000 · 180ms</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04: AGENT MESH -->
-      <section id="mesh" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x04 · Multi-Agent Mesh</span>
-              <h2>Multiple AI Agents. One Shared Binary Workspace.</h2>
-              <p class="sec-desc">
-                Claude Code, Codex, and Cursor don't share chat history — so Decompile gives them a shared MCP coordination layer persisted to a single zero-dependency <code>.agent-mesh/mesh.json</code> audit log.
-              </p>
-            </div>
-          </div>
-
-          <div class="mesh-layout reveal">
-            <div class="mesh-stage">
-              <div class="mesh-agents">
-                <div class="mesh-agent speaking" data-agent="claude">
-                  <strong>Claude Code</strong>
-                  <span>Coordinator · Reviewer</span>
-                </div>
-                <div class="mesh-agent" data-agent="codex">
-                  <strong>Codex</strong>
-                  <span>Unpacker · Static RE</span>
-                </div>
-                <div class="mesh-agent" data-agent="cursor">
-                  <strong>Cursor</strong>
-                  <span>Adversarial Verifier</span>
-                </div>
-              </div>
-
-              <div class="mesh-feed" id="meshFeed">
-                <div class="mesh-event highlight" data-actor="claude">
-                  <span class="mesh-actor">Claude</span>
-                  <span class="mesh-msg"><code>mesh_task_create</code> → Codex: <b>"unpack driver.sys &amp; locate OEP"</b></span>
-                </div>
-                <div class="mesh-event" data-actor="codex">
-                  <span class="mesh-actor">Codex</span>
-                  <span class="mesh-msg"><code>mesh_lock_acquire</code>(driver.sys) → unpacking via native entropy + Ghidra…</span>
-                </div>
-                <div class="mesh-event" data-actor="codex">
-                  <span class="mesh-actor">Codex</span>
-                  <span class="mesh-msg"><code>mesh_kb_set</code>("driver.sys.oep", <b>"0x14010A3F0"</b>) · status: completed</span>
-                </div>
-                <div class="mesh-event" data-actor="claude">
-                  <span class="mesh-actor">Claude</span>
-                  <span class="mesh-msg"><code>mesh_task_vote</code> → <b>approve (0.90)</b> — entry matches PE section table</span>
-                </div>
-                <div class="mesh-event" data-actor="cursor">
-                  <span class="mesh-actor">Cursor</span>
-                  <span class="mesh-msg"><code>mesh_task_vote</code> → <span class="vote-no">needs_work (0.30)</span> — IAT thunk at 0x14010A410 unresolved</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mesh-features">
-              <div class="mesh-card">
-                <h4>15 Coordination Tools</h4>
-                <p>
-                  Direct messages (<code>mesh_send</code>), incremental channel reads (<code>mesh_read</code>), task handoffs with status transitions, and TTL-backed named locks (<code>mesh_lock_acquire</code>) so agents never overwrite each other's work.
-                </p>
-              </div>
-              <div class="mesh-card">
-                <h4>Adversarial Voting &amp; Shared KB</h4>
-                <p>
-                  Every finding can be stored in a versioned key-value knowledge base (<code>mesh_kb_set</code>) and voted on with <code>0..1</code> confidence scores (<code>mesh_task_vote</code>) before you trust an offset or struct.
-                </p>
-              </div>
-              <div class="mesh-card">
-                <h4>Live Channels Over stdio or HTTP</h4>
-                <p>
-                  Run with <code>MCP_TRANSPORT=http</code> to connect agents across machines and watch <code>mesh_read</code> in your terminal in real time.
-                </p>
-                <div class="channel-tags">
-                  <span>#findings</span>
-                  <span>#offsets</span>
-                  <span>#bypass-ideas</span>
-                  <span>#blockers</span>
-                  <span>#telemetry</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 05: INSTALL & CLIENT SETUP -->
-      <section id="install" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x05 · 30-Second Quickstart</span>
-              <h2>One-Command Install &amp; AI Client Setup</h2>
-              <p class="sec-desc">
-                Requires <strong>Node.js 24+</strong>. The installer downloads the server, registers your AI client, and sets up RE tools (Ghidra + Java 21, radare2, UPX, x64dbg on Windows, Frida, angr, Volatility3, YARA) in <code>~/.decompile/tools</code> (~1.5 GB).
-              </p>
-            </div>
-          </div>
-
-          <div class="install-grid reveal">
-            <!-- OS Installer Tabs -->
-            <div class="install-box" data-tabgroup="os">
-              <div class="install-tabs" role="tablist">
-                <button class="itab active" data-tab="unix" role="tab">macOS / Linux</button>
-                <button class="itab" data-tab="win" role="tab">Windows (PowerShell)</button>
-                <button class="itab" data-tab="npx" role="tab">npx (Any OS)</button>
-              </div>
-              <div class="install-body">
-                <div class="install-pane active" data-pane="unix">
-                  <div class="cmd-wrap">
-                    <pre>curl -fsSL https://raw.githubusercontent.com/1llu50ry/Decompile/main/install.sh | sh</pre>
-                    <button class="copy-btn" data-copy="curl -fsSL https://raw.githubusercontent.com/1llu50ry/Decompile/main/install.sh | sh">Copy</button>
-                  </div>
-                  <p class="install-notes">
-                    Works on macOS, Linux, FreeBSD, and Termux. Installs SHA-256 verified bundles + <code>~/.decompile/tools</code> and runs the interactive client picker. Use <code>--minimal</code> for core server only, then verify with <code>decompile doctor</code>.
-                  </p>
-                </div>
-
-                <div class="install-pane" data-pane="win">
-                  <div class="cmd-wrap">
-                    <pre>irm https://raw.githubusercontent.com/1llu50ry/Decompile/main/install.ps1 | iex</pre>
-                    <button class="copy-btn" data-copy="irm https://raw.githubusercontent.com/1llu50ry/Decompile/main/install.ps1 | iex">Copy</button>
-                  </div>
-                  <p class="install-notes">
-                    Also installs x64dbg + FakePDB alongside Ghidra, radare2, UPX, and the Python RE environment. Pass <code>-Minimal</code> for core only. Bridges auto-wire into IDA, Binary Ninja, and Cheat Engine if already installed.
-                  </p>
-                </div>
-
-                <div class="install-pane" data-pane="npx">
-                  <div class="cmd-wrap">
-                    <pre>npx -y decompile@latest setup -i --npx</pre>
-                    <button class="copy-btn" data-copy="npx -y decompile@latest setup -i --npx">Copy</button>
-                  </div>
-                  <p class="install-notes">
-                    Nothing installed globally — registers a cache-safe <code>npx</code> entry for your chosen AI client and manages RE tools via <code>decompile retools status | install</code>.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- AI Client Setup Tabs -->
-            <div class="install-box" data-tabgroup="client">
-              <div class="install-tabs" role="tablist">
-                <button class="itab active" data-tab="claude" role="tab">Claude Code</button>
-                <button class="itab" data-tab="cursor" role="tab">Cursor</button>
-                <button class="itab" data-tab="codex" role="tab">Codex / 42 Clients</button>
-              </div>
-              <div class="install-body">
-                <div class="install-pane active" data-pane="claude">
-                  <div class="cmd-wrap">
-                    <pre>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client claude_code</pre>
-                    <button class="copy-btn" data-copy="npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client claude_code">Copy</button>
-                  </div>
-                  <p class="install-notes">
-                    Registers the MCP server and installs the workflow-instructions skill automatically. Restart Claude Code and start prompting.
-                  </p>
-                </div>
-
-                <div class="install-pane" data-pane="cursor">
-                  <div class="cmd-wrap">
-                    <pre>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client cursor</pre>
-                    <button class="copy-btn" data-copy="npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup --client cursor">Copy</button>
-                  </div>
-                  <p class="install-notes">
-                    Writes the MCP entry to <code>.cursor/mcp.json</code>. Want to preview without writing files? Append <code>--dry-run</code>.
-                  </p>
-                </div>
-
-                <div class="install-pane" data-pane="codex">
-                  <div class="cmd-wrap">
-                    <pre>npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup -i</pre>
-                    <button class="copy-btn" data-copy="npx -y https://github.com/1llu50ry/Decompile/releases/latest/download/decompile.tgz setup -i">Copy</button>
-                  </div>
-                  <p class="install-notes">
-                    Interactive picker over <strong>42 supported clients</strong>: Claude Code/Desktop, Codex, Cursor, VS Code, Zed, Windsurf, Gemini CLI, Grok Build, Qwen Code, Kimi, LM Studio, Cline, Copilot CLI, Goose, and more. Or pass <code>--all-detected</code>.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 06: COPYABLE EXAMPLE PROMPTS -->
-      <section id="prompts" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x06 · Copyable Prompts</span>
-              <h2>Ask Your AI Like a Reverse Engineer</h2>
-              <p class="sec-desc">
-                Once connected, drop any of these prompts straight into Claude, Cursor, or Codex. Each triggers real tool-backed analysis.
-              </p>
-            </div>
-          </div>
-
-          <div class="prompts-grid reveal">
-            <div class="prompt-card">
-              <p class="prompt-quote">Analyze ./target_binary.exe and tell me what packer or obfuscator it uses, including section entropy, Rich Header, imports, and any crypto constants.</p>
-              <div class="prompt-foot">
-                <span class="prompt-tool">→ analyze_binary · entropy_scan · hash_identify</span>
-                <button class="prompt-copy" data-copy="Analyze ./target_binary.exe and tell me what packer or obfuscator it uses, including section entropy, Rich Header, imports, and any crypto constants.">Copy</button>
-              </div>
-            </div>
-
-            <div class="prompt-card">
-              <p class="prompt-quote">Decompile 0x401000 using every connected backend and highlight any control-flow or type disagreements between IDA and Ghidra.</p>
-              <div class="prompt-foot">
-                <span class="prompt-tool">→ hub_consensus_call (matcher=decompile)</span>
-                <button class="prompt-copy" data-copy="Decompile 0x401000 using every connected backend and highlight any control-flow or type disagreements between IDA and Ghidra.">Copy</button>
-              </div>
-            </div>
-
-            <div class="prompt-card">
-              <p class="prompt-quote">Understand how feature X works in this app, show me the exact addresses and tool-backed evidence, and port a clean implementation to my project.</p>
-              <div class="prompt-foot">
-                <span class="prompt-tool">→ smart_decompile · string_extract · aob_scan</span>
-                <button class="prompt-copy" data-copy="Understand how feature X works in this app, show me the exact addresses and tool-backed evidence, and port a clean implementation to my project.">Copy</button>
-              </div>
-            </div>
-
-            <div class="prompt-card">
-              <p class="prompt-quote">Parse global-metadata.dat and the main game binary, generate unique IDA-style AoB signatures for the player struct offsets, and verify they don't collide.</p>
-              <div class="prompt-foot">
-                <span class="prompt-tool">→ il2cpp_metadata_parse · signature_make · sig_validate_cross_build</span>
-                <button class="prompt-copy" data-copy="Parse global-metadata.dat and the main game binary, generate unique IDA-style AoB signatures for the player struct offsets, and verify they don't collide.">Copy</button>
-              </div>
-            </div>
-
-            <div class="prompt-card">
-              <p class="prompt-quote">Register as Claude on the Agent Mesh, hand off unpacking driver.sys to Codex, and ask Cursor to cast a confidence vote once the OEP is written to the shared KB.</p>
-              <div class="prompt-foot">
-                <span class="prompt-tool">→ mesh_agent_register · mesh_task_create · mesh_task_vote</span>
-                <button class="prompt-copy" data-copy="Register as Claude on the Agent Mesh, hand off unpacking driver.sys to Codex, and ask Cursor to cast a confidence vote once the OEP is written to the shared KB.">Copy</button>
-              </div>
-            </div>
-
-            <div class="prompt-card">
-              <p class="prompt-quote">BM25 search the skill library for "kernel driver anti-cheat detection vectors" and summarize the defensive hardening checklist.</p>
-              <div class="prompt-foot">
-                <span class="prompt-tool">→ bm25_search (6,000+ curated skills)</span>
-                <button class="prompt-copy" data-copy="BM25 search the skill library for &quot;kernel driver anti-cheat detection vectors&quot; and summarize the defensive hardening checklist.">Copy</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 07: QUICK FAQ -->
-      <section id="faq" class="section">
-        <div class="wrap">
-          <div class="sec-head reveal">
-            <div>
-              <span class="sec-num">0x07 · Quick FAQ</span>
-              <h2>Common Questions</h2>
-            </div>
-          </div>
-
-          <div class="faq-list reveal">
-            <details class="faq-item" open>
-              <summary>Do I need IDA Pro or Ghidra already installed?</summary>
-              <div class="faq-body">
-                No. All 230+ native TypeScript tools (PE/ELF/Mach-O/DEX/WASM/IL2CPP parsers, AoB scanning, entropy, crypto constants) work with zero external dependencies. Plus, the one-line installer automatically installs open-source RE tools like Ghidra + Java 21, radare2, UPX, Frida, angr, Volatility3, and YARA into <code>~/.decompile/tools</code>. If you already own commercial tools (IDA Pro, Binary Ninja, Cheat Engine), it wires bridge plugins into them automatically.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary>How much disk space does it take?</summary>
-              <div class="faq-body">
-                The full RE tool bundle in <code>~/.decompile/tools</code> is about <strong>1.5 GB</strong> (in v5.0.0, the repo working tree was also trimmed by 83% from 19 GiB down to 3.3 GiB via gzipped source archives). Pass <code>--minimal</code> (or <code>-Minimal</code> on Windows) to install only the core MCP server and add tools later with <code>decompile retools install</code>.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary>Can I run it over HTTP or inside Docker safely?</summary>
-              <div class="faq-body">
-                Yes. Set <code>MCP_TRANSPORT=http</code> (or run <code>docker compose up</code>) to expose Streamable HTTP at <code>/mcp</code> alongside <code>/healthz</code> and Prometheus <code>/metrics</code>. File-reading tools obey <code>MCP_FS_ALLOW</code> and <code>MCP_FS_DENY</code> path sandboxing so you can restrict exactly which folders the server can inspect.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary>Is Decompile only for game hacking?</summary>
-              <div class="faq-body">
-                No — the game-hacking framing is historical. Decompile ships dedicated tooling and docs for five verticals: <strong>Game Security &amp; Anti-Cheat</strong>, <strong>Malware Analysis</strong>, <strong>Mobile Security (iOS &amp; Android)</strong>, <strong>Firmware / IoT</strong>, and <strong>CTF / Exploit Development</strong>.
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary>How do I check if my setup and backends are healthy?</summary>
-              <div class="faq-body">
-                Run <code>decompile doctor</code> to verify your Node runtime, skills DB, and client registrations, and <code>decompile retools status</code> or <code>decompile providers</code> to see every active RE backend.
-              </div>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <!-- 08: ETHICS & CREATOR CREDIT -->
-      <section class="section" style="border-bottom:0; padding-bottom: 24px;">
-        <div class="wrap">
-          <div class="ethics-box reveal">
-            <span class="ethics-badge">Responsible Use</span>
-            <div>
-              <h3>Built for Authorized Research, Defense &amp; Learning</h3>
-              <p>
-                Decompile is <strong>not a cheat</strong> — it writes no code into any game and automates no gameplay. It exists for authorized security research, anti-cheat engineering, malware defense, game preservation, and reverse-engineering education. Only analyze software you own, games you are permitted to mod, or targets where you have explicit authorization.
-              </p>
-            </div>
-          </div>
-
-          <div class="repo-cta-card reveal">
-            <div>
-              <span class="sec-num" style="margin-bottom:6px">Official Open-Source Project · MIT License</span>
-              <h3>Created by 1llu50ry</h3>
-              <p>
-                Star the official repository on GitHub, read the full wiki &amp; architecture docs, or open an issue to contribute.
-              </p>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-              <a href="https://github.com/1llu50ry/Decompile" target="_blank" rel="noopener noreferrer" class="btn-primary">
-                <span>github.com/1llu50ry/Decompile</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-              <span class="star-pill" style="padding:12px 14px;">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                <span id="footerStars">677</span> stars
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="wrap footer-inner">
-        <div>guide by <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer" style="color:var(--amber-bright)">@MAXdeg0</a> · <a href="https://maxdeg0.xyz">maxdeg0.xyz</a></div>
-        <div class="footer-links">
-          <a href="https://github.com/1llu50ry/Decompile" target="_blank" rel="noopener noreferrer">Official Repo</a>
-          <a href="https://github.com/1llu50ry/Decompile/wiki/Installation" target="_blank" rel="noopener noreferrer">Install Wiki</a>
-          <a href="https://github.com/1llu50ry/Decompile/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Architecture</a>
-          <a href="https://github.com/1llu50ry/Decompile/blob/main/docs/agent-mesh.md" target="_blank" rel="noopener noreferrer">Agent Mesh Docs</a>
-        </div>
-      </div>
-    </footer>
+<section id="prompts">
+  <h2>5. Example prompts</h2>
+  <p>Paste one of these into your assistant after connecting Decompile, and replace the file names and addresses with your own.</p>
+  <div class="prompt">
+  <div class="command">
+    <div class="command-bar"><span>Inspect a Windows binary</span><button type="button" class="copy" data-label="prompt: Inspect a Windows binary" hidden>Copy</button></div>
+    <pre class="prose"><code>Analyze ./my-app.exe and tell me whether it is packed. Show me the section entropy, imports and any cryptographic constants you find.</code></pre>
   </div>
+</div>
+  <div class="prompt">
+  <div class="command">
+    <div class="command-bar"><span>Compare decompilers</span><button type="button" class="copy" data-label="prompt: Compare decompilers" hidden>Copy</button></div>
+    <pre class="prose"><code>Decompile 0x401000 using every connected backend and spot disagreements.</code></pre>
+  </div>
+</div>
+  <div class="prompt">
+  <div class="command">
+    <div class="command-bar"><span>Inspect an Android app</span><button type="button" class="copy" data-label="prompt: Inspect an Android app" hidden>Copy</button></div>
+    <pre class="prose"><code>Parse this Android APK and explain how its settings are saved. Cite the classes and methods you used as evidence.</code></pre>
+  </div>
+</div>
+  <div class="prompt">
+  <div class="command">
+    <div class="command-bar"><span>Modding</span><button type="button" class="copy" data-label="prompt: Modding" hidden>Copy</button></div>
+    <pre class="prose"><code>This Unity game is one I&#x27;m allowed to mod. Read its IL2CPP metadata and list the classes related to save files.</code></pre>
+  </div>
+</div>
+  <div class="prompt">
+  <div class="command">
+    <div class="command-bar"><span>Split work between agents</span><button type="button" class="copy" data-label="prompt: Split work between agents" hidden>Copy</button></div>
+    <pre class="prose"><code>Register as Claude on the agent mesh, hand off the analysis of ./firmware.elf to Codex, and ask Cursor to review the result.</code></pre>
+  </div>
+</div>
+  <div class="prompt">
+  <div class="command">
+    <div class="command-bar"><span>Study a feature</span><button type="button" class="copy" data-label="prompt: Study a feature" hidden>Copy</button></div>
+    <pre class="prose"><code>Understand how feature X works in that app, show me the evidence, and port it to my project.</code></pre>
+  </div>
+</div>
+</section>
 
-  <script src="app.js" defer></script>
+<section id="faq">
+  <h2>6. Questions</h2>
+  <dl class="faq">
+    <dt>Do I need to buy IDA Pro?</dt>
+    <dd>No. Decompile has its own parsers, and the full installer includes Ghidra and radare2. IDA, Binary Ninja and Cheat Engine are optional.</dd>
+
+    <dt>Can I use it without an AI assistant?</dt>
+    <dd>Yes, through its command line. <code>decompile analyze &lt;path&gt;</code> returns structured findings as JSON, <code>decompile capabilities</code> lists tools and skills, and <code>decompile search &lt;keyword&gt;</code> searches the skill library.</dd>
+
+    <dt>Does it run in Docker?</dt>
+    <dd>Yes. From a clone of the repository, run <code>docker compose up</code>. To run the HTTP server yourself, set <code>MCP_TRANSPORT=http</code>. The default MCP endpoint is <code>http://127.0.0.1:7777/mcp</code>.</dd>
+
+    <dt>Can I limit which files it reads?</dt>
+    <dd>Yes. By default, file-reading tools are not restricted to particular folders. Set <code>MCP_FS_ALLOW</code> to a comma-separated list of allowed paths, or <code>MCP_FS_DENY</code> to block paths. Set these before exposing the server over HTTP.</dd>
+
+    <dt>How do I uninstall it?</dt>
+    <dd>The installer has an <code>--uninstall</code> option. See the <a href="https://github.com/1llu50ry/Decompile/wiki/Installation">installation wiki</a> for details.</dd>
+  </dl>
+</section>
+
+<section id="ethics">
+  <h2>7. Responsible use</h2>
+  <p>Use Decompile for authorized research: on software you own, on binaries you have permission to analyze, and on games you are allowed to mod. The project is intended for security research, cheat detection, defensive engineering, preservation and teaching. Don't use it to cheat against, harass or harm other players, or to get access to systems without permission. If you find a security problem, follow the project's <a href="https://github.com/1llu50ry/Decompile/blob/main/SECURITY.md">disclosure instructions</a>.</p>
+</section>
+
+<section id="see-also">
+  <h2>8. Further reading</h2>
+  <ul>
+    <li><a href="https://github.com/1llu50ry/Decompile">Decompile on GitHub</a>, created by 1llu50ry and contributors</li>
+    <li><a href="https://github.com/1llu50ry/Decompile/wiki/Installation">Installation wiki</a></li>
+    <li><a href="https://github.com/1llu50ry/Decompile/blob/main/docs/architecture.md">Architecture</a></li>
+    <li><a href="https://github.com/1llu50ry/Decompile/blob/main/docs/mcp-hub.md">MCP hub</a></li>
+    <li><a href="https://github.com/1llu50ry/Decompile/blob/main/docs/agent-mesh.md">Agent mesh</a></li>
+    <li><a href="https://github.com/1llu50ry/Decompile/blob/main/CHANGELOG.md">Changelog</a></li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>This is an unofficial guide. Decompile was created by <a href="https://github.com/1llu50ry">1llu50ry</a>.</p>
+  <p>guide by <a href="https://x.com/MAXdeg0">@MAXdeg0</a></p>
+</footer>
+</div>
+<p id="copy-status" class="sr" role="status" aria-live="polite"></p>
+<script src="app.js?v=bw" defer></script>
 </body>
 </html>
