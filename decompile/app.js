@@ -210,7 +210,7 @@
     ).join("");
 
     cEl.innerHTML = s.c.map((line, i) =>
-      `<div class="code-line ${prefersReduced ? "" : "pending"}" data-c="${i}">${line || "&nbsp;"}</div>`
+      `<div class="code-line c-line ${prefersReduced ? "" : "pending"}" data-c="${i}">${line || "&nbsp;"}</div>`
     ).join("");
 
     if (sweepTimer) clearInterval(sweepTimer);

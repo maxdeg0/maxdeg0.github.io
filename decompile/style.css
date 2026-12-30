@@ -337,7 +337,7 @@ code, pre, .mono {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 10px 12px;
   padding-top: 18px;
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
@@ -499,7 +499,7 @@ code, pre, .mono {
 
 .wb-panes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 0.92fr 1.08fr;
   min-height: 318px;
   background: var(--bg-code);
 }
@@ -540,6 +540,11 @@ code, pre, .mono {
   border-radius: 3px;
   transition: background 0.25s ease, opacity 0.3s ease, transform 0.3s ease;
   white-space: pre;
+}
+
+.code-line.c-line {
+  display: block;
+  gap: 0;
 }
 
 .code-line.active-scan {
