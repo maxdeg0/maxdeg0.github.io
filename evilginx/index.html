@@ -3,167 +3,39 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Evilginx: how reverse-proxy phishing bypasses 2FA</title>
-<meta content="A security-awareness guide to Evilginx, the open-source red-team framework: what it is, how reverse-proxy phishing steals session cookies to bypass two-factor authentication, and how to defend against it." name="description"/>
+<title>Evilginx — the phishing framework that walks through 2FA</title>
+<meta content="How Evilginx uses a reverse proxy to steal live session cookies and bypass two-factor authentication, and how to defend against it. A security guide by @MAXdeg0." name="description"/>
 <link href="https://maxdeg0.xyz/evilginx/" rel="canonical"/>
-<meta content="dark" name="color-scheme"/>
-<meta content="#05070a" name="theme-color"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Cpath d='M16 4l10 4v7c0 7-4 11-10 13C10 26 6 22 6 15V8z' fill='none' stroke='%2300e676' stroke-width='2'/%3E%3Cpath d='M12 16l3 3 6-7' fill='none' stroke='%2300e676' stroke-width='2'/%3E%3C/svg%3E"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="#f4f3ef" name="theme-color"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314181f'/%3E%3Cpath d='M16 5l9 3.5v6.5c0 6.4-3.7 10-9 11.5C10.7 25 7 21.4 7 15V8.5z' fill='none' stroke='%232f5bff' stroke-width='2'/%3E%3C/svg%3E"/>
 <meta content="article" property="og:type"/>
 <meta content="maxdeg0.xyz" property="og:site_name"/>
 <meta content="https://maxdeg0.xyz/evilginx/" property="og:url"/>
-<meta content="Evilginx: how reverse-proxy phishing bypasses 2FA" property="og:title"/>
-<meta content="What Evilginx is, how it steals live session cookies to walk through two-factor authentication, and how to defend against it." property="og:description"/>
+<meta content="Evilginx — the phishing framework that walks through 2FA" property="og:title"/>
+<meta content="How reverse-proxy phishing steals your live session and bypasses two-factor authentication — and how to stop it." property="og:description"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="@MAXdeg0" name="twitter:creator"/>
 <meta content="@MAXdeg0" name="twitter:site"/>
-<meta content="Evilginx: how reverse-proxy phishing bypasses 2FA" name="twitter:title"/>
+<meta content="Evilginx — the phishing framework that walks through 2FA" name="twitter:title"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<style>
-:root{
-  --bg:#05070a; --bg2:#0a0e14; --panel:#0d131b; --line:#1b2633;
-  --ink:#e8eef5; --ink2:#9fb0c3; --mut:#5e7489;
-  --grn:#00e676; --grn2:#0bb563; --red:#ff3b57; --amber:#ffb020;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;
-  --sans:'Schibsted Grotesk',system-ui,sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-.w{max-width:1080px;margin:0 auto;padding:0 22px}
-.skip{position:absolute;left:-999px}
-.mono{font-family:var(--mono)}
-.grn{color:var(--grn)}
-.red{color:var(--red)}
-
-/* header */
-header.top{position:sticky;top:0;z-index:30;background:rgba(5,7,10,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .w{display:flex;align-items:center;gap:20px;height:60px}
-.brand{font-weight:700;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
-.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 12px var(--grn)}
-.brand span{color:var(--mut);font-weight:500;font-size:13px;font-family:var(--mono)}
-.top nav{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--ink2)}
-.top nav a:hover{color:var(--grn)}
-.top-repo{font-family:var(--mono);font-size:13px;padding:7px 13px;border:1px solid var(--line);border-radius:7px;color:var(--ink2)}
-.top-repo:hover{border-color:var(--grn);color:var(--grn)}
-@media(max-width:820px){.top nav{display:none}}
-
-/* hero */
-.hero{padding:62px 0 40px;border-bottom:1px solid var(--line);background:radial-gradient(900px 420px at 78% -10%,rgba(0,230,118,.09),transparent 60%)}
-.hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:46px;align-items:center}
-.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--grn);border:1px solid rgba(0,230,118,.3);border-radius:100px;padding:5px 12px;margin-bottom:20px}
-.tag .pulse{width:7px;height:7px;border-radius:50%;background:var(--grn);animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,230,118,.5)}50%{opacity:.5;box-shadow:0 0 0 6px rgba(0,230,118,0)}}
-h1{font-size:clamp(42px,7vw,76px);line-height:.98;letter-spacing:-.03em;margin:0 0 16px;font-weight:700}
-.deck{font-size:clamp(17px,2.4vw,21px);color:var(--ink);margin:0 0 14px;font-weight:500}
-.hero-text{color:var(--ink2);font-size:15.5px;margin:0 0 26px;max-width:46ch}
-.actions{display:flex;gap:12px;flex-wrap:wrap}
-.btn{font-family:var(--mono);font-size:14px;padding:12px 18px;border-radius:9px;border:1px solid var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:8px;transition:.18s}
-.btn:hover{border-color:var(--grn);transform:translateY(-1px)}
-.btn.primary{background:var(--grn);color:#04210f;border-color:var(--grn);font-weight:600}
-.btn.primary:hover{box-shadow:0 8px 30px rgba(0,230,118,.3)}
-.hero-note{margin-top:18px;display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--mut)}
-.hero-note b{color:var(--ink2);font-weight:500}
-
-/* diagram */
-.diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative;overflow:hidden}
-.diagram .lbl{font-family:var(--mono);font-size:11px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;display:flex;justify-content:space-between}
-.flow{position:relative;height:300px}
-.node{position:absolute;width:110px;text-align:center}
-.node .box{border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:14px 8px;font-size:22px}
-.node .cap{font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:7px}
-.node.victim{left:0;top:112px}
-.node.proxy{left:50%;transform:translateX(-50%);top:112px}
-.node.proxy .box{border-color:var(--red);box-shadow:0 0 24px rgba(255,59,87,.22)}
-.node.proxy .cap{color:var(--red)}
-.node.real{right:0;top:112px}
-.wire{position:absolute;top:135px;height:2px;background:var(--line)}
-.wire.l{left:110px;right:calc(50% + 55px)}
-.wire.r{left:calc(50% + 55px);right:110px}
-.pkt{position:absolute;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn)}
-.pkt.p1{animation:mvR 2.6s linear infinite}
-.pkt.p2{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:mvR 2.6s linear infinite 1.3s}
-@keyframes mvR{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
-.cookie{position:absolute;left:50%;top:40px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--amber);border:1px dashed var(--amber);border-radius:7px;padding:5px 9px;animation:grab 2.6s ease-in-out infinite}
-@keyframes grab{0%,40%{opacity:0;transform:translate(-50%,8px)}55%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
-.mfa{position:absolute;left:50%;top:232px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--mut);display:flex;align-items:center;gap:7px}
-.mfa .state{color:var(--red);animation:blink 2.6s steps(1) infinite}
-@keyframes blink{0%,55%{content:"locked"}}
-.scan{position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,230,118,.05),transparent);height:40%;animation:scan 4s linear infinite;pointer-events:none}
-@keyframes scan{0%{top:-40%}100%{top:100%}}
-
-/* stats */
-.stats{border-bottom:1px solid var(--line);background:var(--bg2)}
-.stats .w{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
-.stat{background:var(--bg2);padding:26px 18px}
-.stat dt{font-family:var(--mono);font-size:11.5px;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px}
-.stat dd{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
-.stat .sub{font-size:12.5px;color:var(--ink2);font-weight:400;margin-top:4px;font-family:var(--sans)}
-@media(max-width:820px){.stats .w{grid-template-columns:repeat(2,1fr)}}
-
-/* sections */
-section.sec{padding:58px 0;border-bottom:1px solid var(--line)}
-.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:28px}
-.sec-no{font-family:var(--mono);color:var(--grn);font-size:14px}
-.sec-head h2{font-size:clamp(26px,4vw,38px);margin:0;letter-spacing:-.02em;font-weight:700}
-.lead{font-size:18px;color:var(--ink);max-width:62ch;margin:0 0 10px}
-.muted{color:var(--ink2);max-width:62ch}
-.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
-.step .n{font-family:var(--mono);font-size:12px;color:var(--grn);margin-bottom:9px}
-.step h3{margin:0 0 7px;font-size:17px}
-.step p{margin:0;color:var(--ink2);font-size:14.5px}
-@media(max-width:720px){.steps{grid-template-columns:1fr}}
-
-.defend{background:linear-gradient(180deg,rgba(0,230,118,.05),transparent)}
-.dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
-.dcard{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel)}
-.dcard .ic{font-size:22px;margin-bottom:10px}
-.dcard h3{margin:0 0 7px;font-size:16px;color:var(--grn)}
-.dcard p{margin:0;color:var(--ink2);font-size:14px}
-@media(max-width:820px){.dcards{grid-template-columns:1fr}}
-
-/* install */
-.code{background:#070b10;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:22px}
-.code .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--mut)}
-.code pre{margin:0;padding:18px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.8;color:var(--ink)}
-.code .cmd{color:var(--grn)}
-.code .cm{color:var(--mut)}
-.copy{font-family:var(--mono);font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer;background:transparent}
-.copy:hover{border-color:var(--grn);color:var(--grn)}
-
-/* disclaimer */
-.disc{border:1px solid rgba(255,176,32,.3);background:rgba(255,176,32,.05);border-radius:12px;padding:20px 22px;margin-top:26px}
-.disc h3{margin:0 0 8px;font-size:15px;color:var(--amber);font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
-.disc p{margin:0;color:var(--ink2);font-size:14.5px}
-
-/* faq */
-details{border-bottom:1px solid var(--line);padding:16px 0}
-summary{cursor:pointer;font-size:16.5px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--grn);font-family:var(--mono);font-size:20px}
-details[open] summary::after{content:"\2212"}
-details p{color:var(--ink2);margin:12px 0 0;font-size:14.5px;max-width:64ch}
-
-footer.foot{padding:44px 0;color:var(--mut)}
-footer.foot h4{margin:0 0 10px;font-size:15px;color:var(--ink)}
-footer.foot a{color:var(--ink2)}
-footer.foot a:hover{color:var(--grn)}
-footer .lx{margin-top:8px;font-size:14px}
-</style>
+<link href="style.css?v=2" rel="stylesheet"/>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top">
+
+<header class="nav">
  <div class="w">
-  <a class="brand" href="/"><span class="dot"></span>Evilginx <span>// guide</span></a>
+  <a class="logo" href="/"><span class="m">E</span>Evilginx <span class="sub">/ guide</span></a>
   <nav>
    <a href="#what">Overview</a><a href="#how">How it works</a><a href="#defend">Defend</a><a href="#install">Install</a><a href="#faq">FAQ</a>
   </nav>
-  <a class="top-repo" href="https://github.com/kgretzky/evilginx2" target="_blank" rel="noopener">GitHub ↗</a>
+  <div class="right">
+   <a class="ghost" href="https://x.com/MAXdeg0" target="_blank" rel="noopener">@MAXdeg0</a>
+   <a class="btn-dark" href="https://github.com/kgretzky/evilginx2" target="_blank" rel="noopener">View on GitHub ↗</a>
+  </div>
  </div>
 </header>
 
@@ -171,84 +43,86 @@ footer .lx{margin-top:8px;font-size:14px}
 <section class="hero">
  <div class="w">
   <div>
-   <span class="tag"><span class="pulse"></span>Reverse-proxy phishing · 2FA bypass</span>
-   <h1>Evilginx</h1>
-   <p class="deck">The password was never the point. The <span class="grn">live session</span> was.</p>
-   <p class="hero-text">Evilginx is an open-source man-in-the-middle framework that sits between a victim and the real website as a reverse proxy. It captures the login <em>and</em> the authenticated session cookie — so it walks straight through two-factor authentication. This page explains how that works, and how to shut it down.</p>
-   <div class="actions">
-    <a class="btn primary" href="#how">How it bypasses 2FA ↓</a>
+   <div class="eyebrow"><span class="pill">Reverse-proxy phishing</span><span class="dot">·</span>16.1k★<span class="dot">·</span>Open source</div>
+   <h1>Your 2FA won't save you.<span class="l2">This already walked past it.</span></h1>
+   <p class="lede">Evilginx is a man-in-the-middle framework that proxies the real website to its victim — and steals the live session cookie as it passes. No fake page, no stolen code needed. It's already logged in. Here's exactly how it works, and how to shut it down.</p>
+   <div class="cta">
+    <a class="btn primary" href="#how">See how it bypasses 2FA →</a>
     <a class="btn" href="https://github.com/kgretzky/evilginx2" target="_blank" rel="noopener">Official repo ↗</a>
    </div>
-   <div class="hero-note"><span>by <b>Kuba Gretzky</b></span><span>Written in <b>Go</b></span><span><b>BSD-3</b> license</span></div>
+   <div class="herofoot"><span>by <b>Kuba Gretzky</b></span><span>Written in <b>Go</b></span><span><b>BSD-3</b> license</span></div>
   </div>
 
-  <div class="diagram" aria-label="How a reverse-proxy phishing attack flows">
-   <div class="lbl"><span>Attack flow</span><span class="grn">● live</span></div>
-   <div class="flow">
-    <div class="cookie">🍪 session cookie captured</div>
-    <div class="node victim"><div class="box">🧑‍💻</div><div class="cap">Victim</div></div>
-    <div class="node proxy"><div class="box">🪤</div><div class="cap">Evilginx proxy</div></div>
-    <div class="node real"><div class="box">🏢</div><div class="cap">Real site</div></div>
-    <div class="wire l"><span class="pkt p1"></span></div>
-    <div class="wire r"><span class="pkt p2"></span></div>
-    <div class="mfa">2FA prompt: <span class="state">passed → session stolen</span></div>
-    <div class="scan"></div>
+  <div class="panel" aria-label="How a reverse-proxy phishing attack flows">
+   <div class="ph"><span>Attack flow</span><span class="live"><i></i>intercepting</span></div>
+   <div class="chain">
+    <div class="pbox"><div class="ic">Victim</div><div class="nm">logs in</div></div>
+    <div class="link"><i></i></div>
+    <div class="pbox trap"><div class="ic">Evilginx</div><div class="nm">reverse proxy</div></div>
+    <div class="link b"><i></i></div>
+    <div class="pbox"><div class="ic">Real site</div><div class="nm">genuine login</div></div>
    </div>
+   <div class="grab"><span>session cookie captured</span><span class="st">● stolen</span></div>
+   <dl class="pmeta">
+    <div><dt>Password</dt><dd>relayed</dd></div>
+    <div><dt>2FA code</dt><dd>passed</dd></div>
+    <div><dt>Session</dt><dd class="st" style="color:#ff7a8c">hijacked</dd></div>
+   </dl>
   </div>
  </div>
 </section>
 
-<section class="stats">
- <dl class="w">
-  <div class="stat"><dt>GitHub stars</dt><dd>16.1k<span class="sub">one of the most-starred red-team tools</span></dd></div>
-  <div class="stat"><dt>Defeats</dt><dd>2FA / MFA<span class="sub">by stealing the live session, not the code</span></dd></div>
-  <div class="stat"><dt>Built in</dt><dd>Go<span class="sub">standalone HTTP + DNS server</span></dd></div>
-  <div class="stat"><dt>Config via</dt><dd>phishlets<span class="sub">site templates + campaign lures</span></dd></div>
- </dl>
-</section>
-
-<section class="sec" id="what">
+<div class="strip">
  <div class="w">
-  <div class="sec-head"><span class="sec-no">01</span><h2>What it actually is</h2></div>
-  <p class="lead">Evilginx is not a fake login page. It's a <strong>reverse proxy</strong> that relays the real website to the victim in real time.</p>
-  <p class="muted">Classic phishing clones a login screen and collects whatever you type. That breaks the moment two-factor authentication is on — the attacker gets your password but not the one-time code. Evilginx solves that for the attacker by never cloning anything. The victim talks to the genuine site <em>through</em> Evilginx, completes the real login and the real 2FA, and the proxy quietly copies the authenticated session cookie as it passes by. With that cookie, the attacker is already logged in — no password reset, no second factor, nothing left to stop them. It's the reason this class of attack is called "adversary-in-the-middle."</p>
+  <div class="s"><div class="k">GitHub stars</div><div class="v">16.1k</div><div class="d">One of the most-starred red-team tools.</div></div>
+  <div class="s"><div class="k">Defeats</div><div class="v">2FA / MFA</div><div class="d">By stealing the live session, not the code.</div></div>
+  <div class="s"><div class="k">Built in</div><div class="v">Go</div><div class="d">Standalone HTTP + DNS server.</div></div>
+  <div class="s"><div class="k">Configured by</div><div class="v">Phishlets</div><div class="d">Site templates plus campaign lures.</div></div>
+ </div>
+</div>
+
+<section id="what">
+ <div class="w">
+  <div class="shead"><span class="no">01 — Overview</span><h2>It's not a fake login page</h2></div>
+  <p class="lead">Evilginx is a reverse proxy that relays the real website to the victim in real time.</p>
+  <div class="grid2">
+   <p>Classic phishing clones a login screen and collects whatever you type. That breaks the moment two-factor authentication is on — the attacker gets your password, but not the one-time code. Evilginx never clones anything.</p>
+   <p>The victim talks to the genuine site <em>through</em> Evilginx, completes the real login and the real 2FA, and the proxy quietly copies the authenticated session cookie on its way past. With that cookie, the attacker is already signed in — no password reset, no second factor, nothing left to stop them. That's why this class of attack is called "adversary-in-the-middle."</p>
+  </div>
  </div>
 </section>
 
-<section class="sec" id="how">
+<section id="how" style="background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
  <div class="w">
-  <div class="sec-head"><span class="sec-no">02</span><h2>How it bypasses 2FA</h2></div>
-  <p class="muted">The whole trick is that the victim really does log in — just through the attacker's proxy. Conceptually:</p>
-  <div class="steps">
-   <div class="step"><div class="n">STEP 1 — Lure</div><h3>Victim opens a proxied link</h3><p>A campaign link points at the attacker's domain. Evilginx serves the real website through its reverse proxy, so the page looks and behaves exactly like the genuine one.</p></div>
-   <div class="step"><div class="n">STEP 2 — Real login</div><h3>Credentials pass through</h3><p>The victim enters their username and password. These travel to the real site so the login succeeds — and Evilginx records them on the way through.</p></div>
-   <div class="step"><div class="n">STEP 3 — Real 2FA</div><h3>The second factor is satisfied</h3><p>The genuine site sends its real 2FA challenge. The victim completes it. Because it's the real challenge, the code or push is valid.</p></div>
-   <div class="step"><div class="n">STEP 4 — Session theft</div><h3>The cookie is captured</h3><p>Once authenticated, the site issues a session cookie. Evilginx grabs that token. The attacker imports it into their own browser and is logged in — past the password <em>and</em> past 2FA.</p></div>
+  <div class="shead"><span class="no">02 — Mechanics</span><h2>How it bypasses 2FA</h2><p>The whole trick is that the victim really does log in — just through the attacker's proxy.</p></div>
+  <div class="cards">
+   <div class="card"><div class="step">STEP 1</div><h3>The lure</h3><p>A campaign link points at the attacker's domain. Evilginx serves the real website through its reverse proxy, so the page looks and behaves exactly like the genuine one.</p><div class="tags"><span class="tag">Proxied domain</span><span class="tag">Lure URL</span></div></div>
+   <div class="card"><div class="step">STEP 2</div><h3>Credentials pass through</h3><p>The victim types their username and password. They travel to the real site so the login succeeds — and Evilginx records them on the way through.</p><div class="tags"><span class="tag">Login relayed</span><span class="tag">Captured</span></div></div>
+   <div class="card"><div class="step">STEP 3</div><h3>Real 2FA is satisfied</h3><p>The genuine site sends its real 2FA challenge. The victim completes it. Because it's the real challenge, the code or push approval is valid.</p><div class="tags"><span class="tag">OTP</span><span class="tag">Push approval</span></div></div>
+   <div class="card"><div class="step">STEP 4</div><h3>Session theft</h3><p>Once authenticated, the site issues a session cookie. Evilginx grabs that token. The attacker loads it into their own browser and is logged in — past the password and past 2FA.</p><div class="tags"><span class="tag">Session cookie</span><span class="tag">Account takeover</span></div></div>
   </div>
   <div class="disc">
    <h3>Author's disclaimer</h3>
-   <p>Kuba Gretzky, Evilginx's creator, states it plainly: the tool demonstrates what capable attackers can already do, and it should only be used in legitimate penetration tests with written permission from the parties being phished. This guide is for defenders, researchers and red teams operating with authorization — understand the attack so you can stop it.</p>
+   <p>Kuba Gretzky, Evilginx's creator, states it plainly: the tool demonstrates what capable attackers can already do, and it should only be used in legitimate penetration tests with written permission from the parties being phished. This guide is for defenders, researchers and authorized red teams — understand the attack so you can stop it.</p>
   </div>
  </div>
 </section>
 
-<section class="sec defend" id="defend">
+<section id="defend" class="defend">
  <div class="w">
-  <div class="sec-head"><span class="sec-no">03</span><h2>How to defend against it</h2></div>
-  <p class="muted">Reverse-proxy phishing beats most 2FA — but not all of it. The fix is phishing-resistant authentication plus signals the proxy can't fake.</p>
-  <div class="dcards">
-   <div class="dcard"><div class="ic">🔑</div><h3>Use FIDO2 / passkeys</h3><p>Hardware security keys and passkeys bind the login to the real domain's origin. A proxy on a different domain fails the cryptographic check, so there's no cookie to steal. This is the single strongest defense.</p></div>
-   <div class="dcard"><div class="ic">🌐</div><h3>Watch the domain</h3><p>The victim is on a look-alike domain, never the real one. Enforce URL vigilance, brand-impersonation monitoring, and block newly-registered look-alike domains at the resolver.</p></div>
-   <div class="dcard"><div class="ic">📍</div><h3>Bind & monitor sessions</h3><p>Tie session tokens to device, IP reputation and geolocation, and alert on a cookie suddenly used from a new location. Short session lifetimes and re-auth on sensitive actions shrink the blast radius.</p></div>
+  <div class="shead"><span class="no">03 — Defense</span><h2>How to shut it down</h2><p>Reverse-proxy phishing beats most 2FA — but not all of it. The fix is phishing-resistant authentication plus signals the proxy can't fake.</p></div>
+  <div class="cards">
+   <div class="card d"><div class="k">1</div><h3>Use passkeys / FIDO2</h3><p>Hardware keys and passkeys bind the login to the real domain's origin. A proxy on a different domain fails the cryptographic check, so there's no cookie to steal. This is the single strongest defense.</p></div>
+   <div class="card d"><div class="k">2</div><h3>Watch the domain</h3><p>The victim is always on a look-alike domain, never the real one. Enforce URL vigilance, brand-impersonation monitoring, and block newly-registered look-alike domains at the resolver.</p></div>
+   <div class="card d"><div class="k">3</div><h3>Bind & monitor sessions</h3><p>Tie session tokens to device, IP reputation and location, and alert when a cookie is suddenly used from somewhere new. Short session lifetimes and re-auth on sensitive actions shrink the blast radius.</p></div>
   </div>
  </div>
 </section>
 
-<section class="sec" id="install">
+<section id="install" style="background:#fbfaf7;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
  <div class="w">
-  <div class="sec-head"><span class="sec-no">04</span><h2>Get it (lab use)</h2></div>
-  <p class="muted">Evilginx 3.0 is written in Go and builds as a standalone binary. Public build steps from the project — run it only in an isolated lab or an authorized engagement.</p>
-  <div class="code">
+  <div class="shead"><span class="no">04 — Get it</span><h2>Build it (lab use only)</h2><p>Evilginx 3.0 is written in Go and builds as a standalone binary. Run it only in an isolated lab or an authorized engagement.</p></div>
+  <div class="codecard">
    <div class="bar"><span>build from source</span><button class="copy" data-c="git clone https://github.com/kgretzky/evilginx2.git&#10;cd evilginx2&#10;make">copy</button></div>
    <pre><span class="cm"># clone the official repository</span>
 <span class="cmd">git clone</span> https://github.com/kgretzky/evilginx2.git
@@ -257,28 +131,43 @@ footer .lx{margin-top:8px;font-size:14px}
 <span class="cmd">make</span>
 <span class="cm"># full setup + usage docs: https://help.evilginx.com</span></pre>
   </div>
-  <p class="muted" style="margin-top:18px">Official documentation lives at <a class="grn" href="https://help.evilginx.com" target="_blank" rel="noopener">help.evilginx.com</a>, and the source is on <a class="grn" href="https://github.com/kgretzky/evilginx2" target="_blank" rel="noopener">GitHub</a>.</p>
+  <p class="subtle">Official documentation lives at <a class="acc" href="https://help.evilginx.com" target="_blank" rel="noopener">help.evilginx.com</a>, and the source is on <a class="acc" href="https://github.com/kgretzky/evilginx2" target="_blank" rel="noopener">GitHub</a>.</p>
  </div>
 </section>
 
-<section class="sec" id="faq">
+<section id="faq" class="faq">
  <div class="w">
-  <div class="sec-head"><span class="sec-no">05</span><h2>FAQ</h2></div>
+  <div class="shead"><span class="no">05 — FAQ</span><h2>Common questions</h2></div>
   <details open><summary>Does it really get past two-factor authentication?</summary><p>Yes — for OTP codes and push approvals. It never needs the code itself; it steals the authenticated session cookie the site hands out <em>after</em> 2FA succeeds. The one thing it generally can't beat is FIDO2 / passkeys, which are bound to the real domain's origin.</p></details>
-  <details><summary>What are phishlets and lures?</summary><p>A phishlet is a config file that tells Evilginx how to proxy a specific site (which domains and cookies matter). A lure is the campaign URL handed to the target. The author does not provide or support phishlets for real services.</p></details>
-  <details><summary>Is using this legal?</summary><p>Only with written authorization. Running it against people or systems you don't have explicit permission to test is illegal in most jurisdictions. Treat it strictly as a red-team / research tool in a controlled environment.</p></details>
-  <details><summary>Who made it?</summary><p>Kuba Gretzky (@mrgretzky). It's the successor to the original 2017 Evilginx, rewritten in Go. There's also a commercial "Evilginx Pro" and a training course, but the core framework on GitHub is open source under the BSD-3 license.</p></details>
+  <details><summary>What are phishlets and lures?</summary><p>A phishlet is a config file that tells Evilginx how to proxy a specific site. A lure is the campaign URL handed to the target. The author does not provide or support phishlets for real services.</p></details>
+  <details><summary>Is using this legal?</summary><p>Only with written authorization. Running it against people or systems you don't have explicit permission to test is illegal in most places. Treat it strictly as a red-team and research tool in a controlled environment.</p></details>
+  <details><summary>Who made it?</summary><p>Kuba Gretzky (@mrgretzky). It's the successor to the original 2017 Evilginx, rewritten in Go. There's also a commercial "Evilginx Pro", but the core framework on GitHub is open source under the BSD-3 license.</p></details>
  </div>
 </section>
 </main>
 
-<footer class="foot">
+<footer>
  <div class="w">
   <h4>maxdeg0.xyz</h4>
-  <p style="color:var(--ink2);max-width:60ch">Verified open-source security guides and field notes maintained by @MAXdeg0. For defenders and authorized red teams — study the attack, then shut it down.</p>
-  <p class="lx"><a href="/hexbrain/">HexBrain</a> · <a href="/decompile/">Decompile</a> · <a href="/sapper/">Sapper</a> · <a href="https://x.com/MAXdeg0" target="_blank" rel="noopener">X @MAXdeg0</a> · <a href="mailto:collab@maxdeg0.xyz">collab@maxdeg0.xyz</a></p>
+  <p>Verified open-source security guides and field notes by @MAXdeg0. For defenders and authorized red teams — study the attack, then shut it down.</p>
+  <div class="lx"><a href="/hexbrain/">HexBrain</a><a href="/decompile/">Decompile</a><a href="/sapper/">Sapper</a><a href="https://x.com/MAXdeg0" target="_blank" rel="noopener">X @MAXdeg0</a><a href="mailto:collab@maxdeg0.xyz">collab@maxdeg0.xyz</a></div>
  </div>
 </footer>
+
+<dialog id="fg">
+ <button class="fg-x" id="fg-close" aria-label="Close">×</button>
+ <div class="fg-in">
+  <div class="fg-lock">🔒</div>
+  <h3>One step to unlock</h3>
+  <p class="sub">This guide is free. Follow @MAXdeg0 on X to open it.</p>
+  <a class="fg-step" id="fg-x" href="https://x.com/MAXdeg0" target="_blank" rel="noopener" data-fg-step="x">
+   <span class="av">𝕏</span>
+   <span class="tx"><b>Follow @MAXdeg0 on X</b><span>Daily hacking tools, guides and breakdowns.</span></span>
+   <span class="go">Follow</span>
+  </a>
+  <p class="fg-note">Tap Follow, then come back — the page unlocks automatically.</p>
+ </div>
+</dialog>
 
 <script>
 document.querySelectorAll('.copy').forEach(function(b){
@@ -288,5 +177,6 @@ document.querySelectorAll('.copy').forEach(function(b){
   });
 });
 </script>
+<script src="gate.js?v=2"></script>
 </body>
 </html>
