@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=20270101-open">
 <style>
 .finder-list{margin-top:14px;border-top:1px solid var(--rule);max-height:310px;overflow-y:auto}
 .finder-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--rule);font-size:13.5px}
@@ -559,60 +559,6 @@ python3 re_index.py search tuya local</pre>
   </div>
 </footer>
 
-<!-- Click/Touch-triggered 4-step Follow Gate Modal (locks until all 4 steps complete) -->
-<div class="fg-backdrop" id="fg-backdrop" role="dialog" aria-modal="true" aria-labelledby="fg-title" aria-hidden="true">
-  <div class="fg-modal" id="fg-modal">
-    <div class="fg-bar">
-      <span class="fg-code">Access Gate &middot; Form 00-F</span>
-      <span class="fg-lock-pill" id="fg-lock-pill">LOCKED</span>
-    </div>
-    <div class="fg-head">
-      <img class="fg-pfp" src="/assets/pfp.jpg" alt="@MAXdeg0" width="48" height="48">
-      <div class="fg-titles">
-        <h3 id="fg-title">Unlock the Reverse-Engineered Dossier</h3>
-        <p>Complete all 4 quick steps below to unlock the interactive simulator, flagship repo finder, MCP setup builder, and official repo links.</p>
-      </div>
-    </div>
-    <div class="fg-prog">
-      <div class="fg-prog-top">
-        <span>UNLOCK PROGRESS</span>
-        <strong id="fg-count">0 / 4 completed</strong>
-      </div>
-      <div class="fg-track"><div class="fg-fill" id="fg-fill"></div></div>
-    </div>
-    <div class="fg-steps" id="fg-steps">
-      <a class="fg-step" href="https://x.com/MAXdeg0" target="_blank" rel="noopener noreferrer" data-fg-step="x">
-        <span class="fg-num">01</span>
-        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
-        <span class="fg-meta"><b>Follow on X</b><span>@MAXdeg0</span></span>
-        <span class="fg-act" data-fg-act>Follow &nearr;</span>
-      </a>
-      <a class="fg-step" href="https://x.com/painn_x" target="_blank" rel="noopener noreferrer" data-fg-step="x2">
-        <span class="fg-num">02</span>
-        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
-        <span class="fg-meta"><b>Follow on X</b><span>@painn_x</span></span>
-        <span class="fg-act" data-fg-act>Follow &nearr;</span>
-      </a>
-      <a class="fg-step" href="https://www.youtube.com/@Maxdeg0_12" target="_blank" rel="noopener noreferrer" data-fg-step="yt">
-        <span class="fg-num">03</span>
-        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></span>
-        <span class="fg-meta"><b>Subscribe on YouTube</b><span>MAXI (@Maxdeg0_12)</span></span>
-        <span class="fg-act" data-fg-act>Subscribe &nearr;</span>
-      </a>
-      <a class="fg-step" href="https://t.me/max_lab_1" target="_blank" rel="noopener noreferrer" data-fg-step="tg">
-        <span class="fg-num">04</span>
-        <span class="fg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span>
-        <span class="fg-meta"><b>Join on Telegram</b><span>max_lab_1</span></span>
-        <span class="fg-act" data-fg-act>Join &nearr;</span>
-      </a>
-    </div>
-    <div class="fg-foot">
-      <span class="fg-note" id="fg-note">Page stays locked until all 4 steps are completed.</span>
-      <span class="fg-status" id="fg-status">&#10003; Unlocked! Full access granted.</span>
-    </div>
-  </div>
-</div>
-
-<script src="./app.js" defer></script>
+<script src="./app.js?v=20270101-open" defer></script>
 </body>
 </html>

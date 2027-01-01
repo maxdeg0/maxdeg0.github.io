@@ -392,39 +392,6 @@ footer a{color:#ddd}
 .prompt-list{gap:0;border-top:1px solid #666;border-left:1px solid #666}
 .prompt-command{border:0;border-right:1px solid #666;border-bottom:1px solid #666;background:#000}
 .source h2{font-size:44px}
-
-/* Follow gate, adapted from the HexBrain guide */
-.fg-modal{width:min(460px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:auto;background:#000;color:#fff;border:1px solid #fff;border-radius:0;box-shadow:none}
-.fg-modal::backdrop{background:rgba(0,0,0,.82);backdrop-filter:none}
-.fg-modal[open]{animation:fgIn .18s ease both}
-.fg-modal[open]::backdrop{animation:fgFade .18s ease both}
-.fg-modal.closing{animation:fgOut .12s ease both}
-.fg-modal.closing::backdrop{animation:fgFadeOut .12s ease both}
-.fg-bar{display:flex;align-items:center;justify-content:space-between;padding-left:22px;border-bottom:1px solid #444;font:12px var(--mono);color:#aaa}
-#fg-close{background:none;border:0;border-left:1px solid #444;padding:12px 18px;color:#fff;font:12px var(--mono)}
-#fg-close:hover{background:#fff;color:#000}
-.fg-body{padding:24px 22px 22px}
-.fg-body h2{font-size:27px;line-height:1.15}
-.fg-body>p{font-size:14px;line-height:1.55;margin-top:12px;color:#c8c8c8}
-.fg-progress{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:22px 0 12px;font:11px var(--mono);color:#aaa}
-.fg-bars{display:flex;gap:4px;width:45%}
-.fg-bars i{height:3px;background:#333;flex:1}
-.fg-bars i.done{background:#fff}
-.fg-steps{list-style:none;padding:0;border-top:1px solid #444}
-.fg-steps li{border-bottom:1px solid #444}
-.fg-steps a{display:flex;align-items:center;gap:12px;padding:15px 4px;text-decoration:none;min-height:64px}
-.fg-steps a:hover{background:#1a1a1a}
-.fg-num{font:11px var(--mono);color:#999;width:18px;flex:none}
-.fg-meta{flex:1;min-width:0}
-.fg-meta b{display:block;font-size:15px;font-weight:500;line-height:1.35;color:#fff;overflow-wrap:anywhere}
-.fg-meta>span{display:block;font:11px/1.5 var(--mono);color:#999;margin-top:2px}
-.fg-act{font:11px var(--mono);color:#000;background:#fff;border:1px solid #fff;padding:7px 9px;white-space:nowrap;min-width:82px;text-align:center}
-.fg-steps a.done .fg-act{background:#000;color:#aaa;border-color:#444}
-@keyframes fgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes fgOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(5px)}}
-@keyframes fgFade{from{opacity:0}to{opacity:1}}
-@keyframes fgFadeOut{from{opacity:1}to{opacity:0}}
-
 @media(max-width:700px){
  .hero{padding-top:30px}
  .deck{font-size:22px}
@@ -435,13 +402,8 @@ footer a{color:#ddd}
  .decomp-foot{font-size:11px;padding-left:12px}
  .decomp-foot .decomp-controls button{flex:none;border-left:1px solid var(--line);border-right:0;padding:0 12px;width:auto}
  .prompt-list{gap:0}
- .fg-body{padding:20px 16px 16px}
- .fg-bar{padding-left:16px}
- .fg-body h2{font-size:24px}
- .fg-steps a{gap:9px;padding:12px 0}
- .fg-act{min-width:72px;padding:7px 6px}
 }
 
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after,.fg-modal[open],.fg-modal[open]::backdrop,.fg-modal.closing{animation:none!important;transition:none!important}
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
